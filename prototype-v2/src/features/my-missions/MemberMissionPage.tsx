@@ -1,3 +1,4 @@
+import { filesSummary } from '../../domain/files';
 import { useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { NextUp } from '../../components/NextUp/NextUp';
@@ -143,6 +144,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
           }
         >
           {latest && <span className={ps.submitted}>{latest.content}</span>}
+          {latest?.files && latest.files.length > 0 && <span className={ps.submitted}>{filesSummary(latest.files)}</span>}
         </NextUp>
       );
       break;

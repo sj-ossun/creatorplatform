@@ -1,0 +1,10 @@
+.filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filterLabel { font-weight: 700; }
+.panel { padding: 6px 24px; border: 1px solid var(--line-200); border-radius: var(--radius-panel); background: var(--bg-surface); }
+.open { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--text-strong); }
+.form { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-panel); background: var(--warm); }
+.modes { display: flex; gap: 8px; }
+.mode { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-200); border-radius: 12px; background: var(--bg-surface); font-weight: 700; cursor: pointer; }
+.pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.error { font-size: 14px; font-weight: 700; color: var(--red-700); }
+@media (max-width: 559px) { .panel { padding: 4px 16px; } .form { padding: 18px; } }

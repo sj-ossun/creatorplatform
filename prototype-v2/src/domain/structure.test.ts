@@ -24,7 +24,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     expect(labels(globalMenu(u('user-jihun')))).toEqual(['광고 제안', '우수 사례', '이용 가이드']);
     expect(globalMenu(u('user-seoyeon')).crewActivity).toBe(false);
     expect(labels(globalMenu(u('user-seoyeon')))).toEqual(['운영 관리', '커뮤니티', '우수 사례', '이용 가이드']);
-    expect(crewMenu('crew-food').map((m) => m.label)).toEqual(['크루방', '미션', '커뮤니티']);
+    expect(crewMenu('crew-food').map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티']);
     // 커뮤니티 하나로 자유게시판·Q&A게시판을 묶는다 (Q&A게시판에서도 커뮤니티가 현재 메뉴)
     expect(crewMenu('crew-food').find((m) => m.key === 'crew-community')?.activeOn).toEqual(['community', 'notice', 'qna', 'board', 'board-policy']);
   });

@@ -1,3 +1,4 @@
+import { canManageMaterials, canSeeMaterials } from '../domain/materials';
 import { adminNoticesForCrew } from '../domain/adminNotices';
 import { canUseBoard, canViewBoardPost } from '../domain/board';
 import { canManageMission, canViewNotification, canWorkOnMission } from '../domain/access';
@@ -37,6 +38,8 @@ export type Route =
   | { screen: 'crew-performance'; crewId: ID; tab?: 'members' | 'dashboard'; memberId?: ID; detailTab?: 'activity' | 'performance' }
   | { screen: 'crew'; crewId: ID }
   | { screen: 'missions'; crewId: ID }
+  /** 2026-11-23: 크루 자료실 [그 크루 구성원 · 담당 관리자]. writing: 자료 올리기 칸을 연 상태 */
+  | { screen: 'library'; crewId: ID; week?: number | 'common'; writing?: boolean }
   /** 크루원은 단일 본문(feedbackId: 알림에서 연 피드백), 크루장은 기준·대상·현황 + 퀵 리뷰 열기 */
   | { screen: 'mission'; missionId: ID; feedbackId?: ID; /** E4: 크루장 미션 고치기 */ editing?: boolean }
   | { screen: 'mission-create'; crewId: ID }
@@ -175,6 +178,8 @@ export function crewMenu(crewId: ID, user?: User | null): NavItem[] {
       route: { screen: 'missions', crewId },
       activeOn: ['missions', 'mission', 'mission-create', 'review', 'record'],
     },
+    // 2026-11-23: 자료실 (크루장·운영팀이 올린 자료)
+    { key: 'crew-library', label: '자료실', route: { screen: 'library', crewId }, activeOn: ['library'] },
     // 사용자 결정: 커뮤니티 하나 안에 자유게시판 · Q&A게시판 (전체 크루 게시판은 만든 뒤 같은 줄에 더함)
     { key: 'crew-community', label: '커뮤니티', route: { screen: 'community', crewId }, activeOn: ['community', 'notice', 'qna', 'board', 'board-policy'] },
   ];
@@ -205,6 +210,7 @@ export function crewOfRoute(data: AppData, route: Route): ID | null {
     case 'notice':
     case 'qna':
     case 'crew-performance':
+    case 'library':
       return route.crewId;
     case 'mission':
     case 'review':
@@ -262,6 +268,8 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
       return inOwnCrew(route.crewId);
     case 'mission-create':
       return user.role === 'leader' && inOwnCrew(route.crewId);
+    case 'library':
+      return canSeeMaterials(user, route.crewId) && (!route.writing || canManageMaterials(user, route.crewId));
     case 'review': {
       const mission = getMission(data, route.missionId);
       if (!mission || !canManageMission(user, mission)) return false;

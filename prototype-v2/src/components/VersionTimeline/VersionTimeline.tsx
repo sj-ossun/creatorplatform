@@ -4,6 +4,8 @@ import { editedAtLabel, formatDetail } from '../../domain/time';
 import type { AppData, Deliverable, ID, SubmissionFormat } from '../../domain/types';
 import { Icon } from '../Icon/Icon';
 import { SubmissionCover } from '../SubmissionCover/SubmissionCover';
+import { FileList, FileTag } from '../FileList/FileList';
+import { sameFile } from '../../domain/files';
 import { StatusChip } from '../StatusChip/StatusChip';
 import { Tag } from '../Tag/Tag';
 import styles from './VersionTimeline.module.css';
@@ -100,6 +102,21 @@ export function VersionTimeline({ data, deliverable, format, highlightFeedbackId
                 )}
               </dl>
               </div>
+              {v.files && v.files.length > 0 && (
+                <div className={styles.files}>
+                  <p className={styles.filesHead}>
+                    제출 파일 {v.files.length}개 <span className={styles.muted}>· 시연용이라 내려받기는 없어요</span>
+                  </p>
+                  <FileList
+                    label={`${v.number}차 제출 파일`}
+                    rows={v.files.map((f) => {
+                      const prevFiles = prev?.files;
+                      const tag = !prevFiles || v.number === 1 ? undefined : prevFiles.some((p) => sameFile(p, f)) ? <FileTag>{prev!.number}차와 같음</FileTag> : <FileTag strong>바뀜·새 파일</FileTag>;
+                      return { key: `${f.name}-${f.size}`, file: f, tag };
+                    })}
+                  />
+                </div>
+              )}
               {showEditHistory && v.edits && v.edits.length > 0 && (
                 <details className={styles.editFold}>
                   <summary>고치기 전 내용 보기 ({v.edits.length}번 고침)</summary>

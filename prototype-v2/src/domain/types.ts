@@ -91,6 +91,17 @@ export interface SubmissionVersion {
   late: boolean;
   /** 검토 전 수정 (사용자 확정 2026-11-18): 고칠 때마다 고치기 전 내용과 시각. 오래된 것부터 */
   edits?: VersionEdit[];
+  /** 함께 낸 파일 (2026-11-23, 최대 3개). 시연용: 이름·크기·형식만 남기고 실제 파일은 저장하지 않는다 */
+  files?: SubmittedFile[];
+}
+
+/** 파일 정보 (시연용: 실제 파일 내용은 저장하지 않는다) */
+export interface SubmittedFile {
+  name: string;
+  /** 바이트 */
+  size: number;
+  /** 소문자 확장자 (pdf, docx …) */
+  ext: string;
 }
 
 /** 검토 대기·마감 전에 같은 차수 안에서 고친 기록. 값은 고치기 전 내용 */
@@ -99,6 +110,44 @@ export interface VersionEdit {
   content: string;
   description: string;
   changeNote: string;
+  files?: SubmittedFile[];
+}
+
+/** 크루 프로그램 (2026-11-23): 8주. 주차는 한국 시간 월요일 0시에 시작한다 */
+export interface CrewProgram {
+  crewId: ID;
+  /** 예: 2026 겨울 1기 */
+  title: string;
+  /** 1주차 시작 (한국 시간 월요일 0시) */
+  startsAt: Instant;
+  weeks: ProgramWeek[];
+}
+
+/** 주차 내용. 비운 항목은 크루원 화면에 보이지 않는다 */
+export interface ProgramWeek {
+  n: number;
+  topic: string;
+  goal?: string;
+  how?: string;
+  criteria?: string[];
+  note?: string;
+}
+
+/** 크루 자료실 (2026-11-23): 크루장·담당 운영팀이 올린다. 종류 구분 없이 제목·주차만 */
+export interface Material {
+  id: ID;
+  crewId: ID;
+  title: string;
+  /** 파일 또는 링크 */
+  file?: SubmittedFile;
+  url?: string;
+  /** 주차 (없으면 공통) */
+  week: number | null;
+  authorId: ID;
+  createdAt: Instant;
+  /** 같은 제목으로 다시 올렸을 때 이전 판 (오래된 것부터) */
+  previous?: { file?: SubmittedFile; url?: string; authorId: ID; createdAt: Instant }[];
+  deletedAt?: Instant;
 }
 
 export interface Feedback {
@@ -472,6 +521,10 @@ export interface AppData {
   reports: Report[];
   /** 전체 게시판 운영 정책에 동의한 시각 (사용자별, 첫 글을 쓸 때) */
   boardConsents: Record<ID, Instant>;
+  /** 크루 프로그램·주차 (2026-11-23, 선택 칸: 없으면 화면에서 기본값을 만든다) */
+  programs?: CrewProgram[];
+  /** 크루 자료실 (2026-11-23, 선택 칸) */
+  materials?: Material[];
   /** ID 생성용 증가 번호 */
   seq: number;
 }

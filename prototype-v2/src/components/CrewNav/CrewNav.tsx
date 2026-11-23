@@ -27,6 +27,11 @@ const ICON: Record<string, ReactNode> = {
       <path d="M5 21V4h11l-2 4 2 4H5" />
     </svg>
   ),
+  'crew-library': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 6.5h6l2 2h8V19H4z" />
+    </svg>
+  ),
   'crew-community': (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 5h16v11H9l-5 4z" />

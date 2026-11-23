@@ -109,3 +109,7 @@
 .editList { list-style: none; margin: 0; padding: 0 14px 12px; display: grid; gap: 10px; font-size: var(--fs-meta); color: var(--text-body); }
 .editList li { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .editList s { color: var(--text-muted); }
+
+/* 2026-11-23 제출 파일 */
+.files { max-width: var(--measure); padding: 4px 16px 6px; border: 1px solid var(--border-panel); border-radius: var(--radius-control); background: var(--bg-surface); }
+.filesHead { padding-top: 8px; font-size: var(--fs-meta); font-weight: 700; color: var(--text-strong); }

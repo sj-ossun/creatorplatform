@@ -75,9 +75,19 @@ for (const width of [1280, 390]) {
   // 크루방 + 크루 메뉴 카드 + 커뮤니티 게시판
   await page.getByRole('button', { name: '크루방으로' }).click();
   await page.getByRole('heading', { name: '푸드 A 크루방' }).waitFor();
-  check(`${w} 크루 메뉴 카드: 크루방·미션·커뮤니티`, (await crewNav(page).getByRole('button').allInnerTexts()).map((t) => t.trim()).slice(0, 3).join('|') === '크루방|미션|커뮤니티');
+  check(`${w} 크루 메뉴 카드: 크루방·미션·자료실·커뮤니티`, (await crewNav(page).getByRole('button').allInnerTexts()).map((t) => t.trim()).slice(0, 4).join('|') === '크루방|미션|자료실|커뮤니티');
   check(`${w} 크루방 주황 버튼 1개 이하`, (await orangeButtons(page)) <= 1);
   check(`${w} 크루방 가로 넘침 없음`, (await overflow(page)) <= 0);
+  // 2026-11-23 주차별 미션 띠
+  check(`${w} 주차별 미션: 8주 띠 + 이번 주(3주차) 골라짐`, (await page.getByRole('heading', { name: '주차별 미션' }).count()) === 1 && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByRole('button').count()) === 8 && (await page.getByRole('button', { name: /^3주차 .*이번 주/ }).getAttribute('aria-pressed')) === 'true');
+  check(`${w} 이번 주 자료 줄 + 주차 내용 펼치기`, (await page.getByText('이번 주 자료').count()) === 1 && (await page.getByText('3주차 내용 자세히 보기').count()) === 1);
+  await page.getByRole('button', { name: /^5주차/ }).click();
+  check(`${w} 앞 주차를 고르면 '아직 열리지 않은 주차'`, (await page.getByText('아직 열리지 않은 주차예요').count()) === 1);
+  // 자료실
+  await crewNav(page).getByRole('button', { name: '자료실' }).click();
+  check(`${w} 자료실: 종류 구분 없이 목록, 크루원은 올리기 없음`, (await page.getByRole('heading', { level: 1, name: '자료실' }).count()) === 1 && (await page.getByRole('list', { name: '자료 목록' }).getByRole('listitem').count()) >= 3 && (await page.getByRole('button', { name: '자료 올리기' }).count()) === 0);
+  check(`${w} 자료실 가로 넘침 없음`, (await overflow(page)) <= 0);
+  await crewNav(page).getByRole('button', { name: '크루방' }).click();
   await page.screenshot({ path: `${SHOTS}/member-room-${width}.png`, fullPage: true });
   await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
   const boardNav = width >= 768 ? crewNav(page).getByRole('list', { name: '커뮤니티 게시판' }) : page.getByRole('navigation', { name: '커뮤니티 게시판 고르기' });
@@ -94,6 +104,11 @@ for (const width of [1280, 390]) {
     await login(page, '크루원', 'user-haneul');
     await page.getByRole('button', { name: '미션 열기' }).click();
     await page.getByLabel('영상 링크').fill('https://youtube.com/shorts/jNQXAC9IVRw');
+    // 2026-11-23 파일 최대 3개: 4개를 고르면 3개만 올라가고 ZIP 안내
+    const buf = (n) => ({ name: n, mimeType: 'application/octet-stream', buffer: Buffer.from('demo') });
+    await page.locator('input[type=file]').setInputFiles([buf('기획안.docx'), buf('대본.hwp'), buf('사진묶음.zip'), buf('추가.pdf')]);
+    check(`${w} 파일 4개 고르면 3개만 + ZIP 안내`, (await page.getByRole('list', { name: '올린 파일 3개' }).count()) === 1 && (await page.getByText(/ZIP 파일 하나로 묶어서 올려 주세요/).count()) >= 1);
+    await page.waitForTimeout(900);
     await page.getByRole('button', { name: '제출하기' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} 크루원 제출 → 검토 대기`, true);
@@ -119,6 +134,7 @@ for (const width of [1280, 390]) {
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} 고친 뒤 '수정함' 표시 · 차수 그대로`, (await page.getByText(/수정함$/).count()) >= 1 && (await page.getByText('2차 제출').count()) === 0);
     check(`${w} 제출 기록에 커버`, (await page.locator('[data-kind]').count()) >= 1);
+    check(`${w} 제출 기록에 파일 3개`, (await page.getByText('제출 파일 3개').count()) === 1 && (await page.getByRole('list', { name: '1차 제출 파일' }).getByRole('listitem').count()) === 3);
     await crewNav(page).getByRole('button', { name: '크루방' }).click();
     check(`${w} 크루원 크루방 '내 제출물' 유튜브 커버 링크`, (await page.getByRole('heading', { name: '내 제출물' }).count()) === 1 && (await page.getByRole('link', { name: /영상 유튜브에서 열기 \(새 창\)$/ }).count()) === 1);
     check(`${w} 커버 링크는 원래 주소를 새 창으로`, (await page.getByRole('link', { name: /영상 유튜브에서 열기/ }).first().getAttribute('target')) === '_blank');

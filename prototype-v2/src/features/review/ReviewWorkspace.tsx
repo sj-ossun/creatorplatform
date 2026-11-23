@@ -120,7 +120,7 @@ export function ReviewWorkspace({ mission, route }: { mission: Mission; route: R
               meta={
                 <>
                   <span className="sr-only">{STATUS_LABEL[e.status]},</span>
-                  {e.latest ? `${e.latest.number}차 제출${e.latest.edits?.length && e.status === 'pending_review' ? ' · 수정함' : ''}` : '제출 없음'}
+                  {e.latest ? `${e.latest.number}차 제출${e.latest.edits?.length && e.status === 'pending_review' ? ' · 수정함' : ''}${e.latest.files?.length ? ` · 파일 ${e.latest.files.length}개` : ''}` : '제출 없음'}
                   {e.latest?.late && <Tag>기한 후 제출</Tag>}
                 </>
               }

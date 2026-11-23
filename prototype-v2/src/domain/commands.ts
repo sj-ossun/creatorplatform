@@ -6,6 +6,7 @@
 import { canManageMission, canWorkOnMission } from './access';
 import { crewMembers, deliverableOf, getDeliverable, getMission, getUser } from './queries';
 import type { ReviewResult } from './status';
+import { checkSubmitFiles, sameFile } from './files';
 import { isAfter, parseKstLocal } from './time';
 import type {
   AppData,
@@ -18,6 +19,7 @@ import type {
   SubmissionFormat,
   SubmissionVersion,
   User,
+  SubmittedFile,
 } from './types';
 
 export type FieldErrors = Record<string, string>;
@@ -131,6 +133,8 @@ export interface SubmitInput {
   description: string;
   /** 재제출에서만 필수 */
   changeNote?: string;
+  /** 함께 내는 파일 (최대 3개, 선택) */
+  files?: SubmittedFile[];
 }
 
 export function validateSubmission(mission: Mission, input: SubmitInput, isResubmit: boolean): FieldErrors {
@@ -144,6 +148,8 @@ export function validateSubmission(mission: Mission, input: SubmitInput, isResub
     errors.content = ERR.urlFormat;
   }
   if (isResubmit && !(input.changeNote ?? '').trim()) errors.changeNote = ERR.changeNote;
+  const fileErr = checkSubmitFiles(input.files);
+  if (fileErr) errors.files = fileErr;
   return errors;
 }
 
@@ -190,6 +196,7 @@ export function submit(data: AppData, actorId: ID, input: SubmitInput, now: Inst
     changeNote: isResubmit ? (input.changeNote ?? '').trim() : '',
     submittedAt: now,
     late: isAfter(now, mission.dueAt),
+    ...(input.files && input.files.length ? { files: input.files } : {}),
   };
   const deliverable: Deliverable = {
     id: deliverableId,
@@ -245,13 +252,22 @@ export function editSubmission(data: AppData, actorId: ID, input: SubmitInput, n
     description: input.description.trim(),
     changeNote: resubmit ? (input.changeNote ?? '').trim() : '',
   };
-  if (next.content === version.content && next.description === version.description && next.changeNote === version.changeNote) {
+  const before = version.files ?? [];
+  const after = input.files ?? [];
+  const sameFiles = before.length === after.length && before.every((f, i) => sameFile(f, after[i]));
+  if (next.content === version.content && next.description === version.description && next.changeNote === version.changeNote && sameFiles) {
     return fail({ [FORM_ERROR]: EDIT_ERR.same });
   }
+  const { files: _old, ...rest } = version;
+  void _old;
   const edited: SubmissionVersion = {
-    ...version,
+    ...rest,
     ...next,
-    edits: [...(version.edits ?? []), { at: now, content: version.content, description: version.description, changeNote: version.changeNote }],
+    ...(after.length ? { files: after } : {}),
+    edits: [
+      ...(version.edits ?? []),
+      { at: now, content: version.content, description: version.description, changeNote: version.changeNote, ...(before.length ? { files: before } : {}) },
+    ],
   };
   return { ok: true, data: { ...data, versions: data.versions.map((v) => (v.id === version.id ? edited : v)) }, value: edited };
 }

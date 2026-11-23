@@ -1,0 +1,10 @@
+/* 2026-11-23 제출 파일 (최대 3개) */
+.fileField { display: flex; flex-direction: column; gap: 8px; }
+.fileLabel { font-weight: 700; color: var(--text-strong); }
+.optional { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.fileNote { padding: 10px 14px; border-radius: 12px; background: var(--bg-subtle); font-size: 14px; color: var(--text-body); }
+.fileActions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.checking { color: var(--amber-700); font-weight: 700; }
+.checked { color: var(--green-700); font-weight: 700; }
+.removeFile { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--text-strong); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fileError { font-size: 14px; font-weight: 700; color: var(--red-700); }

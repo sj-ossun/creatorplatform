@@ -4,6 +4,7 @@
  * 모두 가상 인물이며 실제 계정·수익 자료가 아니다.
  */
 import { CREW_PRESETS } from '../domain/crewProfile';
+import { defaultWeeks, kstWeekStart } from '../domain/program';
 import { todayKst } from '../domain/time';
 import type { AppData, Instant } from '../domain/types';
 
@@ -231,6 +232,39 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
     ],
     reports: [],
     boardConsents: { 'user-sora': at(-1 * DAY - 3 * HOUR), 'user-haneul': at(-5 * HOUR), 'user-junho': at(-1 * DAY) },
+    // 2026-11-23: 8주 프로그램. 지금이 3주차가 되도록 2주 전 월요일을 1주차로
+    programs: [
+      {
+        crewId: 'crew-food',
+        title: '2026 겨울 1기',
+        startsAt: new Date(new Date(kstWeekStart(now)).getTime() - 14 * DAY).toISOString(),
+        weeks: defaultWeeks('푸드').map((w) =>
+          w.n === 1
+            ? { ...w, goal: '내 채널의 방향을 한 문장으로 정하고 첫 영상 기획안을 써 봐요.', how: '월요일 미션 공개 → 일요일 23:59 마감 → 다음 주 화요일까지 피드백', criteria: ['채널 소개 30초 이내', '기획안 양식 사용'], note: '첫 주라 완성도보다 꾸준히 내는 게 중요해요.' }
+            : w.n === 2
+              ? { ...w, goal: '처음 3초 안에 시청자를 붙잡는 장면을 만들어요.', how: '월요일 미션 공개 → 일요일 23:59 마감', criteria: ['첫 장면에 결과물 먼저', '자막 한 줄 이내'] }
+              : w.n === 3
+                ? { ...w, goal: '스마트폰으로 음식이 맛있어 보이는 구도를 찾아요.', how: '월요일 미션 공개 → 일요일 23:59 마감 · 수요일 저녁 온라인 질의응답(선택)', criteria: ['위에서·옆에서·가까이 세 구도 이상', '60초 이내 세로 영상'], note: '가게 촬영 전에 사장님께 허락받는 것 잊지 마세요.' }
+                : w,
+        ),
+      },
+      {
+        crewId: 'crew-beauty',
+        title: '2026 겨울 1기',
+        startsAt: new Date(new Date(kstWeekStart(now)).getTime() - 14 * DAY).toISOString(),
+        weeks: defaultWeeks('뷰티').map((w) => (w.n === 3 ? { ...w, goal: '바르기 전·후 변화를 한 화면에서 보여줘요.', criteria: ['같은 조명·같은 각도', '전후 비교 컷 2장 이상'] } : w)),
+      },
+    ],
+    // 2026-11-23: 크루 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
+    materials: [
+      { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', file: { name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },
+      {
+        id: 'material-2', crewId: 'crew-food', title: '기획안 양식', file: { name: '기획안_양식_v2.docx', size: 38_912, ext: 'docx' }, week: null, authorId: 'user-jihun', createdAt: at(-9 * DAY),
+        previous: [{ file: { name: '기획안_양식.docx', size: 36_100, ext: 'docx' }, authorId: 'user-jihun', createdAt: at(-16 * DAY) }],
+      },
+      { id: 'material-3', crewId: 'crew-food', title: '조회수 10만 떡볶이 숏폼 분석', url: 'https://example.com/case/tteokbokki', week: 2, authorId: 'user-jihun', createdAt: at(-10 * DAY) },
+      { id: 'material-4', crewId: 'crew-beauty', title: '전후 비교 촬영 가이드', file: { name: '전후비교_가이드.pdf', size: 1_887_436, ext: 'pdf' }, week: 3, authorId: 'user-yujin', createdAt: at(-2 * DAY) },
+    ],
     // 6-C: 관리자 공지 예시 (모든 담당 크루)
     adminNotices: [
       {

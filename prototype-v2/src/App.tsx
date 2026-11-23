@@ -1,3 +1,4 @@
+import { LibraryPage } from './features/library/LibraryPage';
 import { useEffect, useState } from 'react';
 import { BoardScreen } from './features/board/BoardScreen';
 import { BoardPolicyPage } from './features/board/BoardPolicyPage';
@@ -114,6 +115,9 @@ function Shell() {
         break;
       case 'missions':
         screen = <MissionListPage crewId={route.crewId} />;
+        break;
+      case 'library':
+        screen = <LibraryPage key={`library-${route.crewId}`} crewId={route.crewId} week={route.week} writing={route.writing} />;
         break;
       case 'mission':
         // 같은 미션 ID 를 역할에 맞게: 크루원은 단일 본문, 크루장은 기준·현황 + 퀵 리뷰 열기
