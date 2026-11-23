@@ -117,7 +117,7 @@ function Shell() {
         screen = <MissionListPage crewId={route.crewId} />;
         break;
       case 'library':
-        screen = <LibraryPage key={`library-${route.crewId}`} crewId={route.crewId} week={route.week} writing={route.writing} />;
+        screen = <LibraryPage key={`library-${route.crewId}-${route.materialId ?? ''}`} crewId={route.crewId} week={route.week} writing={route.writing} materialId={route.materialId} editing={route.editing} />;
         break;
       case 'mission':
         // 같은 미션 ID 를 역할에 맞게: 크루원은 단일 본문, 크루장은 기준·현황 + 퀵 리뷰 열기

@@ -13,6 +13,9 @@ import { formatList } from '../../domain/time';
 import { filterMissions, FORMAT_LABEL, memberStatus, missionCounts, missionGoal, visibleMissions, type ListFilter } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import { pageStyles as ps } from '../common/Page';
+import { WeekView } from './WeekView';
+import { useState } from 'react';
+import ws from './WeekView.module.css';
 
 const EMPTY: Record<'member' | 'leader', Record<ListFilter, { title: string; text: string }>> = {
   member: {
@@ -42,6 +45,8 @@ export function MissionListPage({ crewId }: { crewId: string }) {
   const missions = filterMissions(data, user, filter);
   const empty = EMPTY[role][filter];
   const todoCount = filterMissions(data, user, 'todo').length;
+  // 2026-11-23: 처음엔 주차별 보기. ‘목록’에서는 지금까지의 필터 목록
+  const [view, setView] = useState<'week' | 'list'>('week');
 
   return (
     <div className={`${ps.screen} ${ps.explore}`}>
@@ -59,6 +64,17 @@ export function MissionListPage({ crewId }: { crewId: string }) {
           </Button>
         )}
       </div>
+      <div className={ws.viewSwitch} role="group" aria-label="미션 보기 방식">
+        <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')}>
+          주차별
+        </button>
+        <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+          목록
+        </button>
+      </div>
+      {view === 'week' ? (
+        <WeekView crewId={crewId} />
+      ) : (
       <div className={ps.group}>
       <FilterTabs
         label="미션 보기"
@@ -156,6 +172,7 @@ export function MissionListPage({ crewId }: { crewId: string }) {
         )}
       </div>
       </div>
+      )}
     </div>
   );
 }

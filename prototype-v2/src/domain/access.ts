@@ -22,8 +22,13 @@ export function canManageMission(user: User, mission: Mission) {
 }
 
 /** 크루원: 대상자로 지정된 미션만 */
-export function canWorkOnMission(user: User, mission: Mission) {
-  return user.role === 'member' && mission.targetIds.includes(user.id);
+export function canWorkOnMission(user: User, mission: Mission, now: string = new Date().toISOString()) {
+  return user.role === 'member' && mission.targetIds.includes(user.id) && missionOpen(mission, now);
+}
+
+/** 2026-11-23: 시작일이 지난(또는 없는) 미션만 크루원에게 보인다 */
+export function missionOpen(mission: Mission, now: string = new Date().toISOString()) {
+  return !mission.startsAt || mission.startsAt <= now;
 }
 
 /** 제출·피드백 열람: 본인, 담당 크루장, 담당 관리자 */

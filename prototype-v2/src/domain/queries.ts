@@ -65,9 +65,10 @@ export function missionsOfCrew(data: AppData, crewId: ID | null): Mission[] {
 }
 
 /** 크루원에게 배정된 미션: 최근 등록순 */
-export function missionsAssignedTo(data: AppData, memberId: ID): Mission[] {
+export function missionsAssignedTo(data: AppData, memberId: ID, now: string = new Date().toISOString()): Mission[] {
+  // 2026-11-23: 시작일 전인 미션은 크루원에게 아직 보이지 않는다
   return data.missions
-    .filter((m) => m.targetIds.includes(memberId))
+    .filter((m) => m.targetIds.includes(memberId) && (!m.startsAt || m.startsAt <= now))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 

@@ -16,14 +16,24 @@ export interface EditMissionInput {
   dueLocal: string;
   /** 새로 더할 대상자 */
   addTargetIds: ID[];
+  /** 2026-11-23 시작일 (시작 전에만 바꿀 수 있다). 빈 값이면 그대로 */
+  startLocal?: string;
 }
 
 export const MISSION_EDIT_ERR = {
   unchanged: '바뀐 내용이 없어요.',
   notAllowed: '이 크루의 크루장만 미션을 고칠 수 있어요.',
+  started: '이미 시작된 미션이라 내용을 고칠 수 없어요. 마감 연장과 대상자 더하기만 할 수 있어요.',
+  shorten: '시작된 미션은 마감을 늘리기만 할 수 있어요.',
+  startAfterDue: '시작일은 마감보다 앞이어야 해요.',
 } as const;
 
-export const FIELD_LABEL: Record<MissionChange['field'], string> = { title: '제목', criteria: '목표·기준', dueAt: '마감' };
+/** 2026-11-23: 시작일이 있고 이미 지났으면 시작된 미션 (이전 기록처럼 시작일이 없으면 언제든 고칠 수 있다) */
+export function missionStarted(m: Mission, now: Instant): boolean {
+  return !!m.startsAt && m.startsAt <= now;
+}
+
+export const FIELD_LABEL: Record<MissionChange['field'], string> = { title: '제목', criteria: '목표·기준', dueAt: '마감', startsAt: '시작일' };
 
 export function editMission(data: AppData, actorId: ID, missionId: ID, input: EditMissionInput, now: Instant): CommandResult<Mission> {
   const actor = getUser(data, actorId);
@@ -39,6 +49,14 @@ export function editMission(data: AppData, actorId: ID, missionId: ID, input: Ed
   const due = sameDue ? mission.dueAt : parseKstLocal(input.dueLocal);
   if (!due) errors.dueAt = ERR.dueAt;
   else if (!sameDue && !isAfter(due, now)) errors.dueAt = '마감은 지금보다 뒤의 일시로 골라 주세요.';
+  const started = missionStarted(mission, now);
+  const sameStart = !input.startLocal || (mission.startsAt && input.startLocal === toKstLocal(mission.startsAt));
+  const start = sameStart ? mission.startsAt : parseKstLocal(input.startLocal!);
+  if (!sameStart && !start) errors.startsAt = '시작일을 다시 골라 주세요.';
+  if (started) {
+    if (title !== mission.title || criteria !== mission.criteria || !sameStart) errors[FORM_ERROR] = MISSION_EDIT_ERR.started;
+    else if (due && due < mission.dueAt) errors.dueAt = MISSION_EDIT_ERR.shorten;
+  } else if (start && due && !isAfter(due, start)) errors.startsAt = MISSION_EDIT_ERR.startAfterDue;
   if (Object.keys(errors).length) return { ok: false, errors };
   const crew = new Set(crewMembers(data, mission.crewId).map((u) => u.id));
   const added = [...new Set(input.addTargetIds)].filter((id) => crew.has(id) && !mission.targetIds.includes(id));
@@ -46,6 +64,7 @@ export function editMission(data: AppData, actorId: ID, missionId: ID, input: Ed
   if (title !== mission.title) changes.push({ field: 'title', before: mission.title, after: title });
   if (criteria !== mission.criteria) changes.push({ field: 'criteria', before: mission.criteria, after: criteria });
   if (due && due !== mission.dueAt) changes.push({ field: 'dueAt', before: mission.dueAt, after: due });
+  if (start && start !== mission.startsAt) changes.push({ field: 'startsAt', before: mission.startsAt ?? '', after: start });
   if (changes.length === 0 && added.length === 0) return { ok: false, errors: { [FORM_ERROR]: MISSION_EDIT_ERR.unchanged } };
   const revision: MissionRevision = { at: now, by: actorId, changes, added };
   const next: Mission = {
@@ -53,6 +72,7 @@ export function editMission(data: AppData, actorId: ID, missionId: ID, input: Ed
     title,
     criteria,
     dueAt: due!,
+    ...(start ? { startsAt: start } : {}),
     // 마감을 바꾸면 더 이상 예시용 기한이 아니다
     demoDue: due !== mission.dueAt ? false : mission.demoDue,
     targetIds: [...mission.targetIds, ...added],

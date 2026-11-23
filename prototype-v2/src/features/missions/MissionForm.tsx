@@ -1,3 +1,5 @@
+import { kstWeekStart } from '../../domain/program';
+import { formatList, parseKstLocal, toKstLocal } from '../../domain/time';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { choiceStyles, ErrorBand, Field, FieldGroup } from '../../components/Field/Field';
@@ -17,6 +19,7 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
   const [values, setValues] = useState<CreateMissionInput>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveFailed, setSaveFailed] = useState(false);
+  const [startTouched, setStartTouched] = useState(false);
 
   const dirty =
     values.title !== '' || values.criteria !== '' || values.format !== '' || values.dueLocal !== '' || values.targetIds.length > 0;
@@ -39,7 +42,7 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
     setSaveFailed(false);
     const out = await execute(
       (d) => createMission(d, user.id, values, new Date().toISOString()),
-      (m) => `미션을 등록했어요. 대상자 ${m.targetIds.length}명에게 보여요.`,
+      (m) => (m.startsAt && m.startsAt > new Date().toISOString() ? `미션을 등록했어요. ${formatList(m.startsAt)}에 대상자 ${m.targetIds.length}명에게 열려요.` : `미션을 등록했어요. 대상자 ${m.targetIds.length}명에게 보여요.`),
     );
     if (out.status === 'invalid') {
       setErrors(out.errors);
@@ -50,7 +53,9 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
     } else if (out.status === 'saved') {
       setDirty(DIRTY_KEY, null);
       // 등록 완료 → 해당 미션 퀵 리뷰 P-05 (v0.4 P-03·W-01). 퀵 리뷰에서 미션 상세로 돌아갈 수 있다
-      await navigate({ screen: 'review', missionId: out.value.id });
+      // 2026-11-23: 시작 전 미션은 아직 제출이 없으니 미션 상세로 (거기서 '미션 수정')
+      const later = out.value.startsAt && out.value.startsAt > new Date().toISOString();
+      await navigate(later ? { screen: 'mission', missionId: out.value.id } : { screen: 'review', missionId: out.value.id });
     }
   }
 
@@ -132,7 +137,33 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
             data-field="dueAt"
             type="datetime-local"
             value={values.dueLocal}
-            onChange={(e) => update({ dueLocal: e.target.value })}
+            onChange={(e) => {
+              const dueLocal = e.target.value;
+              // 시작일을 아직 안 골랐으면 그 주차 월요일 0시(지금보다 뒤일 때만)로 채운다
+              const due = parseKstLocal(dueLocal);
+              const weekStart = due ? kstWeekStart(due) : null;
+              const autoStart = !startTouched && weekStart && weekStart > new Date().toISOString() ? toKstLocal(weekStart) : startTouched ? values.startLocal : '';
+              update({ dueLocal, startLocal: autoStart ?? '' });
+            }}
+          />
+        )}
+      </Field>
+      <Field
+        label="시작일"
+        optional
+        error={errors.startsAt}
+        help="이때부터 크루원에게 보이고 제출을 받아요. 시작 전까지만 내용을 고칠 수 있어요(시작 뒤에는 마감 연장만). 비우면 바로 시작해요."
+      >
+        {(p) => (
+          <input
+            {...p}
+            data-field="startsAt"
+            type="datetime-local"
+            value={values.startLocal ?? ''}
+            onChange={(e) => {
+              setStartTouched(true);
+              update({ startLocal: e.target.value });
+            }}
           />
         )}
       </Field>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSeed } from '../data/seed';
 import { createMission, editSubmission, FORM_ERROR, submit, type CommandResult } from './commands';
 import { checkFile, FILE_ERR, filesSummary, MAX_SUBMIT_FILE_SIZE } from './files';
-import { addMaterial, canSeeMaterials, materialsOf, MATERIAL_ERR, removeMaterial } from './materials';
+import { addMaterial, canSeeMaterials, getMaterial, materialFiles, materialsOf, MATERIAL_ERR, removeMaterial, updateMaterial } from './materials';
 import { currentWeek, kstWeekStart, memberWeek, missionWeek, programOf, weekMark } from './program';
 import { getUser } from './queries';
 import { toKstLocal } from './time';
@@ -69,20 +69,73 @@ describe('제출 파일 최대 3개 · ZIP 안내 (2026-11-23)', () => {
 });
 
 describe('크루 자료실 (2026-11-23)', () => {
-  it('크루장·담당 관리자만 올리고, 같은 제목은 새 판. 다른 크루는 보지 못한다', () => {
+  it('크루장·담당 관리자만 올리고, 파일은 최대 2개. 다른 크루는 보지 못한다', () => {
     let d = createSeed(T0);
-    const no = addMaterial(d, 'user-minji', { crewId: 'crew-food', title: '자료', week: 3, file: F('x.pdf') }, at(1));
+    const no = addMaterial(d, 'user-minji', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.pdf')] }, at(1));
     expect(!no.ok && no.errors[FORM_ERROR]).toBe(MATERIAL_ERR.notAllowed);
-    expect(addMaterial(d, 'user-yujin', { crewId: 'crew-food', title: '자료', week: 3, file: F('x.pdf') }, at(1)).ok).toBe(false);
-    const bad = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, file: F('x.exe') }, at(1));
+    expect(addMaterial(d, 'user-yujin', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.pdf')] }, at(1)).ok).toBe(false);
+    const bad = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.exe')] }, at(1));
     expect(!bad.ok && bad.errors.source).toBe(FILE_ERR.type);
-    d = must(addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '새 자료', week: 4, url: 'https://example.com/a' }, at(1))).data;
-    const again = must(addMaterial(d, 'user-seoyeon', { crewId: 'crew-food', title: '기획안  양식', week: null, file: F('기획안_v3.docx') }, at(2)));
-    expect(again.value.previous).toHaveLength(2);
-    expect(materialsOf(again.data, 'crew-food', 4).map((m) => m.title)).toEqual(['새 자료']);
+    const three = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('a.pdf'), F('b.pdf'), F('c.pdf')] }, at(1));
+    expect(!three.ok && three.errors.source).toBe(MATERIAL_ERR.tooMany);
+    d = must(addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '새 자료', description: '설명', week: 4, url: 'https://example.com/a' }, at(1))).data;
+    expect(materialsOf(d, 'crew-food', 4).map((m) => m.title)).toEqual(['새 자료']);
     expect(canSeeMaterials(u(d, 'user-sora'), 'crew-food')).toBe(false);
     expect(canSeeMaterials(u(d, 'user-seoyeon'), 'crew-food')).toBe(true);
-    const removed = must(removeMaterial(again.data, 'user-jihun', 'material-1', at(3)));
+  });
+  it('고치기: 파일이 바뀌면 새 판, 제목·설명·주차만 바뀌면 판 그대로. 지우면 목록에서 사라진다', () => {
+    const d = createSeed(T0);
+    const info = must(updateMaterial(d, 'user-jihun', 'material-1', { title: '촬영 구도 정리', description: '바뀐 설명', week: 3, files: materialFiles(getMaterial(d, 'material-1')!) }, at(1)));
+    expect(info.value.previous).toBeUndefined();
+    expect(info.value.updatedAt).toBe(at(1));
+    const swapped = must(updateMaterial(info.data, 'user-seoyeon', 'material-1', { title: '촬영 구도 정리', description: '바뀐 설명', week: 3, files: [F('구도_v3.pdf')] }, at(2)));
+    expect(swapped.value.previous).toHaveLength(1);
+    expect(swapped.value.previous![0].files!.map((f) => f.name)).toEqual(['3주차_촬영구도_정리.pdf', '예시사진_모음.zip']);
+    const same = updateMaterial(swapped.data, 'user-jihun', 'material-1', { title: '촬영 구도 정리', description: '바뀐 설명', week: 3, files: [F('구도_v3.pdf')] }, at(3));
+    expect(!same.ok && same.errors[FORM_ERROR]).toBe(MATERIAL_ERR.unchanged);
+    expect(updateMaterial(d, 'user-minji', 'material-1', { title: 'x', week: 3, files: [F('a.pdf')] }, at(3)).ok).toBe(false);
+    const removed = must(removeMaterial(swapped.data, 'user-jihun', 'material-1', at(3)));
     expect(materialsOf(removed.data, 'crew-food').some((m) => m.id === 'material-1')).toBe(false);
+  });
+});
+
+import { editMission, MISSION_EDIT_ERR, missionStarted } from './missionEdit';
+import { missionsAssignedTo } from './queries';
+import { updateWeek, WEEK_ERR, leaderWeekSummary } from './program';
+
+describe('미션 시작일 · 시작 전에만 내용 수정 (2026-11-23)', () => {
+  it('시작 전에는 고치고, 시작 뒤에는 마감 연장·대상자 더하기만. 크루원에게는 시작 뒤에 보인다', () => {
+    let d = createSeed(T0);
+    const start = toKstLocal(at(2 * DAY));
+    const due = toKstLocal(at(5 * DAY));
+    const m = must(createMission(d, 'user-jihun', { title: '다음 미션', criteria: '기준', format: 'link', dueLocal: due, startLocal: start, targetIds: ['user-minji'] }, at(1)));
+    d = m.data;
+    expect(missionsAssignedTo(d, 'user-minji', at(10)).some((x) => x.id === m.value.id)).toBe(false);
+    expect(missionsAssignedTo(d, 'user-minji', at(3 * DAY)).some((x) => x.id === m.value.id)).toBe(true);
+    expect(missionStarted(m.value, at(10))).toBe(false);
+    d = must(editMission(d, 'user-jihun', m.value.id, { title: '다음 미션 (수정)', criteria: '기준', dueLocal: due, addTargetIds: [] }, at(10))).data;
+    const after = at(3 * DAY);
+    const locked = editMission(d, 'user-jihun', m.value.id, { title: '또 고침', criteria: '기준', dueLocal: due, addTargetIds: [] }, after);
+    expect(!locked.ok && locked.errors[FORM_ERROR]).toBe(MISSION_EDIT_ERR.started);
+    const shorter = editMission(d, 'user-jihun', m.value.id, { title: '다음 미션 (수정)', criteria: '기준', dueLocal: toKstLocal(at(4 * DAY)), addTargetIds: [] }, after);
+    expect(!shorter.ok && shorter.errors.dueAt).toBe(MISSION_EDIT_ERR.shorten);
+    expect(editMission(d, 'user-jihun', m.value.id, { title: '다음 미션 (수정)', criteria: '기준', dueLocal: toKstLocal(at(6 * DAY)), addTargetIds: [] }, after).ok).toBe(true);
+    const bad = createMission(d, 'user-jihun', { title: 'x', criteria: 'y', format: 'link', dueLocal: due, startLocal: toKstLocal(at(6 * DAY)), targetIds: ['user-minji'] }, at(1));
+    expect(!bad.ok && bad.errors.startsAt).toBeTruthy();
+  });
+});
+
+describe('주차 내용 수정 (2026-11-23)', () => {
+  it('크루장·담당 관리자만, 비운 항목은 빠지고 기준은 한 줄에 하나', () => {
+    const d = createSeed(T0);
+    const input = { topic: '편집 리듬', goal: '컷 길이로 리듬 만들기', how: '', criteria: '- 30초 이내\n- 컷 10개 이상\n', note: '' };
+    expect(updateWeek(d, u(d, 'user-minji'), 'crew-food', 4, input).ok).toBe(false);
+    const r = updateWeek(d, u(d, 'user-jihun'), 'crew-food', 4, input);
+    if (!r.ok) throw new Error('fail');
+    expect(r.value).toEqual({ n: 4, topic: '편집 리듬', goal: '컷 길이로 리듬 만들기', criteria: ['30초 이내', '컷 10개 이상'] });
+    expect(programOf(r.data, 'crew-food')!.weeks.find((w) => w.n === 4)?.goal).toBe('컷 길이로 리듬 만들기');
+    const empty = updateWeek(d, u(d, 'user-jihun'), 'crew-food', 4, { ...input, topic: ' ' });
+    expect(!empty.ok && empty.errors.topic).toBe(WEEK_ERR.topic);
+    expect(leaderWeekSummary(d, programOf(d, 'crew-food')!, 6, T0)).toBe('예정');
   });
 });

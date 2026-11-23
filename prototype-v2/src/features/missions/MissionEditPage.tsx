@@ -1,3 +1,5 @@
+import { formatList } from '../../domain/time';
+import { missionStarted } from '../../domain/missionEdit';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { choiceStyles, ErrorBand, Field, FieldGroup } from '../../components/Field/Field';
@@ -24,12 +26,14 @@ export function MissionEditPage({ missionId }: { missionId: string }) {
     title: mission?.title ?? '',
     criteria: mission?.criteria ?? '',
     dueLocal: mission ? toKstLocal(mission.dueAt) : '',
+    startLocal: mission?.startsAt ? toKstLocal(mission.startsAt) : '',
     addTargetIds: [],
   }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveFailed, setSaveFailed] = useState(false);
-  const original = mission ? { title: mission.title, criteria: mission.criteria, dueLocal: toKstLocal(mission.dueAt) } : null;
-  const dirty = !!original && (values.title !== original.title || values.criteria !== original.criteria || values.dueLocal !== original.dueLocal || values.addTargetIds.length > 0);
+  const original = mission ? { title: mission.title, criteria: mission.criteria, dueLocal: toKstLocal(mission.dueAt), startLocal: mission.startsAt ? toKstLocal(mission.startsAt) : '' } : null;
+  const dirty = !!original && (values.title !== original.title || values.criteria !== original.criteria || values.dueLocal !== original.dueLocal || (values.startLocal ?? '') !== original.startLocal || values.addTargetIds.length > 0);
+  const started = !!mission && missionStarted(mission, new Date().toISOString());
   useDirty(DIRTY_KEY, dirty, '고치던 미션 내용은 사라져요.');
   if (!mission) return null;
   const toDetail = () => void navigate({ screen: 'mission', missionId: mission.id });
@@ -45,7 +49,7 @@ export function MissionEditPage({ missionId }: { missionId: string }) {
     setSaveFailed(false);
     const out = await execute(
       (d) => editMission(d, user.id, mission!.id, values, new Date().toISOString()),
-      () => '미션을 고쳤어요. 대상자 알림함에 바뀐 내용이 가요.',
+      () => (started ? '마감을 바꿨어요. 대상자 알림함에 바뀐 내용이 가요.' : '미션을 고쳤어요. 대상자 알림함에 바뀐 내용이 가요.'),
     );
     if (out.status === 'invalid') {
       setErrors(out.errors);
@@ -80,15 +84,25 @@ export function MissionEditPage({ missionId }: { missionId: string }) {
             void save();
           }}
         >
-          <h1 className={ps.detailTitle}>미션 수정</h1>
+          <h1 className={ps.detailTitle}>{started ? '마감 연장' : '미션 수정'}</h1>
+          {started ? (
+            <p className={ps.note}>🔒 이미 시작된 미션이라 제목·목표·기준·시작일은 고칠 수 없어요. 마감을 늘리거나 대상자를 더할 수만 있어요.</p>
+          ) : mission.startsAt ? (
+            <p className={ps.note}>✎ 시작({formatList(mission.startsAt)}) 전이라 고칠 수 있어요. 시작되면 내용은 잠기고 마감 연장만 할 수 있어요.</p>
+          ) : null}
           {submitted > 0 && <p className={ps.note}>이미 {submitted}명이 제출했어요. 목표·기준이나 마감을 바꾸면 대상자 모두에게 알림이 가요.</p>}
           <Field label="제목" error={errors.title}>
-            {(p) => <input {...p} data-field="title" value={values.title} onChange={(e) => update({ title: e.target.value })} />}
+            {(p) => <input {...p} data-field="title" value={values.title} disabled={started} onChange={(e) => update({ title: e.target.value })} />}
           </Field>
           <Field label="목표·제출 기준" error={errors.criteria} multiline>
-            {(p) => <textarea {...p} data-field="criteria" rows={5} value={values.criteria} onChange={(e) => update({ criteria: e.target.value })} />}
+            {(p) => <textarea {...p} data-field="criteria" rows={5} value={values.criteria} disabled={started} onChange={(e) => update({ criteria: e.target.value })} />}
           </Field>
-          <Field label="마감 일시" error={errors.dueAt} help="한국 시간 기준이에요. 앞당길 수도 있지만 이미 지난 일시로는 바꿀 수 없어요.">
+          {!started && mission.startsAt && (
+            <Field label="시작일" error={errors.startsAt} help="이때부터 크루원에게 보여요. 마감보다 앞이어야 해요.">
+              {(p) => <input {...p} data-field="startsAt" type="datetime-local" value={values.startLocal ?? ''} onChange={(e) => update({ startLocal: e.target.value })} />}
+            </Field>
+          )}
+          <Field label="마감 일시" error={errors.dueAt} help={started ? '시작된 미션은 마감을 늘리기만 할 수 있어요.' : '한국 시간 기준이에요. 앞당길 수도 있지만 이미 지난 일시로는 바꿀 수 없어요.'}>
             {(p) => <input {...p} data-field="dueAt" type="datetime-local" value={values.dueLocal} onChange={(e) => update({ dueLocal: e.target.value })} />}
           </Field>
           <dl className={ps.kv}>

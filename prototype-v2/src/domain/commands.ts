@@ -80,6 +80,8 @@ export interface CreateMissionInput {
   format: SubmissionFormat | '';
   /** datetime-local 값. 한국 시간으로 해석한다. */
   dueLocal: string;
+  /** 2026-11-23 시작일 (datetime-local, 한국 시간). 비우면 바로 시작 */
+  startLocal?: string;
   targetIds: ID[];
 }
 
@@ -90,6 +92,11 @@ export function validateMission(data: AppData, actor: User, input: CreateMission
   if (input.format !== 'text' && input.format !== 'link') errors.format = REQUIRED.format;
   const due = parseKstLocal(input.dueLocal);
   if (!due || !isAfter(due, now)) errors.dueAt = ERR.dueAt;
+  if (input.startLocal) {
+    const start = parseKstLocal(input.startLocal);
+    if (!start) errors.startsAt = '시작일을 다시 골라 주세요.';
+    else if (due && !isAfter(due, start)) errors.startsAt = '시작일은 마감보다 앞이어야 해요.';
+  }
   const allowed = new Set(crewMembers(data, actor.crewId).map((u) => u.id));
   const targets = input.targetIds.filter((id) => allowed.has(id));
   if (targets.length === 0) errors.targetIds = ERR.noTargets;
@@ -116,6 +123,7 @@ export function createMission(
     criteria: input.criteria.trim(),
     format: input.format as SubmissionFormat,
     dueAt: parseKstLocal(input.dueLocal)!,
+    ...(input.startLocal ? { startsAt: parseKstLocal(input.startLocal)! } : {}),
     demoDue: false,
     createdBy: actor.id,
     createdAt: now,
@@ -220,9 +228,9 @@ export function submit(data: AppData, actorId: ID, input: SubmitInput, now: Inst
 
 export const EDIT_ERR = {
   notPending: '검토가 끝난 제출은 고칠 수 없어요.',
-  late: '마감이 지나 제출 내용을 고칠 수 없어요.',
+  late: '마감이 지나 수정할 수 없어요.',
   same: '바뀐 내용이 없어요. 고칠 부분을 바꾼 뒤 저장하세요.',
-  conflict: '크루원이 방금 제출 내용을 고쳤어요. 고친 내용을 확인한 뒤 저장하세요.',
+  conflict: '크루원이 방금 제출 내용을 수정했어요. 수정한 내용을 확인한 뒤 저장하세요.',
 } as const;
 
 /** 크루원이 지금 이 미션의 제출을 고칠 수 있는가: 본인 제출이 검토 대기이고 마감 전 */

@@ -17,8 +17,9 @@ import { formatDateOnly, formatDueColumn, formatList, kstMonthGrid, kstYmd } fro
 import type { Mission } from '../../domain/types';
 import { memberTodo, visibleMissions } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
-import { currentWeek, hasWeekDetail, memberWeek, missionWeek, programOf, PROGRAM_WEEKS, taskAction, weekInfo, weekMark, weekRange } from '../../domain/program';
-import { materialsOf } from '../../domain/materials';
+import { currentWeek, memberWeek, missionWeek, programOf, PROGRAM_WEEKS, taskAction, weekInfo, weekMark, weekRange } from '../../domain/program';
+import { materialFiles, materialsOf } from '../../domain/materials';
+import { WeekDetail } from '../../components/WeekDetail/WeekDetail';
 import { formatSize } from '../../domain/files';
 import styles from './CrewHome.module.css';
 
@@ -251,7 +252,7 @@ function WeekMissions({ crewId, now, onAll }: { crewId: string; now: string; onA
             <b>{sel === cur ? '이번 주 자료' : `${sel}주차 자료`}</b>
             {mats.map((m) => (
               <span key={m.id}>
-                {m.title} <span className={styles.meta}>{m.file ? `${m.file.ext.toUpperCase()} · ${formatSize(m.file.size)}` : '링크'}</span>
+                {m.title} <span className={styles.meta}>{materialFiles(m).length ? materialFiles(m).map((f) => `${f.ext.toUpperCase()} · ${formatSize(f.size)}`).join(', ') : '링크'}</span>
               </span>
             ))}
             <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'library', crewId, week: sel })}>
@@ -259,43 +260,7 @@ function WeekMissions({ crewId, now, onAll }: { crewId: string; now: string; onA
             </button>
           </div>
         )}
-        {hasWeekDetail(info) && (
-          <details className={styles.weekDetail} key={sel}>
-            <summary>{sel}주차 내용 자세히 보기</summary>
-            <dl>
-              {info.goal && (
-                <div>
-                  <dt>이번 주 목표</dt>
-                  <dd>{info.goal}</dd>
-                </div>
-              )}
-              {info.how && (
-                <div>
-                  <dt>진행 방식</dt>
-                  <dd>{info.how}</dd>
-                </div>
-              )}
-              {info.criteria && info.criteria.length > 0 && (
-                <div>
-                  <dt>미션 기준</dt>
-                  <dd>
-                    <ul>
-                      {info.criteria.map((c) => (
-                        <li key={c}>{c}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-              {info.note && (
-                <div>
-                  <dt>크루장 한마디</dt>
-                  <dd>{info.note}</dd>
-                </div>
-              )}
-            </dl>
-          </details>
-        )}
+        <WeekDetail key={sel} crewId={crewId} n={sel} />
       </div>
     </section>
   );

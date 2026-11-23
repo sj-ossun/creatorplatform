@@ -18,7 +18,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     const labels = (m: ReturnType<typeof globalMenu>) => m.items.map((x) => x.label);
     expect(globalMenu(null).crewActivity).toBe(false);
     expect(globalMenu(null).crewId).toBeNull();
-    expect(labels(globalMenu(null))).toEqual(['이번 주 미션', '이용 방법', '우수 사례']);
+    expect(labels(globalMenu(null))).toEqual(['이용 방법', '우수 사례']);
     expect(globalMenu(u('user-jihun')).crewId).toBe('crew-food');
     expect(labels(globalMenu(u('user-minji')))).toEqual(['광고 제안', '내 성과', '우수 사례', '이용 가이드']);
     expect(labels(globalMenu(u('user-jihun')))).toEqual(['광고 제안', '우수 사례', '이용 가이드']);

@@ -105,3 +105,71 @@ export function taskAction(status: SubmissionStatus): string {
   return status === 'revision_requested' ? '수정본 제출하기' : status === 'not_submitted' ? '미션 열기' : '미션 보기';
 }
 
+
+/* ---------------------------------------------- 주차 내용 수정 (2026-11-23) */
+
+export interface WeekInput {
+  topic: string;
+  goal: string;
+  how: string;
+  /** 한 줄에 하나 */
+  criteria: string;
+  note: string;
+}
+export const WEEK_ERR = {
+  notAllowed: '이 크루의 크루장이나 담당 운영팀만 주차 내용을 고칠 수 있어요.',
+  topic: '주차 주제를 입력해 주세요.',
+  long: '항목 하나는 300자 이내로 써 주세요.',
+  unchanged: '바뀐 내용이 없어요.',
+} as const;
+
+/** 주차 내용(주제·목표·진행 방식·미션 기준·크루장 한마디) 수정. 언제든 고칠 수 있다. 비운 항목은 크루원 화면에 보이지 않는다 */
+export function updateWeek(data: AppData, actor: User | undefined, crewId: ID, n: number, input: WeekInput): { ok: true; data: AppData; value: ProgramWeek } | { ok: false; errors: Record<string, string> } {
+  const allowed = !!actor && (actor.role === 'admin' ? actor.managedCrewIds.includes(crewId) : actor.role === 'leader' && actor.crewId === crewId);
+  if (!allowed) return { ok: false, errors: { _form: WEEK_ERR.notAllowed } };
+  const program = programOf(data, crewId);
+  if (!program || n < 1 || n > PROGRAM_WEEKS) return { ok: false, errors: { _form: WEEK_ERR.notAllowed } };
+  const topic = input.topic.trim();
+  const errors: Record<string, string> = {};
+  if (!topic) errors.topic = WEEK_ERR.topic;
+  for (const k of ['goal', 'how', 'criteria', 'note'] as const) if (input[k].trim().length > 300) errors[k] = WEEK_ERR.long;
+  if (Object.keys(errors).length) return { ok: false, errors };
+  const criteria = input.criteria.split('\n').map((c) => c.replace(/^\s*[-•·]\s*/, '').trim()).filter(Boolean);
+  const next: ProgramWeek = {
+    n,
+    topic,
+    ...(input.goal.trim() ? { goal: input.goal.trim() } : {}),
+    ...(input.how.trim() ? { how: input.how.trim() } : {}),
+    ...(criteria.length ? { criteria } : {}),
+    ...(input.note.trim() ? { note: input.note.trim() } : {}),
+  };
+  const prev = weekInfo(program, n);
+  if (JSON.stringify(prev) === JSON.stringify({ ...next })) return { ok: false, errors: { _form: WEEK_ERR.unchanged } };
+  const weeks = [...program.weeks.filter((w) => w.n !== n), next].sort((a, b) => a.n - b.n);
+  const saved = { ...program, weeks };
+  const programs = [...(data.programs ?? []).filter((p) => p.crewId !== crewId), saved];
+  return { ok: true, data: { ...data, programs }, value: next };
+}
+
+/** 크루장 주차 띠 칸 요약: 시작 전 · n/m 완료 · 남은 일 n · n/m 제출 · 예정 */
+export function leaderWeekSummary(data: AppData, program: CrewProgram, n: number, now: Instant): string {
+  const missions = data.missions.filter((m) => m.crewId === program.crewId && missionWeek(program, m) === n);
+  if (missions.length === 0) return n > currentWeek(program, now) ? '예정' : '미션 없음';
+  if (missions.every((m) => m.startsAt && m.startsAt > now)) return '시작 전';
+  let total = 0;
+  let done = 0;
+  let submitted = 0;
+  let left = 0;
+  for (const m of missions) {
+    for (const id of m.targetIds) {
+      total++;
+      const s = statusOf(data, m.id, id);
+      if (s === 'completed') done++;
+      if (s !== 'not_submitted') submitted++;
+      if (s === 'not_submitted' || s === 'revision_requested' || s === 'pending_review') left++;
+    }
+  }
+  if (done === total) return `${done}/${total} 완료`;
+  if (n < currentWeek(program, now)) return `남은 일 ${left}`;
+  return `${submitted}/${total} 제출`;
+}

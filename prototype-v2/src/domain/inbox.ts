@@ -73,8 +73,10 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
   if (user.role === 'member') {
     for (const m of data.missions) {
       if (!m.targetIds.includes(user.id) || m.createdBy === user.id) continue;
+      // 2026-11-23: 시작일 전인 미션은 알리지 않고, 시작한 시각에 '새 미션 배정'
+      if (m.startsAt && m.startsAt > now) continue;
       // E4: 나중에 더해진 대상자는 더해진 시각에 '새 미션 배정'
-      const since = assignedAt(m, user.id);
+      const since = m.startsAt && m.startsAt > assignedAt(m, user.id) ? m.startsAt : assignedAt(m, user.id);
       push({ id: `mission-${m.id}`, kind: 'mission', text: `새 미션 ‘${m.title}’이 배정됐어요.`, at: since, target: { screen: 'mission', missionId: m.id } });
       // E4: 배정된 뒤에 크루장이 내용을 고치면 알린다
       for (const r of m.revisions ?? []) {
@@ -100,7 +102,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
   if (user.role === 'member') {
     // 6-A: 마감 24시간 전부터 아직 제출하지 않은 미션 (자동, 계산)
     for (const m of data.missions) {
-      if (!m.targetIds.includes(user.id) || statusOf(data, m.id, user.id) !== 'not_submitted') continue;
+      if (!m.targetIds.includes(user.id) || (m.startsAt && m.startsAt > now) || statusOf(data, m.id, user.id) !== 'not_submitted') continue;
       const start = new Date(new Date(m.dueAt).getTime() - DUE_SOON_MS).toISOString();
       if (now < start || now >= m.dueAt) continue;
       push({ id: `due-${m.id}`, kind: 'due-soon', text: `‘${m.title}’ 마감이 24시간도 남지 않았어요. 아직 제출 전이에요.`, at: start, target: { screen: 'mission', missionId: m.id } });

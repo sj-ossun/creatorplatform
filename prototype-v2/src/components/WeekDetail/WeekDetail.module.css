@@ -1,0 +1,20 @@
+.detail { border-top: 1px solid var(--border-panel); }
+.detail > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 22px; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; }
+.detail > summary::-webkit-details-marker { display: none; }
+.detail > summary::after { content: '펼치기 ▾'; font-weight: 600; font-size: 13px; color: var(--text-muted); }
+.detail[open] > summary::after { content: '접기 ▴'; }
+.detail > summary:hover { background: var(--bg-subtle); }
+.body { padding: 4px 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dl { margin: 0; display: grid; gap: 10px; }
+.dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+.dl dt { font-size: 13px; font-weight: 700; color: var(--text-muted); padding-top: 2px; }
+.dl dd { margin: 0; color: var(--text-body); overflow-wrap: anywhere; }
+.dl ul { margin: 0; padding-left: 18px; }
+.empty { font-size: 14px; color: var(--text-muted); }
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); }
+.form { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 16px; background: var(--warm); }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .detail > summary, .body { padding-left: 16px; padding-right: 16px; }
+  .dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

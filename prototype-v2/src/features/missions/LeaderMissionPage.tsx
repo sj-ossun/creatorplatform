@@ -1,3 +1,4 @@
+import { missionStarted } from '../../domain/missionEdit';
 import { Button } from '../../components/Button/Button';
 import { StatusNumbers } from '../../components/Distribution/Distribution';
 import { NudgeBox } from './NudgeBox';
@@ -40,7 +41,7 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
         </p>
         <div className={ps.actions}>
           <Button size="sm" onClick={() => void navigate({ screen: 'mission', missionId: mission.id, editing: true })}>
-            미션 수정
+            {missionStarted(mission, new Date().toISOString()) ? '마감 연장' : '미션 수정'}
           </Button>
         </div>
       </div>

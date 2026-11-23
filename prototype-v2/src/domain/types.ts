@@ -44,6 +44,8 @@ export interface Mission {
   criteria: string;
   format: SubmissionFormat;
   dueAt: Instant;
+  /** 2026-11-23: 시작일. 이때부터 크루원에게 보이고, 크루장은 이 전까지만 내용을 고칠 수 있다. 없으면(이전 기록) 바로 시작한 미션 */
+  startsAt?: Instant;
   /** 예시 데이터의 시연용 기한인지 */
   demoDue: boolean;
   createdBy: ID;
@@ -64,7 +66,7 @@ export interface MissionRevision {
 }
 
 export interface MissionChange {
-  field: 'title' | 'criteria' | 'dueAt';
+  field: 'title' | 'criteria' | 'dueAt' | 'startsAt';
   before: string;
   after: string;
 }
@@ -138,15 +140,20 @@ export interface Material {
   id: ID;
   crewId: ID;
   title: string;
-  /** 파일 또는 링크 */
+  /** 2026-11-23: 설명 (선택) */
+  description?: string;
+  /** 파일(최대 2개) 또는 링크. file 은 이전 기록 (파일 1개) */
+  files?: SubmittedFile[];
   file?: SubmittedFile;
   url?: string;
   /** 주차 (없으면 공통) */
   week: number | null;
   authorId: ID;
   createdAt: Instant;
-  /** 같은 제목으로 다시 올렸을 때 이전 판 (오래된 것부터) */
-  previous?: { file?: SubmittedFile; url?: string; authorId: ID; createdAt: Instant }[];
+  /** 마지막으로 제목·설명·주차를 고친 시각 (판은 그대로) */
+  updatedAt?: Instant;
+  /** 파일·링크가 바뀌었을 때 이전 판 (오래된 것부터) */
+  previous?: { files?: SubmittedFile[]; file?: SubmittedFile; url?: string; authorId: ID; createdAt: Instant }[];
   deletedAt?: Instant;
 }
 

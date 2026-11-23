@@ -257,13 +257,13 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
     ],
     // 2026-11-23: 크루 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
     materials: [
-      { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', file: { name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },
+      { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', description: '수업에서 본 구도 7가지를 정리했어요. 2쪽 예시 사진을 꼭 보세요.', files: [{ name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, { name: '예시사진_모음.zip', size: 18_874_368, ext: 'zip' }], week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },
       {
-        id: 'material-2', crewId: 'crew-food', title: '기획안 양식', file: { name: '기획안_양식_v2.docx', size: 38_912, ext: 'docx' }, week: null, authorId: 'user-jihun', createdAt: at(-9 * DAY),
-        previous: [{ file: { name: '기획안_양식.docx', size: 36_100, ext: 'docx' }, authorId: 'user-jihun', createdAt: at(-16 * DAY) }],
+        id: 'material-2', crewId: 'crew-food', title: '기획안 양식', description: '모든 미션 기획안은 이 양식으로 써 주세요.', files: [{ name: '기획안_양식_v2.docx', size: 38_912, ext: 'docx' }], week: null, authorId: 'user-jihun', createdAt: at(-9 * DAY),
+        previous: [{ files: [{ name: '기획안_양식.docx', size: 36_100, ext: 'docx' }], authorId: 'user-jihun', createdAt: at(-16 * DAY) }],
       },
       { id: 'material-3', crewId: 'crew-food', title: '조회수 10만 떡볶이 숏폼 분석', url: 'https://example.com/case/tteokbokki', week: 2, authorId: 'user-jihun', createdAt: at(-10 * DAY) },
-      { id: 'material-4', crewId: 'crew-beauty', title: '전후 비교 촬영 가이드', file: { name: '전후비교_가이드.pdf', size: 1_887_436, ext: 'pdf' }, week: 3, authorId: 'user-yujin', createdAt: at(-2 * DAY) },
+      { id: 'material-4', crewId: 'crew-beauty', title: '전후 비교 촬영 가이드', files: [{ name: '전후비교_가이드.pdf', size: 1_887_436, ext: 'pdf' }], week: 3, authorId: 'user-yujin', createdAt: at(-2 * DAY) },
     ],
     // 6-C: 관리자 공지 예시 (모든 담당 크루)
     adminNotices: [

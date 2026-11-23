@@ -98,7 +98,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
     const input = { missionId: mission.id, content, description, changeNote, files: files.map((f) => f.file) };
     const out = await execute(
       (d): CommandResult<unknown> => (edit ? editSubmission(d, user.id, input, new Date().toISOString()) : submit(d, user.id, input, new Date().toISOString())),
-      () => (edit ? '제출 내용을 고쳤어요. 크루장은 고친 내용으로 검토해요.' : resubmit ? '수정본을 제출했어요.' : '제출했어요. 크루장 검토를 기다리고 있어요.'),
+      () => (edit ? '제출 내용을 수정했어요. 크루장은 수정한 내용으로 검토해요.' : resubmit ? '수정본을 제출했어요.' : '제출했어요. 크루장 검토를 기다리고 있어요.'),
     );
     if (out.status === 'invalid') {
       setErrors(out.errors);
@@ -135,7 +135,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
     <form
       className={ps.form}
       noValidate
-      aria-label={edit ? '제출 내용 고치기' : resubmit ? '수정본 제출' : '제출'}
+      aria-label={edit ? '제출 내용 수정' : resubmit ? '수정본 제출' : '제출'}
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -285,7 +285,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
       {saveFailed && <ErrorBand>{SAVE_FAILED}</ErrorBand>}
       <div className={ps.actions}>
         <Button type="submit" variant="action" busy={busy}>
-          {edit ? '고친 내용 저장' : resubmit ? '수정본 제출하기' : '제출하기'}
+          {edit ? '수정 내용 저장' : resubmit ? '수정본 제출하기' : '제출하기'}
         </Button>
         {!inline && (
           <Button onClick={() => void cancel()} disabled={busy}>

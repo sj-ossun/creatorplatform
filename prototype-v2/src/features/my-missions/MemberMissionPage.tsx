@@ -135,11 +135,11 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
           action={
             editable ? (
               <div className={ps.actions}>
-                <Button onClick={() => setEditing(true)}>제출 내용 고치기</Button>
-                <span className={ps.muted}>마감 전, 크루장이 검토하기 전까지 고칠 수 있어요.</span>
+                <Button onClick={() => setEditing(true)}>수정하기</Button>
+                <span className={ps.muted}>마감 전, 크루장이 검토하기 전까지 수정할 수 있어요.</span>
               </div>
             ) : isAfter(nowIso, mission.dueAt) ? (
-              <p className={ps.muted}>마감이 지나 제출 내용을 고칠 수 없어요. 크루장 피드백을 기다려 주세요.</p>
+              <p className={ps.muted}>마감이 지나 수정할 수 없어요. 크루장 피드백을 기다려 주세요.</p>
             ) : undefined
           }
         >
@@ -205,7 +205,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
       {editing && editable && latest ? (
         <section className={`${ps.section} ${ps.card}`} data-bar aria-labelledby="edit-title">
           <h2 className={ps.sectionTitle} id="edit-title">
-            {latest.number}차 제출 고치기
+            {latest.number}차 제출 수정
           </h2>
           <p className={ps.info}>새 차수로 내는 게 아니라 {latest.number}차 제출 내용을 바꿔요. 크루장에게는 ‘제출 후 수정함’ 표시와 고치기 전 내용이 함께 보여요.</p>
           <SubmitForm key={`edit-${latest.id}-${latest.edits?.length ?? 0}`} mission={mission} resubmit={latest.number > 1} edit onClose={() => setEditing(false)} />

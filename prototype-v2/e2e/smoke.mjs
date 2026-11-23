@@ -56,7 +56,7 @@ for (const width of [1280, 390]) {
   check(`${w} 후기 별점 5·4·5`, (await page.getByRole('img', { name: /만족도 5점 만점에/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').match(/(\d)점$/)[1]).join(''))) === '545');
   check(`${w} 공개 홈 주황 버튼 1개`, (await orangeButtons(page)) === 1);
   check(`${w} 공개 홈 가로 넘침 없음`, (await overflow(page)) <= 0);
-  if (width === 1280) check(`${w} 공개 메뉴: 이번 주 미션·이용 방법·우수 사례`, (await topMenu(page)).join('|') === '이번 주 미션|이용 방법|우수 사례');
+  if (width === 1280) check(`${w} 공개 메뉴: 이용 방법·우수 사례`, (await topMenu(page)).join('|') === '이용 방법|우수 사례');
   await page.screenshot({ path: `${SHOTS}/landing-${width}.png`, fullPage: true });
 
   // 크루원 홈
@@ -113,7 +113,7 @@ for (const width of [1280, 390]) {
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} 크루원 제출 → 검토 대기`, true);
     // 예시 미션은 이미 마감이 지나서 고칠 수 없다 (사용자 결정 (나))
-    check(`${w} 마감 지난 검토 대기: 고치기 버튼 없음 + 안내`, (await page.getByRole('button', { name: '제출 내용 고치기' }).count()) === 0 && (await page.getByText('마감이 지나 제출 내용을 고칠 수 없어요').count()) === 1);
+    check(`${w} 마감 지난 검토 대기: 고치기 버튼 없음 + 안내`, (await page.getByRole('button', { name: '수정하기' }).count()) === 0 && (await page.getByText('마감이 지나 수정할 수 없어요').count()) === 1);
     // 시연용: 이 미션 마감을 3일 뒤로 옮겨 검토 전 수정을 확인한다
     await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('crew-prototype-v2/data'));
@@ -127,10 +127,10 @@ for (const width of [1280, 390]) {
     await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '크루 활동' }).click();
     await page.getByRole('button', { name: '미션', exact: true }).first().click();
     await page.getByRole('button', { name: /동네 맛집 첫 장면 숏폼/ }).first().click();
-    await page.getByRole('button', { name: '제출 내용 고치기' }).click();
+    await page.getByRole('button', { name: '수정하기' }).click();
     check(`${w} 고치기: 지금 링크가 미리 채워짐`, (await page.getByLabel('영상 링크').inputValue()) === 'https://youtube.com/shorts/jNQXAC9IVRw');
     await page.getByLabel('영상 링크').fill('https://youtube.com/shorts/fRQSKnSIRcY');
-    await page.getByRole('button', { name: '고친 내용 저장' }).click();
+    await page.getByRole('button', { name: '수정 내용 저장' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} 고친 뒤 '수정함' 표시 · 차수 그대로`, (await page.getByText(/수정함$/).count()) >= 1 && (await page.getByText('2차 제출').count()) === 0);
     check(`${w} 제출 기록에 커버`, (await page.locator('[data-kind]').count()) >= 1);
@@ -167,6 +167,51 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: '수정본 제출하기' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} '지난 링크와 같음' 표시`, (await page.getByText('지난 링크와 같음').count()) >= 1);
+    await logout(page);
+
+    // 2026-11-23 미션 페이지 주차별 · 시작일 · 주차 내용 수정 · 자료실 보기/수정
+    const kst = (ms) => { const d = new Date(Date.now() + ms + 9 * 3600000); return d.toISOString().slice(0, 16); };
+    await login(page, '크루원', 'user-minji');
+    await page.getByRole('button', { name: '크루방으로' }).click();
+    await crewNav(page).getByRole('button', { name: '미션' }).click();
+    check(`${w} 크루원 미션 페이지: 주차별이 기본 + 8주 띠`, (await page.getByRole('button', { name: '주차별' }).getAttribute('aria-pressed')) === 'true' && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByRole('button').count()) === 8);
+    check(`${w} 크루원 미션 페이지: 주차 내용 펼쳐보기`, (await page.getByText(/^3주차 내용 자세히 보기$/).count()) === 1);
+    await logout(page);
+
+    await login(page, '크루장', 'user-jihun');
+    await page.getByRole('button', { name: '크루방으로' }).click();
+    await crewNav(page).getByRole('button', { name: '미션' }).click();
+    check(`${w} 크루장 미션 페이지: 띠 칸 요약 + 크루원별 진행 표`, (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByText(/제출|완료|남은 일|예정|미션 없음/).count()) >= 4 && (await page.getByText('크루원별 진행').count()) >= 1);
+    // 주차 내용 수정
+    await page.getByText(/^3주차 내용 자세히 보기$/).click();
+    await page.getByRole('button', { name: '내용 수정' }).click();
+    await page.getByLabel(/^크루장 한마디/).fill('촬영 허락 꼭 받기!');
+    await page.getByRole('form', { name: '3주차 내용 수정' }).getByRole('button', { name: '저장' }).click();
+    await page.waitForTimeout(400);
+    check(`${w} 크루장 주차 내용 수정 저장`, (await page.getByText('촬영 허락 꼭 받기!').count()) === 1);
+    // 시작일이 있는 미션 등록 → 시작 전이면 '미션 수정'
+    await page.getByRole('button', { name: '미션 등록' }).click();
+    await page.getByLabel('제목').fill('다음 주 편집 미션');
+    await page.getByLabel('목표·제출 기준').fill('30초 이내');
+    await page.getByLabel('영상 공유 링크').check();
+    await page.getByLabel('마감 일시').fill(kst(9 * 86400000));
+    await page.getByLabel(/^시작일/).fill(kst(2 * 86400000));
+    await page.getByRole('checkbox', { name: '민지' }).check();
+    await page.getByRole('button', { name: /^(미션 )?등록(하기)?$/ }).last().click();
+    await page.waitForTimeout(400);
+    check(`${w} 시작 전 미션: 상세 버튼이 '미션 수정'`, (await page.getByRole('button', { name: '미션 수정' }).count()) >= 1);
+    // 자료실: 자료 보기 → 수정(파일 바꾸기) → 새 판
+    await crewNav(page).getByRole('button', { name: '자료실' }).click();
+    await page.getByRole('button', { name: /3주차 촬영 구도 정리/ }).click();
+    check(`${w} 자료 보기: 설명 + 파일 2개 + 수정·삭제`, (await page.getByText('수업에서 본 구도 7가지를 정리했어요', { exact: false }).count()) === 1 && (await page.getByRole('list', { name: '자료 파일' }).getByRole('listitem').count()) === 2 && (await page.getByRole('button', { name: '삭제' }).count()) === 1);
+    await page.getByRole('button', { name: '수정', exact: true }).click();
+    await page.getByRole('button', { name: '3주차_촬영구도_정리.pdf 다른 파일로 바꾸기' }).click();
+    await page.locator('input[type=file]').setInputFiles([{ name: '구도_정리_v3.pdf', mimeType: 'application/pdf', buffer: Buffer.from('demo') }]);
+    check(`${w} 자료 수정: 바뀐 파일 표시 + 새 판 안내`, (await page.getByText('바뀜', { exact: true }).count()) === 1 && (await page.getByText(/저장하면 새 판이 되고/).count()) === 1);
+    await page.waitForTimeout(900);
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.waitForTimeout(400);
+    check(`${w} 자료 새 판 저장 + 이전 판 기록`, (await page.getByRole('heading', { name: '이전 판' }).count()) === 1 && (await page.getByText('구도_정리_v3.pdf').count()) === 1);
     await logout(page);
 
     // 관리자

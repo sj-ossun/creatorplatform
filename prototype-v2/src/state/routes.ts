@@ -1,4 +1,4 @@
-import { canManageMaterials, canSeeMaterials } from '../domain/materials';
+import { canManageMaterials, canSeeMaterials, getMaterial } from '../domain/materials';
 import { adminNoticesForCrew } from '../domain/adminNotices';
 import { canUseBoard, canViewBoardPost } from '../domain/board';
 import { canManageMission, canViewNotification, canWorkOnMission } from '../domain/access';
@@ -39,7 +39,7 @@ export type Route =
   | { screen: 'crew'; crewId: ID }
   | { screen: 'missions'; crewId: ID }
   /** 2026-11-23: 크루 자료실 [그 크루 구성원 · 담당 관리자]. writing: 자료 올리기 칸을 연 상태 */
-  | { screen: 'library'; crewId: ID; week?: number | 'common'; writing?: boolean }
+  | { screen: 'library'; crewId: ID; week?: number | 'common'; writing?: boolean; materialId?: ID; editing?: boolean }
   /** 크루원은 단일 본문(feedbackId: 알림에서 연 피드백), 크루장은 기준·대상·현황 + 퀵 리뷰 열기 */
   | { screen: 'mission'; missionId: ID; feedbackId?: ID; /** E4: 크루장 미션 고치기 */ editing?: boolean }
   | { screen: 'mission-create'; crewId: ID }
@@ -161,7 +161,6 @@ export function globalMenu(user: User | null): GlobalMenu {
     crewActivity: false,
     crewId: null,
     items: [
-      { key: 'lp-missions', label: '이번 주 미션', route: { screen: 'home' }, activeOn: [], anchor: 'landing-missions' },
       { key: 'lp-steps', label: '이용 방법', route: { screen: 'home' }, activeOn: [], anchor: 'landing-steps' },
       { key: 'lp-cases', label: '우수 사례', route: { screen: 'home' }, activeOn: [], anchor: 'landing-cases' },
     ],
@@ -269,7 +268,13 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
     case 'mission-create':
       return user.role === 'leader' && inOwnCrew(route.crewId);
     case 'library':
-      return canSeeMaterials(user, route.crewId) && (!route.writing || canManageMaterials(user, route.crewId));
+      if (!canSeeMaterials(user, route.crewId)) return false;
+      if ((route.writing || route.editing) && !canManageMaterials(user, route.crewId)) return false;
+      if (route.materialId) {
+        const m = getMaterial(data, route.materialId);
+        return !!m && m.crewId === route.crewId;
+      }
+      return !route.editing;
     case 'review': {
       const mission = getMission(data, route.missionId);
       if (!mission || !canManageMission(user, mission)) return false;
