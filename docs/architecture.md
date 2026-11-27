@@ -43,7 +43,7 @@ Resend ── 초대·알림 이메일
 | 환경 | 코드 | 데이터 | 주소(예) |
 |---|---|---|---|
 | 로컬 | 작업 브랜치 | 시연 데이터 또는 검증용 Supabase | localhost |
-| 검증 | `staging` 브랜치 | 검증용 Supabase(무료 조직) | `crew-staging.<도메인>` |
+| 검증 | `staging` 브랜치 | 검증용 Supabase(무료 조직) | Cloudflare 무료 주소 `<프로젝트>.pages.dev` (회사 주소 불필요) |
 | 실운영 | `main` 브랜치 | 실운영 Supabase(Pro) | `crew.<도메인>` |
 
 ### 배포 흐름
