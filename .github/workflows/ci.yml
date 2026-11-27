@@ -1,0 +1,26 @@
+# 자동 검사(CI): 코드를 올릴 때마다 버전 2의 타입 검사와 단위 테스트를 돌린다.
+# 실패하면 GitHub 화면에 빨간 X가 뜬다. 비밀키는 쓰지 않는다.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  v2-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 타입 검사
+        run: npm run typecheck:v2
+      - name: 단위 테스트
+        run: npm run test:v2

@@ -5,3 +5,8 @@ dist
 e2e/screenshots
 dist-artifact
 prototype-v2/e2e/screenshots
+
+# 비밀 정보(환경 변수 파일)는 올리지 않는다. 예시 파일만 올린다.
+.env
+.env.*
+!.env.example
