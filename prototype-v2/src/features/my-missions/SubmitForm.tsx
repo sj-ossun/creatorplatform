@@ -258,7 +258,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
           <Button size="sm" onClick={() => fileInputRef.current?.click()} disabled={files.length >= MAX_SUBMIT_FILES}>
             파일 고르기
           </Button>
-          <span className={styles.optional}>{files.length >= MAX_SUBMIT_FILES ? `${MAX_SUBMIT_FILES}개를 모두 올렸어요. 바꾸려면 하나를 빼고 올려 주세요.` : `${files.length} / ${MAX_SUBMIT_FILES}`}</span>
+          <span className={styles.optional}>{files.length >= MAX_SUBMIT_FILES ? `${MAX_SUBMIT_FILES}개를 모두 올렸어요. 바꾸려면 하나를 삭제하고 올려 주세요.` : `${files.length} / ${MAX_SUBMIT_FILES}`}</span>
         </div>
         {(fileMsg || errors.files) && (
           <p className={styles.fileError} role="alert">

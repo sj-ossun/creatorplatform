@@ -12,6 +12,7 @@ import type { Material, SubmittedFile } from '../../domain/types';
 import { useDirty, useStore } from '../../state/AppStore';
 import { PageHeader, pageStyles as ps } from '../common/Page';
 import styles from './Library.module.css';
+import { ListRow, RowList } from '../../components/ListRow/ListRow';
 
 /**
  * 크루 자료실 (사용자 확정 견본 2026-11-23).
@@ -55,32 +56,45 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
       )}
 
       <div className={styles.filter}>
-        <span className={ps.muted}>최근 올린 순 · {list.length}개</span>
+        <span className={ps.muted}>최근 올린 순 · 전체 {list.length}개</span>
       </div>
 
       <section className={styles.panel} aria-label="자료 목록">
         {list.length === 0 ? (
           <EmptyState title="아직 올린 자료가 없어요">{manage ? '‘자료 올리기’로 강의 자료나 양식을 올려 보세요.' : '크루장이 자료를 올리면 여기에 보여요.'}</EmptyState>
         ) : (
-          <ul className={styles.list} aria-label="자료 목록">
-            {list.map((m) => {
-              const files = materialFiles(m);
-              return (
-                <li key={m.id}>
-                  <button type="button" className={styles.row} onClick={() => void navigate({ screen: 'library', crewId, materialId: m.id })}>
-                    <span className={styles.rowTitle}>
-                      {m.title}
-                      {m.previous?.length ? <FileTag strong>새 판</FileTag> : null}
-                    </span>
-                    <span className={styles.rowMeta}>
-                      <b>{files.length ? files.map((f) => f.ext.toUpperCase()).join(' · ') : '링크'}</b>
-                      {files.length ? ` · 파일 ${files.length}개 · ${formatSize(files.reduce((a, f) => a + f.size, 0))}` : ''} · {formatList(m.createdAt)} · {getUser(data, m.authorId)?.name}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          // 2026-12-01 사용자 확정 견본(안 1): 게시판형 행 + 구분선. 날짜(시간 포함)는 제목 줄 오른쪽, 올린 사람은 둘째 줄 앞에 굵게
+          <div className={styles.divided}>
+            <RowList label="자료 목록">
+              {list.map((m) => {
+                const files = materialFiles(m);
+                return (
+                  <ListRow
+                    key={m.id}
+                    onSelect={() => void navigate({ screen: 'library', crewId, materialId: m.id })}
+                    indentMeta={false}
+                    title={
+                      <>
+                        {m.title} {m.previous?.length ? <FileTag strong>새 판</FileTag> : null}
+                      </>
+                    }
+                    trailing={
+                      <time className={styles.rowDate} dateTime={m.createdAt}>
+                        {formatList(m.createdAt)}
+                      </time>
+                    }
+                    meta={
+                      <span>
+                        <span className={styles.rowAuthor}>{getUser(data, m.authorId)?.name}</span>
+                        <span className={styles.rowSep} aria-hidden="true" />
+                        {files.length ? `${files.map((f) => f.ext.toUpperCase()).join(' · ')} 파일 ${files.length}개` : '링크'}
+                      </span>
+                    }
+                  />
+                );
+              })}
+            </RowList>
+          </div>
         )}
       </section>
     </div>
@@ -321,7 +335,7 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
             >
               {files.length ? '파일 추가' : '파일 고르기'}
             </Button>
-            <span className={ps.muted}>{files.length >= MAX_MATERIAL_FILES ? `${MAX_MATERIAL_FILES}개를 모두 올렸어요. 더하려면 하나를 빼거나 ZIP으로 묶어 주세요.` : `${files.length} / ${MAX_MATERIAL_FILES}`}</span>
+            <span className={ps.muted}>{files.length >= MAX_MATERIAL_FILES ? `${MAX_MATERIAL_FILES}개를 모두 올렸어요. 더하려면 하나를 삭제하거나 ZIP으로 묶어 주세요.` : `${files.length} / ${MAX_MATERIAL_FILES}`}</span>
           </div>
           {editing && fileChanged && <p className={styles.note}>파일이 바뀌었어요. 저장하면 <b>새 판</b>이 되고 지금 판은 ‘이전 판’에 남아요.</p>}
           {editing && !fileChanged && <p className={ps.muted}>제목·설명·주차만 고치면 판은 그대로예요.</p>}

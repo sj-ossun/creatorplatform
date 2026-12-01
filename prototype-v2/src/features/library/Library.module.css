@@ -26,3 +26,9 @@
 .note { padding: 10px 14px; border-radius: 12px; background: var(--bg-surface); font-size: 14px; color: var(--text-body); }
 .checking { color: var(--amber-700); font-weight: 700; }
 .checked { color: var(--green-700); font-weight: 700; }
+
+/* 2026-12-01 자료 목록(게시판형, 안 1): 자료 사이 구분선 · 날짜 · 올린 사람 */
+.divided li + li { border-top: 1px solid var(--border-panel); }
+.rowDate { font-size: 14px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.rowAuthor { font-weight: 600; color: var(--text-strong); }
+.rowSep { display: inline-block; width: 1px; height: 12px; margin: 0 10px; vertical-align: middle; background: var(--border-strong); }

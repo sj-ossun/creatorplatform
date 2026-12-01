@@ -106,6 +106,7 @@ for (const width of [1280, 390]) {
     const buf = (n) => ({ name: n, mimeType: 'application/octet-stream', buffer: Buffer.from('demo') });
     await page.locator('input[type=file]').setInputFiles([buf('기획안.docx'), buf('대본.hwp'), buf('사진묶음.zip'), buf('추가.pdf')]);
     check(`${w} 파일 4개 고르면 3개만 + ZIP 안내`, (await page.getByRole('list', { name: '올린 파일 3개' }).count()) === 1 && (await page.getByText(/ZIP 파일 하나로 묶어서 올려 주세요/).count()) >= 1);
+    check(`${w} 3개를 다 고르면 '하나를 삭제하고' 안내(2026-12-01 문구)`, (await page.getByText(/하나를 삭제하고 올려 주세요/).count()) === 1);
     await page.waitForTimeout(900);
     await page.getByRole('button', { name: '제출하기' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();

@@ -63,8 +63,9 @@
   .card { position: static; padding: 4px; border-radius: 18px; gap: 0; }
   .crewName, .subs, .guide { display: none; }
   .list { flex-direction: row; margin: 0; gap: 4px; }
-  .list > li { flex: 1; }
-  .item { justify-content: center; min-height: 44px; padding: 0 8px; border-radius: 14px; font-size: 15px; }
+  /* 2026-12-01: 휴대폰에서 '커뮤니티'가 두 줄로 나뉘던 것 — 칸 폭을 글자 길이에 맞추고 줄바꿈을 막는다 */
+  .list > li { flex: 1 1 auto; }
+  .item { justify-content: center; min-height: 44px; padding: 0 6px; border-radius: 14px; font-size: 15px; white-space: nowrap; }
   .item svg { display: none; }
   .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }

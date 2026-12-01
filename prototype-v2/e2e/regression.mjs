@@ -14,7 +14,8 @@
  *   B-18 크루장 공지 · B-10 비공개 질문(다른 크루원 안 보임, 크루장 봄) · 크루장 답변 뒤 질문 수정 잠금
  *   B-21 크루장 전달 기록·크루원 추천·대신 응답 → B-20 운영자가 추천받은 크루원에게 보냄
  *   B-06 파일로 자료 올리기(4개 고르면 3개)
- *   B-13 390px에서 위 화면들 가로 넘침 없음
+ *   B-13 390px에서 위 화면들 가로 넘침 없음, 크루 메뉴 탭 한 줄(390·320px)
+ *   B-06 자료 목록 게시판형(최신순·날짜 오른쪽·올린 사람·구분선), '하나를 삭제하거나' 안내
  *   E-01(알려진 오류, 그대로 둠) 저장 0.6초 뒤 로그아웃은 한 번에 됨
  * 앱 코드는 바꾸지 않는다. 시연 데이터만 브라우저 안에서 만든다.
  */
@@ -199,6 +200,18 @@ try {
   await page.getByRole('button', { name: '올리기', exact: true }).click();
   await page.getByRole('list', { name: '자료 목록' }).getByText(MAT).first().waitFor();
   check('B-06 크루장이 새 자료를 올리면 목록에 생김', (await page.getByRole('list', { name: '자료 목록' }).getByText(MAT).count()) >= 1);
+  // 2026-12-01 사용자 확정 견본(안 1): 게시판형 목록 · 처음 올린 날 최신순 · 날짜(시간 포함)는 오른쪽 · 올린 사람 굵게 · 자료 사이 구분선
+  const libRows = await page.getByRole('list', { name: '자료 목록' }).evaluate((ul) =>
+    [...ul.children].map((li) => ({
+      title: li.querySelector('button')?.innerText.split('\n')[0] ?? '',
+      at: li.querySelector('time')?.getAttribute('datetime') ?? '',
+      date: li.querySelector('time')?.textContent ?? '',
+      border: getComputedStyle(li).borderTopWidth,
+    })),
+  );
+  check('B-06 자료 목록: 방금 올린 자료가 맨 위, 처음 올린 날 최신순', libRows[0]?.title.includes(MAT) && libRows.every((r, i) => i === 0 || libRows[i - 1].at >= r.at), JSON.stringify(libRows.map((r) => r.at)));
+  check('B-06 자료 목록: 날짜에 시간까지 보이고, 둘째 줄 맨 앞에 올린 사람', libRows.every((r) => /\d+월 \d+일 \d{1,2}:\d{2}/.test(r.date)) && (await page.getByRole('list', { name: '자료 목록' }).getByRole('listitem').first().innerText()).includes('지훈'));
+  check('B-06 자료 목록: 자료 사이 구분선', libRows.length >= 2 && libRows.slice(1).every((r) => r.border !== '0px'));
   await logout(page);
   await login(page, '크루원', 'user-minji');
   await page.getByRole('button', { name: '크루방으로' }).click();
@@ -387,6 +400,7 @@ try {
   // 2026-12-01 사용자 결정: 자료실도 미션 제출과 같은 규칙(최대 3개) → 4개를 고르면 3개만
   check('B-06 파일 4개를 고르면 3개만 올라감', (await page.getByRole('list', { name: '올린 파일 3개' }).count()) === 1);
   check('문구: 고른 파일 옆 버튼이 \'삭제\'(빼기 아님)', (await page.getByRole('button', { name: '회귀_촬영안.pdf 삭제' }).count()) === 1 && (await page.getByRole('button', { name: /빼기$/ }).count()) === 0);
+  check('문구: 3개를 다 고르면 \'하나를 삭제하거나\' 안내', (await page.getByText(/하나를 삭제하거나 ZIP으로 묶어/).count()) === 1 && (await page.getByText(/하나를 빼/).count()) === 0);
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: '올리기', exact: true }).click();
   await page.getByRole('list', { name: '자료 목록' }).getByText(FILEMAT).first().waitFor();
@@ -514,6 +528,25 @@ try {
   await page.getByRole('button', { name: '취소' }).last().click().catch(() => {});
   await logout(page);
   for (const [name, px] of at390) check(`B-13 [390] ${name} 가로 넘침 없음`, px <= 0, `${px}px`);
+  // 2026-12-01: 휴대폰 폭에서 크루 메뉴 탭 글자가 두 줄로 나뉘지 않음(크루장 5칸 기준, 390·320px)
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  for (const w of [390, 320]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.waitForTimeout(250);
+    // 글자가 실제로 몇 줄로 그려졌는지: 글자 범위의 줄 상자 수(서로 다른 top 값)를 센다. 버튼 높이만으로는 두 줄도 44px에 들어가서 못 잡는다
+    const tabs = await page.evaluate(() =>
+      [...document.querySelectorAll('nav[aria-label="크루 메뉴"] ul > li > button')].map((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        const tops = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+        return { t: e.innerText.trim(), h: e.getBoundingClientRect().height, lines: tops.size };
+      }),
+    );
+    check(`B-13 [${w}] 크루 메뉴 탭 글자가 한 줄(커뮤니티 포함)`, tabs.length === 5 && tabs.every((x) => x.lines === 1 && x.h <= 48) && (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(tabs.map((x) => `${x.t}:${x.lines}줄`)));
+  }
+  await page.waitForTimeout(600);
+  await logout(page);
   await page.setViewportSize({ width: 1280, height: 900 });
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));
