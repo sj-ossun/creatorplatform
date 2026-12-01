@@ -237,8 +237,8 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
               file,
               note: checking ? <span className={styles.checking}>안전 검사 중…</span> : <span className={styles.checked}>검사 끝</span>,
               action: (
-                <button type="button" className={styles.removeFile} onClick={() => setFiles((cur) => cur.filter((x) => !sameFile(x.file, file)))} aria-label={`${file.name} 빼기`}>
-                  빼기
+                <button type="button" className={styles.removeFile} onClick={() => setFiles((cur) => cur.filter((x) => !sameFile(x.file, file)))} aria-label={`${file.name} 삭제`}>
+                  삭제
                 </button>
               ),
             }))}

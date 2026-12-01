@@ -6,7 +6,6 @@ import { FileList, FileTag } from '../../components/FileList/FileList';
 import { FORM_ERROR, type FieldErrors } from '../../domain/commands';
 import { ALLOWED_LABEL, checkFile, formatSize, MAX_MATERIAL_FILE_SIZE, sameFile, toSubmittedFile } from '../../domain/files';
 import { addMaterial, canManageMaterials, getMaterial, MATERIAL_ERR, materialFiles, materialsOf, MAX_MATERIAL_FILES, removeMaterial, updateMaterial } from '../../domain/materials';
-import { currentWeek, programOf, PROGRAM_WEEKS, weekInfo } from '../../domain/program';
 import { getUser } from '../../domain/queries';
 import { formatList } from '../../domain/time';
 import type { Material, SubmittedFile } from '../../domain/types';
@@ -18,14 +17,12 @@ import styles from './Library.module.css';
  * 크루 자료실 (사용자 확정 견본 2026-11-23).
  *   목록: 제목 · 형식 · 크기 · 주차 · 올린 날·사람 → 누르면 자료 보기
  *   자료 보기: 설명 · 파일(PDF·이미지는 미리보기 자리) · 이전 판. 크루장·담당 운영팀은 수정 · 삭제
- *   올리기·수정: 제목 · 주차 · 설명 · 파일(최대 2개, 더 많으면 ZIP) 또는 링크. 파일이 바뀌면 새 판
+ *   올리기·수정: 제목 · 설명 · 파일(최대 3개, 더 많으면 ZIP) 또는 링크. 파일이 바뀌면 새 판
  * 시연용: 파일은 이름·크기만 기록한다 (실제 파일·내려받기 없음).
  */
 export function LibraryPage({ crewId, week, writing, materialId, editing }: { crewId: string; week?: number | 'common'; writing?: boolean; materialId?: string; editing?: boolean }) {
   const { data, user, navigate } = useStore();
   const manage = canManageMaterials(user, crewId);
-  const program = programOf(data, crewId);
-  const weekLabel = (n: number | null) => (n === null ? '공통' : `${n}주차${program ? ` · ${weekInfo(program, n).topic}` : ''}`);
 
   if (materialId) {
     const m = getMaterial(data, materialId);
@@ -33,14 +30,15 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
     return editing && manage ? (
       <div className={ps.screen}>
         <PageHeader title="자료 수정" />
-        <MaterialForm crewId={crewId} material={m} defaultWeek={m.week} onClose={() => void navigate({ screen: 'library', crewId, materialId })} />
+        <MaterialForm crewId={crewId} material={m} onClose={() => void navigate({ screen: 'library', crewId, materialId })} />
       </div>
     ) : (
-      <MaterialDetail material={m} manage={manage} weekLabel={weekLabel} />
+      <MaterialDetail material={m} manage={manage} />
     );
   }
 
-  const list = materialsOf(data, crewId).filter((m) => (week === undefined ? true : week === 'common' ? m.week === null : m.week === week));
+  // 2026-12-01 사용자 결정: 주차로 나누지 않고 전체를 한곳에서 본다 (저장된 주차 값은 그대로 둠)
+  const list = materialsOf(data, crewId);
   return (
     <div className={ps.screen}>
       <PageHeader title="자료실" help="크루장과 담당 운영팀이 올린 자료예요. 우리 크루 구성원과 담당 운영팀만 볼 수 있어요.">
@@ -50,33 +48,13 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
           </Button>
         )}
       </PageHeader>
-      <p className={ps.muted}>자료를 누르면 설명과 파일을 볼 수 있어요. 주차를 정한 자료는 크루방 ‘주차별 미션’의 그 주차 칸에도 보여요.</p>
+      <p className={ps.muted}>자료를 누르면 설명과 파일을 볼 수 있어요.</p>
 
-      {writing && manage && program && (
-        <MaterialForm crewId={crewId} defaultWeek={currentWeek(program, new Date().toISOString())} onClose={() => void navigate({ screen: 'library', crewId, week })} />
+      {writing && manage && (
+        <MaterialForm crewId={crewId} onClose={() => void navigate({ screen: 'library', crewId, week })} />
       )}
 
       <div className={styles.filter}>
-        <label htmlFor="lib-week" className={styles.filterLabel}>
-          주차
-        </label>
-        <select
-          id="lib-week"
-          className={ps.select}
-          value={week === undefined ? 'all' : String(week)}
-          onChange={(e) => {
-            const v = e.target.value;
-            void navigate({ screen: 'library', crewId, week: v === 'all' ? undefined : v === 'common' ? 'common' : Number(v) });
-          }}
-        >
-          <option value="all">전체 주차</option>
-          <option value="common">공통</option>
-          {Array.from({ length: PROGRAM_WEEKS }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {weekLabel(n)}
-            </option>
-          ))}
-        </select>
         <span className={ps.muted}>최근 올린 순 · {list.length}개</span>
       </div>
 
@@ -96,7 +74,7 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
                     </span>
                     <span className={styles.rowMeta}>
                       <b>{files.length ? files.map((f) => f.ext.toUpperCase()).join(' · ') : '링크'}</b>
-                      {files.length ? ` · 파일 ${files.length}개 · ${formatSize(files.reduce((a, f) => a + f.size, 0))}` : ''} · {weekLabel(m.week)} · {formatList(m.createdAt)} · {getUser(data, m.authorId)?.name}
+                      {files.length ? ` · 파일 ${files.length}개 · ${formatSize(files.reduce((a, f) => a + f.size, 0))}` : ''} · {formatList(m.createdAt)} · {getUser(data, m.authorId)?.name}
                     </span>
                   </button>
                 </li>
@@ -109,7 +87,7 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
   );
 }
 
-function MaterialDetail({ material: m, manage, weekLabel }: { material: Material; manage: boolean; weekLabel: (n: number | null) => string }) {
+function MaterialDetail({ material: m, manage }: { material: Material; manage: boolean }) {
   const { data, user, navigate, execute, confirm } = useStore();
   const files = materialFiles(m);
   const [preview, setPreview] = useState<string | null>(null);
@@ -127,12 +105,11 @@ function MaterialDetail({ material: m, manage, weekLabel }: { material: Material
           <p className={ps.muted}>
             <button type="button" className={styles.crumb} onClick={() => void navigate({ screen: 'library', crewId: m.crewId })}>
               자료실
-            </button>{' '}
-            › {weekLabel(m.week)}
+            </button>
           </p>
           <h1 className={ps.title}>{m.title}</h1>
           <p className={ps.muted}>
-            {weekLabel(m.week)} · {formatList(m.createdAt)} · {getUser(data, m.authorId)?.name}
+            {formatList(m.createdAt)} · {getUser(data, m.authorId)?.name}
             {m.previous?.length ? ` · ${m.previous.length + 1}번째 판` : ''}
             {m.updatedAt ? ` · ${formatList(m.updatedAt)} 정보 수정` : ''}
           </p>
@@ -199,14 +176,13 @@ function MaterialDetail({ material: m, manage, weekLabel }: { material: Material
   );
 }
 
-/** 자료 올리기·수정 (파일 최대 2개, 더 많으면 ZIP). 수정에서는 파일마다 바꾸기·빼기, 자리가 있으면 더하기 */
-function MaterialForm({ crewId, material, defaultWeek, onClose }: { crewId: string; material?: Material; defaultWeek: number | null; onClose: () => void }) {
+/** 자료 올리기·수정 (파일 최대 3개, 더 많으면 ZIP). 수정에서는 파일마다 바꾸기·삭제, 자리가 있으면 더하기 */
+function MaterialForm({ crewId, material, onClose }: { crewId: string; material?: Material; onClose: () => void }) {
   const { user, execute, busy, setDirty } = useStore();
   const editing = !!material;
   const original = material ? materialFiles(material) : [];
   const [title, setTitle] = useState(material?.title ?? '');
   const [description, setDescription] = useState(material?.description ?? '');
-  const [week, setWeek] = useState<string>(defaultWeek === null ? 'common' : String(defaultWeek));
   const [mode, setMode] = useState<'file' | 'link'>(material && !original.length && material.url ? 'link' : 'file');
   const [files, setFiles] = useState<{ file: SubmittedFile; replaced?: SubmittedFile; checking: boolean }[]>(() => original.map((file) => ({ file, checking: false })));
   const [url, setUrl] = useState(material?.url ?? '');
@@ -254,7 +230,7 @@ function MaterialForm({ crewId, material, defaultWeek, onClose }: { crewId: stri
       setErrors({ source: '파일 안전 검사가 끝나면 저장할 수 있어요.' });
       return;
     }
-    const input = { title, description, week: week === 'common' ? null : Number(week), ...(mode === 'file' ? { files: files.map((f) => f.file) } : { url }) };
+    const input = { title, description, week: material ? material.week : null, ...(mode === 'file' ? { files: files.map((f) => f.file) } : { url }) };
     const now = new Date().toISOString();
     const out = material
       ? await execute((d) => updateMaterial(d, user.id, material.id, input, now), (m) => (m.previous && m.previous.length > (material.previous?.length ?? 0) ? '파일이 바뀌어 새 판으로 저장했어요.' : '자료를 수정했어요.'))
@@ -275,18 +251,6 @@ function MaterialForm({ crewId, material, defaultWeek, onClose }: { crewId: stri
       {errors[FORM_ERROR] && <ErrorBand>{errors[FORM_ERROR]}</ErrorBand>}
       <Field label="제목" error={errors.title}>
         {(p) => <input {...p} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />}
-      </Field>
-      <Field label="주차" help="주차를 정하면 크루방 그 주차 칸에도 보여요.">
-        {(p) => (
-          <select {...p} value={week} onChange={(e) => setWeek(e.target.value)}>
-            <option value="common">공통 (주차 없음)</option>
-            {Array.from({ length: PROGRAM_WEEKS }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n}주차
-              </option>
-            ))}
-          </select>
-        )}
       </Field>
       <Field label="설명" optional error={errors.description} multiline>
         {(p) => <textarea {...p} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />}
@@ -336,8 +300,8 @@ function MaterialForm({ crewId, material, defaultWeek, onClose }: { crewId: stri
                         되돌리기
                       </Button>
                     ) : (
-                      <Button size="sm" variant="quiet" onClick={() => setFiles((cur) => cur.filter((_, k) => k !== i))} aria-label={`${file.name} 빼기`}>
-                        빼기
+                      <Button size="sm" variant="quiet" onClick={() => setFiles((cur) => cur.filter((_, k) => k !== i))} aria-label={`${file.name} 삭제`}>
+                        삭제
                       </Button>
                     )}
                   </>

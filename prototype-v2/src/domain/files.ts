@@ -7,7 +7,8 @@ import type { SubmittedFile } from './types';
  */
 export const MAX_SUBMIT_FILES = 3;
 export const MAX_SUBMIT_FILE_SIZE = 20 * 1024 * 1024;
-export const MAX_MATERIAL_FILE_SIZE = 50 * 1024 * 1024;
+/** 2026-12-01 사용자 결정: 자료실도 미션 제출과 같은 규칙(3개 · 파일당 20MB) */
+export const MAX_MATERIAL_FILE_SIZE = MAX_SUBMIT_FILE_SIZE;
 export const ALLOWED_EXT = ['pdf', 'docx', 'hwp', 'hwpx', 'pptx', 'xlsx', 'jpg', 'jpeg', 'png', 'zip'] as const;
 export const ALLOWED_LABEL = 'PDF · DOCX · HWP · PPTX · XLSX · JPG · PNG · ZIP';
 

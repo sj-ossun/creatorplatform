@@ -2,7 +2,7 @@
  * 보존 기준 회귀 검사 (docs/product-rules.md). smoke.mjs 뒤에 이어서 돈다.
  * 실행: npm run build:v2 && npm run preview:v2 (4174)를 띄운 뒤 `npm run e2e:v2`
  * 확인 (1280px, 화면 조작):
- *   B-02 보완 요청 피드백이 재제출 뒤에도 이력에 남는다 · 1차·2차 기록이 쌓인다
+ *   B-02 보낸 피드백이 재제출 뒤에도 이력에 남는다 · 1차·2차 기록이 쌓인다
  *   B-15 크루장이 완료하면 크루원에게 '완료', 다시 제출하는 버튼이 없다
  *   B-20 운영자가 화면에서 제안을 보내면 목록에 생기고, 응답 뒤에는 조건 수정이 잠긴다
  *   B-21 크루원이 화면에서 수락·거절한다 (거절은 사유 필수, 확인 창을 거친다)
@@ -13,7 +13,7 @@
  *   B-23 운영 관리 숫자 = 합계 = 구성원 목록 합 = 실제로 한 일, '확인할 사항' 카드 숫자·'해당 크루만 보기'
  *   B-18 크루장 공지 · B-10 비공개 질문(다른 크루원 안 보임, 크루장 봄) · 크루장 답변 뒤 질문 수정 잠금
  *   B-21 크루장 전달 기록·크루원 추천·대신 응답 → B-20 운영자가 추천받은 크루원에게 보냄
- *   B-06 파일로 자료 올리기(3개 고르면 2개)
+ *   B-06 파일로 자료 올리기(4개 고르면 3개)
  *   B-13 390px에서 위 화면들 가로 넘침 없음
  *   E-01(알려진 오류, 그대로 둠) 저장 0.6초 뒤 로그아웃은 한 번에 됨
  * 앱 코드는 바꾸지 않는다. 시연 데이터만 브라우저 안에서 만든다.
@@ -65,7 +65,7 @@ async function leaderReview(page, result, text) {
   await page.locator(`label[data-result="${result}"]`).first().click();
   await page.getByRole('textbox').last().fill(text);
   if (result === 'completed') await page.getByRole('button', { name: '완료 처리', exact: true }).click();
-  else await page.locator('button').filter({ hasText: /저장|보내기|요청/ }).last().click();
+  else await page.getByRole('button', { name: '피드백 보내기', exact: true }).last().click(); // 2026-12-01: '보완 요청 남기기' → '피드백 보내기'
   await page.getByRole('region', { name: '처리 결과' }).waitFor();
 }
 async function openMemberMission(page, title) {
@@ -93,7 +93,7 @@ await page.reload();
 if (await page.getByRole('button', { name: '로그아웃' }).count()) await logout(page);
 
 try {
-  // ── B-02 · B-15 제출 → 보완 요청 → 재제출 → 완료 ──
+  // ── B-02 · B-15 제출 → 피드백 보내기 → 재제출 → 완료 ──
   await login(page, '크루원', 'user-haneul');
   await page.getByRole('button', { name: '미션 열기' }).click();
   await page.getByLabel('영상 링크').fill('https://youtube.com/shorts/jNQXAC9IVRw');
@@ -106,8 +106,10 @@ try {
   await logout(page);
 
   await login(page, '크루원', 'user-haneul');
+  // 2026-12-01 문구: 크루원 상태는 '피드백 도착'
+  check('문구: 크루원 화면 상태가 \'피드백 도착\'(보완 요청 아님)', (await page.getByText('피드백 도착', { exact: true }).count()) >= 1 && (await page.getByText('보완 요청', { exact: true }).count()) === 0);
   await page.getByRole('button', { name: '수정본 제출하기' }).click();
-  check('B-02 보완 요청 피드백이 재제출 전 화면에 보임', (await page.getByText(FB1).count()) >= 1);
+  check('B-02 도착한 피드백이 재제출 전 화면에 보임', (await page.getByText(FB1).count()) >= 1);
   await page.getByLabel('수정한 내용').fill('첫 3초에 메뉴를 넣었어요.');
   await page.getByRole('button', { name: '수정본 제출하기' }).click();
   await page.getByText('검토를 기다리고 있어요').first().waitFor();
@@ -380,13 +382,16 @@ try {
     { name: '회귀_촬영안.pdf', mimeType: 'application/pdf', buffer: Buffer.from('demo') },
     { name: '회귀_대본.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('demo') },
     { name: '회귀_추가.png', mimeType: 'image/png', buffer: Buffer.from('demo') },
+    { name: '회귀_넷째.zip', mimeType: 'application/zip', buffer: Buffer.from('demo') },
   ]);
-  check('B-06 파일 3개를 고르면 2개만 올라감', (await page.getByRole('list', { name: '올린 파일 2개' }).count()) === 1);
+  // 2026-12-01 사용자 결정: 자료실도 미션 제출과 같은 규칙(최대 3개) → 4개를 고르면 3개만
+  check('B-06 파일 4개를 고르면 3개만 올라감', (await page.getByRole('list', { name: '올린 파일 3개' }).count()) === 1);
+  check('문구: 고른 파일 옆 버튼이 \'삭제\'(빼기 아님)', (await page.getByRole('button', { name: '회귀_촬영안.pdf 삭제' }).count()) === 1 && (await page.getByRole('button', { name: /빼기$/ }).count()) === 0);
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: '올리기', exact: true }).click();
   await page.getByRole('list', { name: '자료 목록' }).getByText(FILEMAT).first().waitFor();
   await page.getByRole('button', { name: new RegExp(FILEMAT) }).first().click();
-  check('B-06 파일 자료 보기에 파일 2개', (await page.getByRole('list', { name: '자료 파일' }).getByRole('listitem').count()) === 2);
+  check('B-06 파일 자료 보기에 파일 3개', (await page.getByRole('list', { name: '자료 파일' }).getByRole('listitem').count()) === 3);
   await page.waitForTimeout(600);
   await logout(page);
 
@@ -421,7 +426,7 @@ try {
   // 이 시점 푸드 A(대상 3명): 준호 완료(예시) · 하늘 완료(위 B-15) · 민지 검토 대기(위 B-12)
   await login(page, '관리자', 'user-seoyeon');
   await page.getByRole('button', { name: '운영 관리로' }).click();
-  const LABELS = ['검토 대기', '보완 요청', '완료', '미제출'];
+  const LABELS = ['검토 대기', '피드백 도착', '완료', '미제출']; // 2026-12-01 상태 이름 변경
   const countsOf = async (row) => {
     const out = {};
     for (const l of LABELS) out[l] = parseInt((await row.locator(`td[data-label="${l}"]`).first().innerText()).trim(), 10);
@@ -434,7 +439,7 @@ try {
   const totalRow = crewTable.locator('tr', { hasText: '합계' }).last();
   const total = await countsOf(totalRow);
   check('B-23 합계 줄 = 크루별 줄의 합', LABELS.every((l) => total[l] === food[l] + beauty[l]), JSON.stringify({ food, beauty, total }));
-  check('B-23 푸드 A 숫자가 실제로 한 일과 같음 (검토 대기 1 · 보완 0 · 완료 2 · 미제출 0)', food['검토 대기'] === 1 && food['보완 요청'] === 0 && food['완료'] === 2 && food['미제출'] === 0, JSON.stringify(food));
+  check('B-23 푸드 A 숫자가 실제로 한 일과 같음 (검토 대기 1 · 피드백 도착 0 · 완료 2 · 미제출 0)', food['검토 대기'] === 1 && food['피드백 도착'] === 0 && food['완료'] === 2 && food['미제출'] === 0, JSON.stringify(food));
   // '확인할 사항' 카드: 예시 미션은 모두 마감이 지났으므로 '마감 지난 미제출' = 합계 미제출
   const alertCount = async (label) => {
     const v = await page.locator(`[aria-label^="${label} "][aria-label$="건"]`).first().getAttribute('aria-label');
@@ -446,7 +451,7 @@ try {
     return box.missions.every((m) => m.dueAt < new Date().toISOString());
   });
   check('B-23 확인할 사항: 마감 지난 미제출 = 합계 미제출', allOverdue && (await alertCount('마감 지난 미제출')) === total['미제출'], `${await alertCount('마감 지난 미제출')} vs ${total['미제출']}`);
-  check('B-23 확인할 사항: 보완 요청 후 대기 ≤ 합계 보완 요청', (await alertCount('보완 요청 후 대기')) <= total['보완 요청']);
+  check('B-23 확인할 사항: 피드백 도착 후 대기 ≤ 합계 피드백 도착', (await alertCount('피드백 도착 후 대기')) <= total['피드백 도착']);
   const delayedTexts = await crewTable.getByText(/2일 넘게 기다린 제출 \d+건 포함/).allInnerTexts();
   const delayedSum = delayedTexts.reduce((a, t) => a + parseInt(t.match(/(\d+)건/)[1], 10), 0);
   check('B-23 확인할 사항: 검토 지연 = 크루 줄의 "2일 넘게 기다린 제출" 합', (await alertCount('검토 지연')) === delayedSum, `${await alertCount('검토 지연')} vs ${delayedSum}`);

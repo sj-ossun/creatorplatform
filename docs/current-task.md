@@ -3,7 +3,7 @@
 최종 갱신: 2026-12-01
 
 ## 지금 단계
-개발 계획 1주 차(11/26~12/2)예요. 진단과 필수 결정은 끝났고, 지금은 환경과 계정을 준비하고 있어요.
+개발 계획 1주 차(11/26~12/2)예요. 베타 전 피드백(12/1 회의)을 반영해 프로토타입을 고치는 중이에요. 1기는 플랫폼 없이 운영하는 것이 기본이고, 이번 주 배포·DB 연결을 시도해요.
 
 ## 완료
 - 시연판 버전 2 기능
@@ -24,14 +24,39 @@
   - 브랜치 `main`·`staging` 생성 (사용자 승인, 둘 다 `227d8dc`에서 시작), GitHub 규칙으로 보호(사용자 설정)
   - 보존 기준 자동 검사 공백 B-08·B-10·B-11 테스트 7개 추가(`preservation.test.ts`). 규칙을 일부러 깨면 실패하는 것을 확인함
 
-## 통과한 검사 (2026-12-01, 코드 `2d3fa98`, 이 작업 환경에서 직접 실행)
+## 피드백 반영 1차 (2026-12-01, 견본 1 승인 후 구현)
+- **바꾼 것**
+  - 문구: '보완 요청' → 행동 '피드백 보내기' · 상태 '피드백 도착' · 운영 관리 '피드백 도착 후 대기'
+  - 크루방(크루원) '이번 주 할 일'로 되돌림(11/21 버전)
+  - 미션 페이지 목록만(주차별 보기 없앰)
+  - 자료실 주차 없앰
+  - 파일 규칙: 자료실·미션 제출 모두 3개·20MB, '빼기' → '삭제'
+  - 크루장 미션 목록 표 1280px 잘림 고침
+- **바꾼 앱 파일(18개):** `domain/status.ts`·`crewRoom.ts`·`files.ts`·`materials.ts`, `components/FeedbackComposer`, `features/crew/CrewHomePage.tsx`·`missions/MissionListPage.tsx`·`library/LibraryPage.tsx`·`my-missions/SubmitForm.tsx`·`overview/OverviewScreen.tsx`·`review/ReviewWorkspace.tsx`·`performance/MyPerformancePage.tsx`·`performance/CrewPerformancePage.tsx`·`notifications/NotificationsScreen.tsx`·`public/GuidePage.tsx`·`home/HomePage.tsx`·`home/Landing.tsx`, `features/common/Page.module.css`
+- **승인된 변경 때문에 고친 검사(이유: 동작이 바뀜)**
+  - 단위 `preservation.test.ts`: 상태 이름 기대값('보완 요청' → '피드백 도착', 행동 '피드백 보내기')
+  - 단위 `program.test.ts`: 자료실 파일 규칙(2개 → 3개, 4개면 거절, 20MB 초과 거절 확인 추가)
+  - 화면 `smoke.mjs`
+    - 주차 띠 검사를 새 동작 검사로 교체: 크루방 '이번 주 할 일', 미션 목록만, 크루장 목록 표, 표 잘림 없음, 자료실 주차 필터 없음
+    - 5주차 선택·주차 내용 펼치기·주차 내용 수정 검사는 기능이 없어져 제거
+  - 화면 `regression.mjs`
+    - 상태 이름, 버튼 이름 수정
+    - 자료실 4개 → 3개
+    - 문구 확인 2개 추가
+- **남은 코드:** `WeekView`, `WeekDetail`, `program.ts`의 주차 함수와 저장된 주차 데이터는 지우지 않았어요(커리큘럼 보류 대비).
+- **보류(사용자 결정 대기)**
+  - 커리큘럼 화면(4번)
+  - 성과 단순화(3번)
+  - 제출 → 검토 흐름(5번, 끊긴 지점 확인 필요)
+  - 미션방 사용 후기(6번)
+
+## 통과한 검사 (2026-12-01, 피드백 반영 1차 뒤, 이 작업 환경에서 직접 실행)
 - `npm run typecheck:v2`: 통과
-- `npm run test:v2`: 18개 파일, 142개 테스트 통과(기존 133 + 보존 기준 9)
-- `npm run build:v2`: 통과(청크 크기 경고만 있음, 오류 아님)
-- `npm run e2e:v2`: smoke 76/76 통과(1280px·390px), 이어서 회귀 검사 `regression.mjs` 59/59 통과(1280px + 390px 8개 화면, 12/1 추가)
-- GitHub CI(`v2-checks`): 같은 4단계 성공
-- 기존 실패는 없었어요. 이번 작업은 문서만 바꿔 새 실패도 없어요.
-- 앱 기능·화면 코드는 `4b4c73a` 이후 바뀌지 않았어요. 이후 커밋은 문서·CI·테스트 추가뿐이에요.
+- `npm run test:v2`: 18개 파일, 142개 통과(바꾸기 전 142개 → 바꾼 뒤 142개, 기대값만 승인된 규칙으로 수정)
+- `npm run build:v2`: 통과(청크 크기 경고만 있음)
+- `npm run e2e:v2`: smoke 73/73(바꾸기 전 76개, 없어진 주차 검사 대신 새 검사로 교체), 회귀 검사 61/61(바꾸기 전 59개 + 문구 2개)
+- 바꾸기 전 기준: `118a5eb`에서 단위 142 · smoke 76 · 회귀 59 모두 통과
+- 기존 실패는 없었고, 바꾼 뒤 새로 깨진 기존 기능도 없어요.
 
 ## 기능 목록·보존 기준
 - [`product-rules.md`](product-rules.md)의 '기능 목록과 보존 기준'에 B-01~B-29가 있어요.

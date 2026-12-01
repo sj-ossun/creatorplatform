@@ -109,7 +109,7 @@ function FeedbackNotifications() {
   if (!selected) {
     detail = (
       <EmptyState title="아직 만든 알림 예시가 없어요">
-        퀵 리뷰에서 완료 처리나 보완 요청을 저장하면 알림 예시가 함께 만들어져요.
+        퀵 리뷰에서 완료 처리나 피드백 보내기를 저장하면 알림 예시가 함께 만들어져요.
       </EmptyState>
     );
   } else {
@@ -251,7 +251,7 @@ function ReminderDetail({ mission }: { mission: Mission }) {
         </p>
       </div>
       <p className={ps.note}>
-        누른 시점에 마감이 지났고 아직 한 번도 제출하지 않은 대상자만 계산해요. 보완 요청을 받은 사람은 이미 제출했으므로 빠져요.
+        누른 시점에 마감이 지났고 아직 한 번도 제출하지 않은 대상자만 계산해요. 피드백이 도착한 사람은 이미 제출했으므로 빠져요.
       </p>
       <div className={ps.actions}>
         <Button onClick={() => setPreview(unsubmittedReminder(data, mission, new Date().toISOString()))}>

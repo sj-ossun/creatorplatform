@@ -239,7 +239,7 @@ function FirstTask({ user }: { user: User }) {
         <span className={styles.muted}>마감이 가장 가까운 순서</span>
       </div>
       {!first ? (
-        <p className={styles.emptyCard}>지금 할 일이 없어요. 새 미션이나 보완 요청이 생기면 여기에 보여요.</p>
+        <p className={styles.emptyCard}>지금 할 일이 없어요. 새 미션이 생기거나 피드백이 도착하면 여기에 보여요.</p>
       ) : (
         <>
           <article className={styles.firstCard} aria-labelledby="first-task">

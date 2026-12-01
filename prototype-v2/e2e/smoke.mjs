@@ -1,7 +1,7 @@
 /**
  * v2 브라우저 점검 (디자인 시스템 v0.7 + 확정 견본 v3).
  * 실행: npm run build:v2 && npx vite preview --config prototype-v2/vite.config.ts --port 4174 --strictPort 를 띄운 뒤 `npm run e2e:v2`
- * 확인: 공개 홈 순서·예시 표시, 역할별 상단 메뉴, 로그인 홈 뼈대, 크루 메뉴 카드, 제출 → 보완 요청 → 같은 링크로 다시 제출('지난 링크와 같음'),
+ * 확인: 공개 홈 순서·예시 표시, 역할별 상단 메뉴, 로그인 홈 뼈대, 크루 메뉴 카드, 제출 → 피드백 보내기 → 같은 링크로 다시 제출('지난 링크와 같음'),
  *       광고 제안 이름, 화면마다 주황 버튼 하나 이하, 390px 가로 넘침 없음, 페이지 오류 없음.
  */
 import { createRequire } from 'node:module';
@@ -78,15 +78,13 @@ for (const width of [1280, 390]) {
   check(`${w} 크루 메뉴 카드: 크루방·미션·자료실·커뮤니티`, (await crewNav(page).getByRole('button').allInnerTexts()).map((t) => t.trim()).slice(0, 4).join('|') === '크루방|미션|자료실|커뮤니티');
   check(`${w} 크루방 주황 버튼 1개 이하`, (await orangeButtons(page)) <= 1);
   check(`${w} 크루방 가로 넘침 없음`, (await overflow(page)) <= 0);
-  // 2026-11-23 주차별 미션 띠
-  check(`${w} 주차별 미션: 8주 띠 + 이번 주(3주차) 골라짐`, (await page.getByRole('heading', { name: '주차별 미션' }).count()) === 1 && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByRole('button').count()) === 8 && (await page.getByRole('button', { name: /^3주차 .*이번 주/ }).getAttribute('aria-pressed')) === 'true');
-  check(`${w} 이번 주 자료 줄 + 주차 내용 펼치기`, (await page.getByText('이번 주 자료').count()) === 1 && (await page.getByText('3주차 내용 자세히 보기').count()) === 1);
-  await page.getByRole('button', { name: /^5주차/ }).click();
-  check(`${w} 앞 주차를 고르면 '아직 열리지 않은 주차'`, (await page.getByText('아직 열리지 않은 주차예요').count()) === 1);
+  // 2026-12-01 사용자 결정: 주차 띠를 없애고 11/21 버전 '이번 주 할 일'로 되돌림 (기존 주차 띠 검사 3개를 대신함)
+  check(`${w} 크루방: '이번 주 할 일' 목록, 주차 띠·주차 자료 줄 없음`, (await page.getByRole('heading', { name: '이번 주 할 일' }).count()) === 1 && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).count()) === 0 && (await page.getByText('이번 주 자료').count()) === 0);
   // 자료실
   await crewNav(page).getByRole('button', { name: '자료실' }).click();
   check(`${w} 자료실: 종류 구분 없이 목록, 크루원은 올리기 없음`, (await page.getByRole('heading', { level: 1, name: '자료실' }).count()) === 1 && (await page.getByRole('list', { name: '자료 목록' }).getByRole('listitem').count()) >= 3 && (await page.getByRole('button', { name: '자료 올리기' }).count()) === 0);
   check(`${w} 자료실 가로 넘침 없음`, (await overflow(page)) <= 0);
+  check(`${w} 자료실: 주차 필터 없음(전체 한곳)`, (await page.getByLabel('주차').count()) === 0 && (await page.getByText('전체 주차').count()) === 0);
   await crewNav(page).getByRole('button', { name: '크루방' }).click();
   await page.screenshot({ path: `${SHOTS}/member-room-${width}.png`, fullPage: true });
   await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
@@ -100,7 +98,7 @@ for (const width of [1280, 390]) {
   await logout(page);
 
   if (width === 1280) {
-    // 제출 → 보완 요청 → 같은 링크로 다시 제출: '지난 링크와 같음'
+    // 제출 → 피드백 보내기 → 같은 링크로 다시 제출: '지난 링크와 같음'
     await login(page, '크루원', 'user-haneul');
     await page.getByRole('button', { name: '미션 열기' }).click();
     await page.getByLabel('영상 링크').fill('https://youtube.com/shorts/jNQXAC9IVRw');
@@ -157,7 +155,7 @@ for (const width of [1280, 390]) {
     const save = page.locator('button').filter({ hasText: /저장|보내기|요청/ }).last();
     await save.click();
     await page.getByRole('region', { name: '처리 결과' }).waitFor();
-    check(`${w} 크루장 보완 요청 저장`, true);
+    check(`${w} 크루장 피드백 보내기 저장`, true);
     await logout(page);
 
     await login(page, '크루원', 'user-haneul');
@@ -169,26 +167,20 @@ for (const width of [1280, 390]) {
     check(`${w} '지난 링크와 같음' 표시`, (await page.getByText('지난 링크와 같음').count()) >= 1);
     await logout(page);
 
-    // 2026-11-23 미션 페이지 주차별 · 시작일 · 주차 내용 수정 · 자료실 보기/수정
+    // 미션 페이지(2026-12-01: 주차별 보기 없애고 목록으로 되돌림) · 시작일 · 자료실 보기/수정
     const kst = (ms) => { const d = new Date(Date.now() + ms + 9 * 3600000); return d.toISOString().slice(0, 16); };
     await login(page, '크루원', 'user-minji');
     await page.getByRole('button', { name: '크루방으로' }).click();
     await crewNav(page).getByRole('button', { name: '미션' }).click();
-    check(`${w} 크루원 미션 페이지: 주차별이 기본 + 8주 띠`, (await page.getByRole('button', { name: '주차별' }).getAttribute('aria-pressed')) === 'true' && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByRole('button').count()) === 8);
-    check(`${w} 크루원 미션 페이지: 주차 내용 펼쳐보기`, (await page.getByText(/^3주차 내용 자세히 보기$/).count()) === 1);
+    check(`${w} 크루원 미션 페이지: 목록만(주차별 보기·8주 띠 없음)`, (await page.getByRole('button', { name: '주차별' }).count()) === 0 && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).count()) === 0 && (await page.getByRole('list', { name: '미션 목록' }).count()) === 1);
     await logout(page);
 
     await login(page, '크루장', 'user-jihun');
     await page.getByRole('button', { name: '크루방으로' }).click();
     await crewNav(page).getByRole('button', { name: '미션' }).click();
-    check(`${w} 크루장 미션 페이지: 띠 칸 요약 + 크루원별 진행 표`, (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).getByText(/제출|완료|남은 일|예정|미션 없음/).count()) >= 4 && (await page.getByText('크루원별 진행').count()) >= 1);
-    // 주차 내용 수정
-    await page.getByText(/^3주차 내용 자세히 보기$/).click();
-    await page.getByRole('button', { name: '내용 수정' }).click();
-    await page.getByLabel(/^크루장 한마디/).fill('촬영 허락 꼭 받기!');
-    await page.getByRole('form', { name: '3주차 내용 수정' }).getByRole('button', { name: '저장' }).click();
-    await page.waitForTimeout(400);
-    check(`${w} 크루장 주차 내용 수정 저장`, (await page.getByText('촬영 허락 꼭 받기!').count()) === 1);
+    check(`${w} 크루장 미션 페이지: 목록 표(8주 띠 없음)`, (await page.getByRole('table', { name: '미션 목록' }).count()) === 1 && (await page.getByRole('list', { name: /8주 · 주차 고르기/ }).count()) === 0);
+    // 2026-12-01: 1280px에서 표 오른쪽 열이 잘리지 않음
+    check(`${w} 크루장 미션 목록 표가 잘리지 않음`, await page.evaluate(() => { const t = document.querySelector('table[aria-label="미션 목록"]'); return t.scrollWidth <= t.parentElement.clientWidth; }));
     // 시작일이 있는 미션 등록 → 시작 전이면 '미션 수정'
     await page.getByRole('button', { name: '미션 등록' }).click();
     await page.getByLabel('제목').fill('다음 주 편집 미션');

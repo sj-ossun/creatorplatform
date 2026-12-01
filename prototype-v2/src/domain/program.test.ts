@@ -69,15 +69,19 @@ describe('제출 파일 최대 3개 · ZIP 안내 (2026-11-23)', () => {
 });
 
 describe('크루 자료실 (2026-11-23)', () => {
-  it('크루장·담당 관리자만 올리고, 파일은 최대 2개. 다른 크루는 보지 못한다', () => {
+  // 2026-12-01 사용자 결정으로 자료실 파일 규칙이 미션 제출과 같아짐(최대 2개·50MB → 최대 3개·파일당 20MB). 기대값을 그 규칙에 맞춤.
+  it('크루장·담당 관리자만 올리고, 파일은 최대 3개·파일당 20MB. 다른 크루는 보지 못한다', () => {
     let d = createSeed(T0);
     const no = addMaterial(d, 'user-minji', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.pdf')] }, at(1));
     expect(!no.ok && no.errors[FORM_ERROR]).toBe(MATERIAL_ERR.notAllowed);
     expect(addMaterial(d, 'user-yujin', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.pdf')] }, at(1)).ok).toBe(false);
     const bad = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.exe')] }, at(1));
     expect(!bad.ok && bad.errors.source).toBe(FILE_ERR.type);
-    const three = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('a.pdf'), F('b.pdf'), F('c.pdf')] }, at(1));
-    expect(!three.ok && three.errors.source).toBe(MATERIAL_ERR.tooMany);
+    const four = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('a.pdf'), F('b.pdf'), F('c.pdf'), F('d.pdf')] }, at(1));
+    expect(!four.ok && four.errors.source).toBe(MATERIAL_ERR.tooMany);
+    expect(addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [F('a.pdf'), F('b.pdf'), F('c.zip')] }, at(1)).ok).toBe(true);
+    const big = addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '자료', week: 3, files: [{ name: '큰.pdf', size: 20 * 1024 * 1024 + 1, ext: 'pdf' }] }, at(1));
+    expect(!big.ok && big.errors.source).toContain('20');
     d = must(addMaterial(d, 'user-jihun', { crewId: 'crew-food', title: '새 자료', description: '설명', week: 4, url: 'https://example.com/a' }, at(1))).data;
     expect(materialsOf(d, 'crew-food', 4).map((m) => m.title)).toEqual(['새 자료']);
     expect(canSeeMaterials(u(d, 'user-sora'), 'crew-food')).toBe(false);

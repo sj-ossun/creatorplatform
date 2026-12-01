@@ -13,14 +13,11 @@ import { formatList } from '../../domain/time';
 import { filterMissions, FORMAT_LABEL, memberStatus, missionCounts, missionGoal, visibleMissions, type ListFilter } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import { pageStyles as ps } from '../common/Page';
-import { WeekView } from './WeekView';
-import { useState } from 'react';
-import ws from './WeekView.module.css';
 
 const EMPTY: Record<'member' | 'leader', Record<ListFilter, { title: string; text: string }>> = {
   member: {
     all: { title: '배정된 미션이 없어요', text: '크루장이 미션을 등록하면 여기에 보여요.' },
-    todo: { title: '지금 할 일이 없어요', text: '제출할 미션이나 보완 요청이 생기면 여기에 보여요.' },
+    todo: { title: '지금 할 일이 없어요', text: '제출할 미션이 생기거나 피드백이 도착하면 여기에 보여요.' },
     done: { title: '검토가 끝난 미션이 없어요', text: '크루장이 완료 처리하면 여기에 보여요.' },
   },
   leader: {
@@ -45,8 +42,6 @@ export function MissionListPage({ crewId }: { crewId: string }) {
   const missions = filterMissions(data, user, filter);
   const empty = EMPTY[role][filter];
   const todoCount = filterMissions(data, user, 'todo').length;
-  // 2026-11-23: 처음엔 주차별 보기. ‘목록’에서는 지금까지의 필터 목록
-  const [view, setView] = useState<'week' | 'list'>('week');
 
   return (
     <div className={`${ps.screen} ${ps.explore}`}>
@@ -64,17 +59,7 @@ export function MissionListPage({ crewId }: { crewId: string }) {
           </Button>
         )}
       </div>
-      <div className={ws.viewSwitch} role="group" aria-label="미션 보기 방식">
-        <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')}>
-          주차별
-        </button>
-        <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-          목록
-        </button>
-      </div>
-      {view === 'week' ? (
-        <WeekView crewId={crewId} />
-      ) : (
+      {/* 2026-12-01 사용자 결정: 주차별 보기(8주 띠)를 없애고 11/21 버전 목록으로 되돌림 */}
       <div className={ps.group}>
       <FilterTabs
         label="미션 보기"
@@ -172,7 +157,6 @@ export function MissionListPage({ crewId }: { crewId: string }) {
         )}
       </div>
       </div>
-      )}
     </div>
   );
 }

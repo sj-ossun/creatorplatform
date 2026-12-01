@@ -1,15 +1,15 @@
-import { checkFile, MAX_MATERIAL_FILE_SIZE, sameFile } from './files';
+import { checkFile, MAX_MATERIAL_FILE_SIZE, MAX_SUBMIT_FILES, sameFile } from './files';
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
 import { getUser } from './queries';
 import type { AppData, ID, Instant, Material, SubmittedFile, User } from './types';
 
 /**
  * 크루 자료실 (사용자 확정 견본 2026-11-23): 종류 구분 없이 제목·주차·설명. 크루장·담당 운영팀이 올리고 고치고 지운다.
- * 파일은 한 번에 최대 2개, 더 많으면 ZIP 하나로. 파일·링크가 바뀌면 새 판(이전 판은 기록), 제목·설명·주차만 고치면 판 그대로.
+ * 파일은 한 번에 최대 3개(2026-12-01, 미션 제출과 같은 규칙), 더 많으면 ZIP 하나로. 파일·링크가 바뀌면 새 판(이전 판은 기록), 제목·설명·주차만 고치면 판 그대로.
  */
 export const MATERIAL_TITLE_MAX = 60;
 export const MATERIAL_DESC_MAX = 500;
-export const MAX_MATERIAL_FILES = 2;
+export const MAX_MATERIAL_FILES = MAX_SUBMIT_FILES;
 export const MATERIAL_ERR = {
   notAllowed: '이 크루의 크루장이나 담당 운영팀만 자료를 올리고 고칠 수 있어요.',
   title: '자료 제목을 입력해 주세요.',

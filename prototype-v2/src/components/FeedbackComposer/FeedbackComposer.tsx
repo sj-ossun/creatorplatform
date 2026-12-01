@@ -76,7 +76,7 @@ export function FeedbackComposer({ deliverableId, version, memberName, onSaved }
     setSaveFailed(false);
     const out = await execute(
       (d) => review(d, user.id, { deliverableId, versionId: version.id, result, comment, seenEdits }, new Date().toISOString()),
-      (v) => (v.feedback.result === 'completed' ? '완료로 처리했어요.' : '보완 요청을 남겼어요.'),
+      (v) => (v.feedback.result === 'completed' ? '완료로 처리했어요.' : '피드백을 보냈어요.'),
     );
     if (out.status === 'invalid') {
       setErrors(out.errors);
@@ -91,7 +91,7 @@ export function FeedbackComposer({ deliverableId, version, memberName, onSaved }
 
   const label = result === 'revision_requested' ? '수정 방향' : '피드백';
   const saveLabel =
-    result === 'completed' ? '완료 처리' : result === 'revision_requested' ? '보완 요청 남기기' : '처리 결과를 고르세요';
+    result === 'completed' ? '완료 처리' : result === 'revision_requested' ? '피드백 보내기' : '처리 결과를 고르세요';
 
   return (
     <section className={styles.compose} aria-labelledby={`compose-${version.id}`}>

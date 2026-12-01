@@ -23,7 +23,7 @@ const VOICES = [
 
 const STEPS = [
   { chip: '목표 · 기준 · 마감', tone: 't-food', title: '미션 확인', text: '미션 화면 하나에서 기준을 보고 바로 제출해요.' },
-  { chip: '완료 또는 보완 요청', tone: 't-travel', title: '제출하고 피드백 받기', text: '크루장이 제출물을 보고 고칠 점을 알려줘요.' },
+  { chip: '완료 또는 피드백', tone: 't-travel', title: '제출하고 피드백 받기', text: '크루장이 제출물을 보고 고칠 점을 알려줘요.' },
   { chip: '지워지지 않아요', tone: 't-living', title: '활동 기록 이어가기', text: '제출과 피드백이 차례로 쌓이고 내 성과에 남아요.' },
 ];
 
