@@ -1,4 +1,14 @@
-# 크리에이터 크루 플랫폼 — 프로토타입 (1·2·3차 묶음)
+# 크리에이터 크루 플랫폼 — 프로토타입
+
+> ## 현행 기준 (2026-12-01)
+> **개발 대상은 [`prototype-v2/`](prototype-v2/)(버전 2)입니다.** 먼저 [`CLAUDE.md`](CLAUDE.md) → [`docs/current-task.md`](docs/current-task.md)를 읽으세요.
+> 현행 명세: [업무 규칙·보존 기준](docs/product-rules.md) · [권한](docs/permissions.md) · [구조](docs/architecture.md) · [결정](docs/decisions.md) · [버전 2 화면 결정](docs/v2/DESIGN_DECISIONS_v2.md) · [디자인 시스템 v0.7](docs/v2/05_DESIGN_SYSTEM_v07.md)
+>
+> **이 아래 내용은 모두 과거 참고 자료(버전 1, `src/`)입니다.** 기능·저장 형식·디자인 규칙을 현행 기준으로 쓰지 마세요.
+
+---
+
+## 과거 참고 자료: 버전 1 (1·2·3차 묶음)
 
 진행자 동반 사용자 테스트용 프로토타입입니다. 기준 문서는 `docs/`에 있습니다.
 
@@ -7,7 +17,7 @@
 
 - 기능 기준: [docs/prototype-spec.md](docs/prototype-spec.md) (기능 명세서 v0.3)
 - 화면 기준: [docs/design-system.md](docs/design-system.md) (디자인 시스템 v0.4), [src/styles/tokens.css](src/styles/tokens.css)
-- **현재 제작 기준: [docs/v06/](docs/v06/00_START_HERE.md) (v0.6, 문서 00~06) + [디자인 결정](docs/v06/DESIGN_DECISIONS.md)** — 이하 문서는 이력 보관용: [CREW_BUILD_BRIEF_v04](docs/CREW_BUILD_BRIEF_v04.md), [UI_STRUCTURE_v02](docs/UI_STRUCTURE_v02.md), [UI_STRUCTURE_v01](docs/UI_STRUCTURE_v01.md) · [docs/IMPLEMENTATION_PROMPT.md](docs/IMPLEMENTATION_PROMPT.md)
+- 버전 1 당시 제작 기준(과거): [docs/v06/](docs/v06/00_START_HERE.md) (v0.6, 문서 00~06) + [디자인 결정](docs/v06/DESIGN_DECISIONS.md)** — 이하 문서는 이력 보관용: [CREW_BUILD_BRIEF_v04](docs/CREW_BUILD_BRIEF_v04.md), [UI_STRUCTURE_v02](docs/UI_STRUCTURE_v02.md), [UI_STRUCTURE_v01](docs/UI_STRUCTURE_v01.md) · [docs/IMPLEMENTATION_PROMPT.md](docs/IMPLEMENTATION_PROMPT.md)
 - 정적 견본: [docs/preview.html](docs/preview.html) + [docs/preview.css](docs/preview.css) (`docs/tokens.css`와 같은 폴더에서 열기)
 - 참고: [docs/references.md](docs/references.md), [docs/README.md](docs/README.md)
 

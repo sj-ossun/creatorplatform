@@ -7,12 +7,15 @@
 2. 작업과 관련된 문서만: `docs/product-rules.md`(업무 규칙) · `docs/permissions.md`(역할별 권한) · `docs/architecture.md`(구조) · `docs/decisions.md`(결정과 이유)
 3. 화면 결정: `docs/v2/DESIGN_DECISIONS_v2.md`, 디자인: `docs/v2/05_DESIGN_SYSTEM_v07.md`
 
-문서끼리 충돌하면 `docs/decisions.md`의 최신 결정이 우선이고, 충돌을 사용자에게 알린다. `docs/v06/`, `docs/CREW_BUILD_BRIEF_v04.md` 등은 이력 보관용이다.
+문서끼리 충돌하면 `docs/decisions.md`의 최신 결정이 우선이고, 충돌을 사용자에게 알린다.
+현행 문서는 위 목록과 `docs/README.md` 첫 표뿐이다. 루트 `README.md`의 '과거 참고 자료' 아래, `docs/design-system.md`·`docs/prototype-spec.md`·`docs/v06/` 등 머리에 '과거 참고 자료'라고 적힌 문서는 버전 1 기준이라 규칙으로 적용하지 않는다.
 
 ## 일하는 방식
 - 사용자에게는 한국어로, 기술 용어는 처음 나올 때 쉽게 설명한다. 사용자는 개발 초보자다.
 - **견본 먼저, 승인 뒤 구현.** 화면·규칙이 바뀌는 일은 견본(HTML 등)을 보여 주고 승인받은 뒤 코드에 넣는다.
 - 변경은 작게 하나씩. 요청 밖 변경·규칙 삭제를 하지 않는다. 끝나면 diff를 다시 본다.
+- **변경 범위와 보존 범위를 함께 정한다.** 작업 전에 "바꿀 것"과 "유지할 것"(관련 보존 기준 B-번호, `docs/product-rules.md`)을 적는다. 요청한 변경에 필요한 최소 범위만 고치고, 범위 밖 동작이 바뀌어야 하면 고치기 전에 설명하고 승인받는다. 공통 컴포넌트(`components/`, `state/`, `domain/`)를 고칠 때는 그것을 쓰는 다른 화면을 먼저 찾아 영향을 확인한다.
+- 내부 코드 정리는 허용된다. 지켜야 하는 것은 사용자에게 보이는 기능과 규칙이다. 단, 현재 버그를 보존 기준으로 고정하지 않는다(알려진 오류는 `docs/product-rules.md`의 '알려진 오류'에 따로 적는다).
 - 완료라고 말하기 전에 실행한 검사와 결과, 확인하지 못한 부분을 함께 보고한다. 실행하지 않은 검사를 통과했다고 쓰지 않는다.
 - 작업이 끝나거나 대화가 길어지면 `docs/current-task.md`를 갱신한다.
 
@@ -30,7 +33,10 @@
 | 화면 시나리오 검사 | `npm run build:v2 && npm run preview:v2`(4174)를 띄운 뒤 다른 터미널에서 `npm run e2e:v2` |
 | 공유용 단일 HTML | `npm run build:artifact:v2` → `prototype-v2/dist-artifact/crew-prototype-v2.html` |
 
-완료 기준(기본): `typecheck:v2`와 `test:v2` 통과. 화면을 바꿨으면 `e2e:v2`도 통과하고, 390px 폭에서 가로 넘침이 없어야 한다.
+완료 기준(기본): `typecheck:v2`·`test:v2`·`build:v2` 통과. 화면을 바꿨으면 `e2e:v2`도 통과하고, 390px 폭에서 가로 넘침이 없어야 한다. 바꾼 기능과 관련된 보존 기준(B-번호)을 확인 방법대로 확인하고, 자동 검사가 없는 항목은 '수동 확인 필요'로 보고한다.
+GitHub CI(`.github/workflows/ci.yml`)는 타입 검사·단위 테스트·빌드·화면 시나리오 검사를 자동으로 돌린다. 타입 검사·단위 테스트 통과만으로 화면 기능이 유지됐다고 말하지 않는다.
+
+기준본: `prototype-before-beta-20261201` 태그(2026-12-01에 타입 검사·단위 133·빌드·화면 76 통과를 확인한 코드). 문제가 생기면 이 태그와 비교한다(`git diff prototype-before-beta-20261201`). 태그는 코드만 되돌린다. 브라우저에 저장된 시연 데이터나 앞으로의 DB·파일은 복구하지 않는다.
 
 ## 환경 구분
 - **지금:** 시연판 하나. 서버가 없고 데이터는 브라우저 localStorage(`crew-prototype-v2/data`, 저장 형식 v9)에만 있다. 로그인은 가상 계정이다.

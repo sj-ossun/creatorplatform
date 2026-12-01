@@ -1,3 +1,5 @@
+> **과거 참고 자료입니다 (버전 1 당시 기준).** 현행 기준은 [`CLAUDE.md`](/CLAUDE.md)와 [`docs/README.md`](/docs/README.md)의 현행 문서 목록을 따르세요. 이 문서와 다르면 현행 문서가 우선입니다.
+
 # 페이지 유형별 와이어프레임 v0.6
 
 작성일: 2026-11-11. 기능 규칙은 03_FUNCTION_RULES.md, 계층은 01_SERVICE_ARCHITECTURE.md, 시각 표현은 04_DESIGN_SYSTEM.md를 따른다. 아래 배치는 텍스트만 읽는 AI도 구현할 수 있도록 작성했다.

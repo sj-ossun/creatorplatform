@@ -1,5 +1,6 @@
-# 자동 검사(CI): 코드를 올릴 때마다 버전 2의 타입 검사와 단위 테스트를 돌린다.
-# 실패하면 GitHub 화면에 빨간 X가 뜬다. 비밀키는 쓰지 않는다.
+# 자동 검사(CI): 코드를 올릴 때마다 버전 2를 검사한다.
+# 1) 타입 검사 2) 단위 테스트(업무 규칙) 3) 빌드 4) 화면 시나리오 검사(실제 브라우저로 버튼·흐름 확인)
+# 하나라도 실패하면 GitHub 화면에 빨간 X가 뜬다. 비밀키는 쓰지 않는다.
 name: CI
 
 on:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   v2-checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,3 +25,21 @@ jobs:
         run: npm run typecheck:v2
       - name: 단위 테스트
         run: npm run test:v2
+      - name: 빌드
+        run: npm run build:v2
+      - name: 화면 검사 도구 설치 (Playwright + Chromium)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 화면 시나리오 검사
+        run: |
+          npx vite preview --config prototype-v2/vite.config.ts --port 4174 --strictPort &
+          npx --yes wait-on@8.0.3 -t 60000 http://localhost:4174/
+          npm run e2e:v2
+      - name: 실패 시 화면 캡처 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: prototype-v2/e2e/screenshots
+          if-no-files-found: ignore

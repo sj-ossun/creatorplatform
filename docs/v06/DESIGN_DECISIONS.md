@@ -1,3 +1,5 @@
+> **과거 참고 자료입니다 (버전 1 당시 기준).** 현행 기준은 [`CLAUDE.md`](/CLAUDE.md)와 [`docs/README.md`](/docs/README.md)의 현행 문서 목록을 따르세요. 이 문서와 다르면 현행 문서가 우선입니다.
+
 # v0.6 디자인 결정 (사용자 확정, 2026-11-11)
 
 04_DESIGN_SYSTEM.md 초안의 주황 주 버튼 대신 아래 결정을 적용한다. 토큰은 `src/styles/tokens.css`.
