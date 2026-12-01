@@ -8,7 +8,8 @@ import { canOpen } from '../state/routes';
 import { canViewDeliverable } from './access';
 import { canViewPost } from './community';
 import { getDeliverable, getUser } from './queries';
-import type { AppData, CommunityPost } from './types';
+import { REVIEW_LABEL, STATUS_LABEL, SUBMISSION_STATUSES } from './status';
+import { PROPOSAL_STATUSES, PROPOSAL_STATUS_LABEL, type AppData, type CommunityPost } from './types';
 
 const T0 = '2026-11-09T01:00:00.000Z';
 const u = (d: AppData, id: string) => getUser(d, id)!;
@@ -71,6 +72,16 @@ describe('B-10 비공개 질문은 작성자·그 크루 크루장·담당 운�
     const p = question(false);
     expect(canViewPost(d, u(d, 'user-junho'), p)).toBe(true);
     expect(canViewPost(d, u(d, 'user-sora'), p)).toBe(false);
+  });
+});
+
+describe('상태 이름·문구 기준 (docs/product-rules.md, 2026-12-01 확정)', () => {
+  it('제출 상태 4종의 이름과 순서', () => {
+    expect(SUBMISSION_STATUSES.map((s) => STATUS_LABEL[s])).toEqual(['검토 대기', '보완 요청', '완료', '미제출']);
+    expect(REVIEW_LABEL).toEqual({ completed: '완료', revision_requested: '보완 요청' });
+  });
+  it('제안 진행 상태 6종의 이름과 순서', () => {
+    expect(PROPOSAL_STATUSES.map((s) => PROPOSAL_STATUS_LABEL[s])).toEqual(['제안 준비', '제안 전달', '협의 중', '진행 확정', '보류', '종료']);
   });
 });
 
