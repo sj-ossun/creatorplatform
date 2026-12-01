@@ -10,7 +10,12 @@
  *   B-06 크루장이 자료를 새로 올리고 삭제한다 (크루원은 보기만, 삭제 기록은 남음)
  *   B-18 크루원이 자유 글·댓글을 쓰고, 같은 크루는 보고 다른 크루는 못 본다
  *   B-12 저장에 실패하면 안내가 나오고 입력이 남는다 → 다시 저장 → 새로고침 뒤에도 남는다
- *   B-23 운영 관리 숫자 = 합계 = 구성원 목록 합 = 실제로 한 일
+ *   B-23 운영 관리 숫자 = 합계 = 구성원 목록 합 = 실제로 한 일, '확인할 사항' 카드 숫자·'해당 크루만 보기'
+ *   B-18 크루장 공지 · B-10 비공개 질문(다른 크루원 안 보임, 크루장 봄) · 크루장 답변 뒤 질문 수정 잠금
+ *   B-21 크루장 전달 기록·크루원 추천·대신 응답 → B-20 운영자가 추천받은 크루원에게 보냄
+ *   B-06 파일로 자료 올리기(3개 고르면 2개)
+ *   B-13 390px에서 위 화면들 가로 넘침 없음
+ *   E-01(알려진 오류, 그대로 둠) 저장 0.6초 뒤 로그아웃은 한 번에 됨
  * 앱 코드는 바꾸지 않는다. 시연 데이터만 브라우저 안에서 만든다.
  */
 import { createRequire } from 'node:module';
@@ -230,7 +235,18 @@ try {
   await page.getByRole('button', { name: '댓글 달기', exact: true }).click();
   await page.getByText(CMT).first().waitFor();
   check('B-18 크루원이 글을 올리고 댓글을 닮', true);
-  await logout(page);
+  // E-01(알려진 오류, 사용자 결정으로 그대로 둠): 저장 직후 0.5초 안 로그아웃은 한 번 무시될 수 있다.
+  // 지키는 것: 0.6초 뒤에는 한 번 눌러서 로그아웃된다.
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: '로그아웃' }).click();
+  const outOnce = await page
+    .getByRole('banner')
+    .getByRole('button', { name: '로그인', exact: true })
+    .waitFor({ timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  check('E-01 저장 0.6초 뒤 로그아웃은 한 번에 됨', outOnce);
+  if (!outOnce) await logout(page);
   await login(page, '크루원', 'user-junho');
   await page.getByRole('button', { name: '크루방으로' }).click();
   await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
@@ -241,6 +257,137 @@ try {
   await page.getByRole('button', { name: '크루방으로' }).click();
   await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
   check('B-18 다른 크루 크루원에게는 글이 보이지 않음', (await page.getByText(POST).count()) === 0);
+  await logout(page);
+
+  // ── B-18 공지(크루장) · 비공개 질문(크루원) · 크루장 답변 뒤 수정 잠금 ──
+  const NOTICE = '회귀검사 크루 공지';
+  const QUESTION = '회귀검사 비공개 질문';
+  const ANSWER = '회귀검사 크루장 답변입니다.';
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await crewNav(page).getByRole('button', { name: '공지', exact: true }).click();
+  await page.getByRole('button', { name: '공지 쓰기' }).first().click();
+  await page.getByLabel('제목').fill(NOTICE);
+  await page.getByLabel('본문').fill('다음 주 촬영 일정 안내예요.');
+  await page.getByRole('button', { name: '올리기', exact: true }).click();
+  await page.getByText(NOTICE).first().waitFor();
+  check('B-18 크루장이 공지를 올림', true);
+  await page.waitForTimeout(600);
+  await logout(page);
+
+  await login(page, '크루원', 'user-minji');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await crewNav(page).getByRole('button', { name: '공지', exact: true }).click();
+  check('B-18 크루원은 공지를 보고, 공지 쓰기 버튼은 없음', (await page.getByText(NOTICE).count()) >= 1 && (await page.getByRole('button', { name: '공지 쓰기' }).count()) === 0);
+  await crewNav(page).getByRole('button', { name: 'Q&A게시판' }).click();
+  await page.getByRole('button', { name: '질문하기' }).first().click();
+  await page.getByLabel('제목').fill(QUESTION);
+  await page.getByLabel('질문 내용').fill('편집 컷 길이를 어떻게 정하나요?');
+  await page.getByRole('checkbox', { name: /비공개 질문/ }).check();
+  await page.getByRole('button', { name: '올리기', exact: true }).click();
+  await page.getByText(QUESTION).first().waitFor();
+  check('B-10 크루원이 비공개 질문을 올림(비공개 표시)', (await page.getByText('비공개', { exact: true }).count()) >= 1);
+  await page.waitForTimeout(600);
+  await logout(page);
+
+  await login(page, '크루원', 'user-junho');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await crewNav(page).getByRole('button', { name: 'Q&A게시판' }).click();
+  check('B-10 같은 크루 다른 크루원에게 비공개 질문이 보이지 않음', (await page.getByText(QUESTION).count()) === 0);
+  await logout(page);
+
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await crewNav(page).getByRole('button', { name: 'Q&A게시판' }).click();
+  await page.getByRole('button', { name: new RegExp(QUESTION) }).first().click();
+  check('B-10 크루장은 비공개 질문을 봄', (await page.getByText(QUESTION).count()) >= 1);
+  await page.getByLabel('답변 쓰기').fill(ANSWER);
+  await page.getByRole('button', { name: '댓글 달기', exact: true }).click();
+  await page.getByText(ANSWER).first().waitFor();
+  await page.waitForTimeout(600);
+  await logout(page);
+
+  await login(page, '크루원', 'user-minji');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await crewNav(page).getByRole('button', { name: 'Q&A게시판' }).click();
+  await page.getByRole('button', { name: new RegExp(QUESTION) }).first().click();
+  check('B-18 작성자가 크루장 답변을 봄', (await page.getByText(ANSWER).count()) >= 1);
+  check(
+    'B-18 크루장 답변 뒤 질문 수정 잠금(버튼 비활성 + 안내)',
+    (await page.getByRole('button', { name: '수정', exact: true }).first().isDisabled()) && (await page.getByText('답변이 달린 질문은 고칠 수 없어요.').count()) === 1,
+  );
+  await logout(page);
+
+  // ── B-21 크루장 전달 기록 · 크루원 추천 · 대신 응답 → B-20 운영자 화면 ──
+  const OFFER2 = '로컬 소스 (가상) 고추장 소스 3종 제안';
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '광고 제안' }).click();
+  const lcard = page.getByRole('article', { name: OFFER2 });
+  await lcard.waitFor();
+  await lcard.getByRole('button', { name: /^전달 기록/ }).click();
+  await lcard.getByRole('group', { name: /누구에게 전달했나요/ }).getByRole('checkbox', { name: '민지' }).check();
+  await lcard.getByRole('button', { name: '전달 기록 남기기' }).click();
+  await lcard.getByRole('list', { name: '전달 이력' }).waitFor();
+  check('B-21 크루장 전달 기록이 이력에 남음', (await lcard.getByRole('list', { name: '전달 이력' }).getByText(/민지/).count()) >= 1);
+  await lcard.getByRole('button', { name: /^크루원 추천/ }).click();
+  await lcard.getByRole('group', { name: /추천할 크루원/ }).getByRole('checkbox', { name: '하늘' }).check();
+  await lcard.getByLabel('추천 사유').fill('회귀검사 추천: 공동구매 경험 있음');
+  await lcard.getByRole('button', { name: '추천 보내기' }).click();
+  await lcard.getByRole('list', { name: '추천 이력' }).waitFor();
+  check('B-21 크루장 추천이 이력에 남음', (await lcard.getByRole('list', { name: '추천 이력' }).getByText(/하늘/).count()) >= 1);
+  await lcard.getByRole('button', { name: /^대신 응답/ }).click();
+  await lcard.getByRole('radio', { name: '수락', exact: true }).check();
+  await lcard.getByRole('group', { name: /진행할 크루원/ }).getByRole('checkbox', { name: '준호' }).check();
+  await lcard.getByRole('button', { name: '대신 응답 보내기' }).click();
+  await confirmDialog(page, '수락하기');
+  await page.waitForTimeout(400);
+  check('B-21 크루장 대신 응답(수락) 뒤 대신 응답 버튼이 사라짐', (await lcard.getByRole('button', { name: /^대신 응답/ }).count()) === 0);
+  await page.waitForTimeout(600);
+  await logout(page);
+
+  await login(page, '관리자', 'user-seoyeon');
+  await page.getByRole('button', { name: '운영 관리로' }).click();
+  await page.getByRole('tab', { name: '광고 제안' }).click();
+  await page.getByRole('button', { name: '로컬 소스 (가상) · 고추장 소스 3종' }).click();
+  const recCard = page.getByLabel('지훈 크루장 추천');
+  await recCard.waitFor();
+  check('B-20 운영자 화면에 크루장 추천이 보임', (await recCard.getByText(/회귀검사 추천/).count()) >= 1);
+  await recCard.getByRole('checkbox', { name: '하늘' }).check();
+  await recCard.getByRole('button', { name: /고른 크루원에게 이 제안 보내기/ }).click();
+  await recCard.getByText(/모두에게 보냈어요|보냄:/).first().waitFor();
+  check('B-20 추천받은 크루원에게 같은 조건으로 보냄', (await recCard.getByText(/하늘/).count()) >= 1);
+  await page.waitForTimeout(600);
+  await logout(page);
+  await login(page, '크루원', 'user-haneul');
+  await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '광고 제안' }).click();
+  check('B-21 추천으로 보낸 제안이 그 크루원에게 도착', (await page.getByRole('article', { name: OFFER2 }).count()) === 1);
+  await logout(page);
+
+  // ── B-06 파일로 자료 올리기 ──
+  const FILEMAT = '회귀검사 파일 자료';
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '자료실' }).click();
+  await page.getByRole('button', { name: '자료 올리기' }).click();
+  await page.getByLabel('제목').fill(FILEMAT);
+  await page.getByRole('radio', { name: '파일' }).check();
+  await page.locator('input[type=file]').setInputFiles([
+    { name: '회귀_촬영안.pdf', mimeType: 'application/pdf', buffer: Buffer.from('demo') },
+    { name: '회귀_대본.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('demo') },
+    { name: '회귀_추가.png', mimeType: 'image/png', buffer: Buffer.from('demo') },
+  ]);
+  check('B-06 파일 3개를 고르면 2개만 올라감', (await page.getByRole('list', { name: '올린 파일 2개' }).count()) === 1);
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: '올리기', exact: true }).click();
+  await page.getByRole('list', { name: '자료 목록' }).getByText(FILEMAT).first().waitFor();
+  await page.getByRole('button', { name: new RegExp(FILEMAT) }).first().click();
+  check('B-06 파일 자료 보기에 파일 2개', (await page.getByRole('list', { name: '자료 파일' }).getByRole('listitem').count()) === 2);
+  await page.waitForTimeout(600);
   await logout(page);
 
   // ── B-12 저장 실패 때 입력 유지 · 다시 저장 · 새로고침 뒤 유지 ──
@@ -288,6 +435,25 @@ try {
   const total = await countsOf(totalRow);
   check('B-23 합계 줄 = 크루별 줄의 합', LABELS.every((l) => total[l] === food[l] + beauty[l]), JSON.stringify({ food, beauty, total }));
   check('B-23 푸드 A 숫자가 실제로 한 일과 같음 (검토 대기 1 · 보완 0 · 완료 2 · 미제출 0)', food['검토 대기'] === 1 && food['보완 요청'] === 0 && food['완료'] === 2 && food['미제출'] === 0, JSON.stringify(food));
+  // '확인할 사항' 카드: 예시 미션은 모두 마감이 지났으므로 '마감 지난 미제출' = 합계 미제출
+  const alertCount = async (label) => {
+    const v = await page.locator(`[aria-label^="${label} "][aria-label$="건"]`).first().getAttribute('aria-label');
+    return parseInt(v.replace(label, '').replace('건', '').trim(), 10);
+  };
+  const allOverdue = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('crew-prototype-v2/data'));
+    const box = raw.data ?? raw;
+    return box.missions.every((m) => m.dueAt < new Date().toISOString());
+  });
+  check('B-23 확인할 사항: 마감 지난 미제출 = 합계 미제출', allOverdue && (await alertCount('마감 지난 미제출')) === total['미제출'], `${await alertCount('마감 지난 미제출')} vs ${total['미제출']}`);
+  check('B-23 확인할 사항: 보완 요청 후 대기 ≤ 합계 보완 요청', (await alertCount('보완 요청 후 대기')) <= total['보완 요청']);
+  const delayedTexts = await crewTable.getByText(/2일 넘게 기다린 제출 \d+건 포함/).allInnerTexts();
+  const delayedSum = delayedTexts.reduce((a, t) => a + parseInt(t.match(/(\d+)건/)[1], 10), 0);
+  check('B-23 확인할 사항: 검토 지연 = 크루 줄의 "2일 넘게 기다린 제출" 합', (await alertCount('검토 지연')) === delayedSum, `${await alertCount('검토 지연')} vs ${delayedSum}`);
+  await page.getByRole('button', { name: '해당 크루만 보기' }).click();
+  const shown = await crewTable.locator('tbody tr').filter({ hasText: '크루장' }).allInnerTexts();
+  check('B-23 "해당 크루만 보기"는 검토 지연이 있는 크루만 보여 줌', shown.length >= 1 && shown.every((t) => /넘게 기다린/.test(t)), `${shown.length}개`);
+  await page.getByRole('button', { name: '모든 크루 보기' }).click();
   await crewTable.locator('tbody tr', { hasText: '푸드 A' }).first().getByRole('button', { name: /구성원 보기/ }).click().catch(async () => {
     await crewTable.locator('tbody tr', { hasText: '푸드 A' }).first().click();
   });
@@ -302,6 +468,48 @@ try {
   check('B-23 크루 줄 숫자 = 구성원 목록 합', LABELS.every((l) => sums[l] === food[l]), JSON.stringify({ food, sums }));
   check('B-23 크루별 현황 표가 비어 있지 않음', (await crewRows.count()) >= 2);
   await logout(page);
+
+  // ── B-13 휴대폰 폭(390px)에서 이번에 검사한 화면들 가로 넘침 없음 ──
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const at390 = [];
+  await login(page, '크루원', 'user-minji');
+  await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '광고 제안' }).click();
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  at390.push(['크루원 광고 제안', await overflow()]);
+  await page.getByRole('button', { name: '크루방으로' }).click().catch(() => {});
+  await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  at390.push(['크루원 커뮤니티 목록', await overflow()]);
+  // 휴대폰 폭에서는 게시판을 크루 메뉴 아래 칩으로 고른다
+  await page.getByRole('button', { name: 'Q&A게시판' }).first().click();
+  await page.getByRole('button', { name: new RegExp(QUESTION) }).first().click();
+  at390.push(['크루원 질문 상세', await overflow()]);
+  await openMemberMission(page, /동네 맛집 첫 장면 숏폼/);
+  at390.push(['크루원 미션 상세(제출·피드백 이력)', await overflow()]);
+  await logout(page);
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await crewNav(page).getByRole('button', { name: '자료실' }).click();
+  await page.getByRole('button', { name: '자료 올리기' }).click();
+  at390.push(['크루장 자료 올리기 폼', await overflow()]);
+  await page.getByRole('button', { name: '취소' }).last().click().catch(() => {});
+  await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '광고 제안' }).click();
+  await page.getByRole('article', { name: OFFER2 }).getByRole('button', { name: /^전달 기록/ }).click();
+  at390.push(['크루장 광고 제안(전달 기록 칸)', await overflow()]);
+  await page.waitForTimeout(600);
+  await logout(page);
+  await login(page, '관리자', 'user-seoyeon');
+  await page.getByRole('button', { name: '운영 관리로' }).click();
+  at390.push(['운영 관리 크루별 현황', await overflow()]);
+  await page.getByRole('tab', { name: '광고 제안' }).click();
+  await page.getByRole('button', { name: '새 제안 보내기' }).click();
+  at390.push(['운영자 새 제안 폼', await overflow()]);
+  await page.getByRole('button', { name: '취소' }).last().click().catch(() => {});
+  await logout(page);
+  for (const [name, px] of at390) check(`B-13 [390] ${name} 가로 넘침 없음`, px <= 0, `${px}px`);
+  await page.setViewportSize({ width: 1280, height: 900 });
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));
   await page.screenshot({ path: `${SHOTS}/regression-error.png`, fullPage: true }).catch(() => {});
