@@ -18,7 +18,7 @@ function must<T>(r: CommandResult<T>) {
 const u = (d: AppData, id: string) => getUser(d, id)!;
 
 describe('E3 운영 공지 고치기 · 관리자 홈 공지사항', () => {
-  it('관리자만 제목·내용을 고치고, 고치면 받는 크루 알림함에 수정 알림이 다시 간다', () => {
+  it('관리자만 제목·내용을 고치고, 고치면 받는 캠프 알림함에 수정 알림이 다시 간다', () => {
     let d = createSeed(T0);
     expect(updateAdminNotice(d, 'user-jihun', 'admin-notice-1', { title: '새 제목', body: '새 내용' }, at(1)).ok).toBe(false);
     const same = d.adminNotices.find((n) => n.id === 'admin-notice-1')!;
@@ -27,13 +27,13 @@ describe('E3 운영 공지 고치기 · 관리자 홈 공지사항', () => {
     d = must(updateAdminNotice(d, 'user-seoyeon', 'admin-notice-1', { title: '11월 광고 제안 응답 안내 (기한 변경)', body: '3일 안에 답해 주세요.' }, at(2))).data;
     const n = d.adminNotices.find((x) => x.id === 'admin-notice-1')!;
     expect(n.updatedAt).toBe(at(2));
-    expect(n.crewIds).toEqual(same.crewIds); // 보여줄 크루는 그대로
+    expect(n.crewIds).toEqual(same.crewIds); // 보여줄 캠프는 그대로
     const member = n.crewIds[0] === 'crew-food' ? 'user-minji' : 'user-sora';
     const items = inboxFor(d, u(d, member), at(3)).filter((i) => i.kind === 'admin-notice');
     expect(items.some((i) => i.text === '운영 공지 ‘11월 광고 제안 응답 안내 (기한 변경)’이 수정됐어요.' && i.at === at(2))).toBe(true);
   });
 
-  it('관리자 홈 공지사항은 담당 크루 전체의 운영 공지 + 크루장 공지 최신 2건, 어느 크루인지 함께', () => {
+  it('관리자 홈 공지사항은 담당 캠프 전체의 운영 공지 + 캠프장 공지 최신 2건, 어느 캠프인지 함께', () => {
     let d = createSeed(T0);
     d = must(createCommunityPost(d, 'user-jihun', { kind: 'notice', title: '이번 주 촬영 팁 모음', body: '본문', missionId: '' }, at(5))).data;
     const list = adminHomeNotices(d, u(d, 'user-seoyeon'), 2);
@@ -45,7 +45,7 @@ describe('E3 운영 공지 고치기 · 관리자 홈 공지사항', () => {
     expect(new Set(all.map((x) => x.source))).toEqual(new Set(['crew', 'admin']));
   });
 
-  it('관리자는 담당 크루 공지를 크루 화면 그대로 읽기만 한다 (쓰기·고치기·다른 크루는 안 됨)', () => {
+  it('관리자는 담당 캠프 공지를 캠프 화면 그대로 읽기만 한다 (쓰기·고치기·다른 캠프는 안 됨)', () => {
     const d = createSeed(T0);
     const admin = u(d, 'user-seoyeon');
     const crewId = admin.managedCrewIds[0];

@@ -9,7 +9,7 @@ import { ReviewWorkspace } from './ReviewWorkspace';
 
 /**
  * P-05 퀵 리뷰 — 특정 미션의 여러 제출물을 검토하는 작업 페이지 (v0.6 02 10장).
- * 이 페이지에서만 목록·상세 병렬 구조를 쓴다. 전역·크루·미션 맥락과 돌아갈 경로를 유지한다.
+ * 이 페이지에서만 목록·상세 병렬 구조를 쓴다. 전역·캠프·미션 맥락과 돌아갈 경로를 유지한다.
  */
 export function ReviewPage({ route }: { route: Extract<Route, { screen: 'review' }> }) {
   const { data, navigate } = useStore();

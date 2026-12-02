@@ -10,13 +10,13 @@ import styles from './Public.module.css';
 const ROLES: { role: Role; desc: string }[] = [
   { role: 'member', desc: '배정된 미션을 제출하고 피드백을 반영해요' },
   { role: 'leader', desc: '미션을 등록하고 제출물을 검토해요' },
-  { role: 'admin', desc: '담당 크루의 현황과 개인 활동을 조회해요' },
+  { role: 'admin', desc: '담당 캠프의 현황과 개인 활동을 조회해요' },
 ];
 
 /** 로그인 안내 문구. 대상의 이름·미션 제목은 넣지 않는다 (N-03) */
 const REASON_TEXT: Record<LoginReason, string> = {
   protected: '로그인이 필요한 화면이에요. 로그인하면 홈에서 선택했던 화면으로 이동할 수 있어요.',
-  crew: '크루 활동은 로그인한 크루원·크루장이 이용해요. 로그인하면 내 크루로 바로 갈 수 있어요.',
+  crew: '캠프 활동은 로그인한 캠프원·캠프장이 이용해요. 로그인하면 내 캠프로 바로 갈 수 있어요.',
   feedback:
     '알림의 피드백은 받는 사람 계정으로 로그인해야 열 수 있어요. 해당 계정으로 로그인하면 홈에 ‘선택했던 피드백 보기’가 보여요.',
   switch: '다른 계정을 고르면 지금 계정 대신 새 계정으로 홈에 돌아가요. 취소하면 지금 계정과 화면을 그대로 유지해요.',
@@ -24,10 +24,10 @@ const REASON_TEXT: Record<LoginReason, string> = {
 
 function accountSummary(data: AppData, u: User) {
   if (u.role === 'admin') {
-    return `담당 크루: ${u.managedCrewIds.map((id) => getCrew(data, id)?.name).join(', ')}`;
+    return `담당 캠프: ${u.managedCrewIds.map((id) => getCrew(data, id)?.name).join(', ')}`;
   }
   const crew = getCrew(data, u.crewId);
-  return crew ? `소속: ${crew.name} 크루 (${ROLE_LABEL[u.role]})` : '소속 크루 없음';
+  return crew ? `소속: ${crew.name} 캠프 (${ROLE_LABEL[u.role]})` : '소속 캠프 없음';
 }
 
 /**

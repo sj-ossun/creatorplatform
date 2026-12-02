@@ -24,7 +24,7 @@ function must<T>(r: CommandResult<T>) {
   return r;
 }
 
-describe('T-08 크루 소통', () => {
+describe('T-08 캠프 소통', () => {
   it('공지는 위, 구분 안에서는 최신순, 댓글은 작성순', () => {
     let d = createSeed(T0);
     d = must(createCommunityPost(d, 'user-minji', { kind: 'question', title: '질문1', body: 'b', missionId: '' }, at(1))).data;
@@ -38,7 +38,7 @@ describe('T-08 크루 소통', () => {
     expect(commentsOf(d, q1.id).map((c) => c.body)).toEqual(['첫 댓글', '둘째 댓글']);
   });
 
-  it('크루원은 공지를 쓸 수 없고, 제목·본문·댓글은 필수다', () => {
+  it('캠프원은 공지를 쓸 수 없고, 제목·본문·댓글은 필수다', () => {
     const d = createSeed(T0);
     const r = createCommunityPost(d, 'user-minji', { kind: 'notice', title: '', body: ' ', missionId: '' }, at(1));
     expect(r.ok).toBe(false);
@@ -47,7 +47,7 @@ describe('T-08 크루 소통', () => {
     expect(addComment(p.data, 'user-junho', p.value.id, '   ', at(2)).ok).toBe(false);
   });
 
-  it('다른 크루 글에는 참여할 수 없고 목록에도 섞이지 않는다', () => {
+  it('다른 캠프 글에는 참여할 수 없고 목록에도 섞이지 않는다', () => {
     let d = createSeed(T0);
     const p = must(createCommunityPost(d, 'user-minji', { kind: 'question', title: 't', body: 'b', missionId: '' }, at(1)));
     d = p.data;
@@ -58,13 +58,13 @@ describe('T-08 크루 소통', () => {
     expect(canOpen(d, getUser(d, 'user-junho')!, { screen: 'qna', crewId: 'crew-food', postId: p.value.id })).toBe(true);
     // 6-A: 질문은 QnA 게시판에 있다 (커뮤니티 경로로는 열지 않는다)
     expect(canOpen(d, getUser(d, 'user-junho')!, { screen: 'community', crewId: 'crew-food', postId: p.value.id })).toBe(false);
-    // 관리자는 담당 크루 자유게시판을 읽기만 한다 (쓰기·다른 크루는 안 됨)
+    // 관리자는 담당 캠프 자유게시판을 읽기만 한다 (쓰기·다른 캠프는 안 됨)
     expect(canOpen(d, getUser(d, 'user-seoyeon')!, { screen: 'community', crewId: 'crew-food' })).toBe(true);
     expect(canOpen(d, getUser(d, 'user-seoyeon')!, { screen: 'community', crewId: 'crew-food', writing: true })).toBe(false);
     expect(canOpen(d, getUser(d, 'user-seoyeon')!, { screen: 'community', crewId: 'crew-none' })).toBe(false);
   });
 
-  it('작성자는 자기에게 보이는 같은 크루 미션만 연결한다', () => {
+  it('작성자는 자기에게 보이는 같은 캠프 미션만 연결한다', () => {
     const d = createSeed(T0);
     expect(linkableMissions(d, getUser(d, 'user-minji')!).map((m) => m.id)).toEqual(['mission-food-1']);
     const r = createCommunityPost(d, 'user-minji', { kind: 'question', title: 't', body: 'b', missionId: 'mission-beauty-1' }, at(1));
@@ -73,7 +73,7 @@ describe('T-08 크루 소통', () => {
 });
 
 describe('T-09 대상자 전용 미션', () => {
-  it('비대상 크루원은 글은 읽지만 연결 미션 제목·내용을 받지 못하고 화면 직접 이동도 막힌다', () => {
+  it('비대상 캠프원은 글은 읽지만 연결 미션 제목·내용을 받지 못하고 화면 직접 이동도 막힌다', () => {
     let d: AppData = createSeed(T0);
     const m = must(
       createMission(
@@ -91,7 +91,7 @@ describe('T-09 대상자 전용 미션', () => {
     expect(linkedMissionView(d, getUser(d, 'user-minji')!, p.value)).toMatchObject({ kind: 'open' });
     expect(linkedMissionView(d, getUser(d, 'user-jihun')!, p.value)).toMatchObject({ kind: 'open' });
     expect(canOpen(d, haneul, { screen: 'mission', missionId: m.value.id })).toBe(false);
-    // 크루장 공지는 공지 게시판에 있다
+    // 캠프장 공지는 공지 게시판에 있다
     expect(canOpen(d, haneul, { screen: 'notice', crewId: 'crew-food', postId: p.value.id })).toBe(true);
     expect(canOpen(d, haneul, { screen: 'community', crewId: 'crew-food', postId: p.value.id })).toBe(false);
   });

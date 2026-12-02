@@ -119,7 +119,7 @@ export interface WeekStatus {
   total: number;
 }
 
-/** 크루의 주차별 제출 상태: 그 주에 마감된 미션의 대상자-미션 조합 (최신 상태) */
+/** 캠프의 주차별 제출 상태: 그 주에 마감된 미션의 대상자-미션 조합 (최신 상태) */
 export function weeklyStatus(data: AppData, crewIds: ID[]): WeekStatus[] {
   const byWeek = new Map<string, ID[]>();
   for (const m of data.missions) {
@@ -135,7 +135,7 @@ export function weeklyStatus(data: AppData, crewIds: ID[]): WeekStatus[] {
     });
 }
 
-/** 크루 조회수 합계 추이: 확인 기록이 있는 각 주의 끝 시점까지 게시물별 최신 확인값의 합 */
+/** 캠프 조회수 합계 추이: 확인 기록이 있는 각 주의 끝 시점까지 게시물별 최신 확인값의 합 */
 export function weeklyViews(data: AppData, crewIds: ID[]): { week: string; views: number }[] {
   const posts = data.posts.filter((p) => {
     const d = data.deliverables.find((x) => x.id === p.deliverableId);
@@ -155,7 +155,7 @@ export function weeklyViews(data: AppData, crewIds: ID[]): { week: string; views
   });
 }
 
-/** 크루별 미션 완료율 (같은 기준, 이름순) */
+/** 캠프별 미션 완료율 (같은 기준, 이름순) */
 export function crewCompletion(data: AppData, crewIds: ID[]): { crewId: ID; completed: number; total: number; rate: number | null }[] {
   return crewIds.map((crewId) => {
     const r = aggregateStatuses(data, { crewIds: [crewId] });
@@ -166,8 +166,8 @@ export function crewCompletion(data: AppData, crewIds: ID[]): { crewId: ID; comp
 export { SUBMISSION_STATUSES };
 
 /**
- * 6-C 후속 (사용자 확정 견본): 크루장 대시보드의 '조회수 합계 추이'를 대신한다.
- * 합계는 게시물 수와 한 편의 큰 숫자에 좌우돼 크루장이 할 일을 알려주지 못하므로,
+ * 6-C 후속 (사용자 확정 견본): 캠프장 대시보드의 '조회수 합계 추이'를 대신한다.
+ * 합계는 게시물 수와 한 편의 큰 숫자에 좌우돼 캠프장이 할 일을 알려주지 못하므로,
  * 미션별로 게시물당 조회수 중앙값과 가장 높은 게시물을 본다. 조회수는 크리에이터 직접 입력이다.
  */
 export const MIN_POSTS_TO_COMPARE = 2;

@@ -59,7 +59,7 @@ describe('6-C 우수 사례 두 단계 공개·동의', () => {
     expect(showcaseViews(legacy)).toHaveLength(0);
   });
 
-  it('우수 사례 페이지는 로그인한 모든 크루 구성원, 비로그인은 열지 못한다', () => {
+  it('우수 사례 페이지는 로그인한 모든 캠프 구성원, 비로그인은 열지 못한다', () => {
     const d = createSeed(T0);
     expect(canOpen(d, null, { screen: 'showcases' })).toBe(false);
     for (const id of ['user-minji', 'user-sora', 'user-yujin', 'user-seoyeon']) expect(canOpen(d, u(d, id), { screen: 'showcases' })).toBe(true);
@@ -67,7 +67,7 @@ describe('6-C 우수 사례 두 단계 공개·동의', () => {
 });
 
 describe('6-C 관리자 공지', () => {
-  it('관리자만, 담당 크루를 골라 올린다. 그 크루 크루방·알림함에만 보이고 지우면 내려간다', () => {
+  it('관리자만, 담당 캠프를 골라 올린다. 그 캠프 캠프방·알림함에만 보이고 지우면 내려간다', () => {
     let d = createSeed(T0);
     expect(createAdminNotice(d, 'user-jihun', { title: 't', body: 'b', crewIds: ['crew-food'] }, at(1)).ok).toBe(false);
     const empty = createAdminNotice(d, 'user-seoyeon', { title: ' ', body: '', crewIds: [] }, at(1));
@@ -84,20 +84,20 @@ describe('6-C 관리자 공지', () => {
     expect(adminNoticesForCrew(d, 'crew-food').map((n) => n.title)).not.toContain('푸드 안내');
   });
 
-  it('크루방 공지 카드는 크루장 공지와 운영 공지를 최신순으로 합친다', () => {
+  it('캠프방 공지 카드는 캠프장 공지와 운영 공지를 최신순으로 합친다', () => {
     let d = createSeed(T0);
-    d = must(createCommunityPost(d, 'user-jihun', post('notice', '크루 공지'), at(1))).data;
+    d = must(createCommunityPost(d, 'user-jihun', post('notice', '캠프 공지'), at(1))).data;
     d = must(createAdminNotice(d, 'user-seoyeon', { title: '운영 안내', body: '본문', crewIds: ['crew-food'] }, at(2))).data;
     const notices = roomNotices(d, 'crew-food');
     expect(notices.slice(0, 2).map((n) => [n.source, n.title])).toEqual([
       ['admin', '운영 안내'],
-      ['crew', '크루 공지'],
+      ['crew', '캠프 공지'],
     ]);
   });
 });
 
-describe('6-C 크루방·내 현황', () => {
-  it('크루원 달성률은 배정 미션 중 완료 비율, 이번 주 할 일은 마감 7일 안 미제출·보완 요청', () => {
+describe('6-C 캠프방·내 현황', () => {
+  it('캠프원 달성률은 배정 미션 중 완료 비율, 이번 주 할 일은 마감 7일 안 미제출·보완 요청', () => {
     const d = createSeed(T0);
     const junho = u(d, 'user-junho');
     const p = memberProgress(d, junho);
@@ -111,12 +111,12 @@ describe('6-C 크루방·내 현황', () => {
     const d = createSeed(T0);
     expect(homeStatus(d, u(d, 'user-minji'), at(1)).map((c) => c.label)).toEqual(['내 미션 달성률', '이번 주 할 일', '응답 대기 제안', '새 알림']);
     expect(homeStatus(d, u(d, 'user-jihun'), at(1)).map((c) => c.label)).toEqual(['검토 대기', '미제출', '응답 대기 제안', '새 질문']);
-    expect(homeStatus(d, u(d, 'user-seoyeon'), at(1)).map((c) => c.label)).toEqual(['응답 없는 제안', '검토 지연 크루', '추천 도착']);
+    expect(homeStatus(d, u(d, 'user-seoyeon'), at(1)).map((c) => c.label)).toEqual(['응답 없는 제안', '검토 지연 캠프', '추천 도착']);
     // 시드 제안: 민지는 응답 대기 1건
     expect(homeStatus(d, u(d, 'user-minji'), at(1)).find((c) => c.key === 'offers')?.value).toBe(1);
   });
 
-  it('Q&A 카드: 크루원은 내 질문(답변 여부), 크루장은 답변을 기다리는 질문', () => {
+  it('Q&A 카드: 캠프원은 내 질문(답변 여부), 캠프장은 답변을 기다리는 질문', () => {
     let d = createSeed(T0);
     const q = must(createCommunityPost(d, 'user-minji', post('question', '내 질문'), at(1)));
     d = q.data;
@@ -129,8 +129,8 @@ describe('6-C 크루방·내 현황', () => {
   });
 });
 
-describe('6-C 크루 둘러보기', () => {
-  it('크루마다 소개·키워드·크루원 수·이번 달 미션·공개 사례 수. 크루장 이름은 넣지 않는다', () => {
+describe('6-C 캠프 둘러보기', () => {
+  it('캠프마다 소개·키워드·캠프원 수·이번 달 미션·공개 사례 수. 캠프장 이름은 넣지 않는다', () => {
     const d = createSeed(T0);
     const items = crewBrowse(d, at(1));
     const food = items.find((i) => i.crew.id === 'crew-food')!;
@@ -167,7 +167,7 @@ describe('저장 형식 v8', () => {
 });
 
 describe('6-C 후속: 공지 게시판', () => {
-  it('크루장 공지는 공지 게시판에만, 크루원은 공지를 쓰지 못하고 운영 공지는 그 크루만 상세를 연다', () => {
+  it('캠프장 공지는 공지 게시판에만, 캠프원은 공지를 쓰지 못하고 운영 공지는 그 캠프만 상세를 연다', () => {
     let d = createSeed(T0);
     const n = must(createCommunityPost(d, 'user-jihun', post('notice', '촬영 팁'), at(1)));
     d = n.data;
@@ -202,8 +202,8 @@ describe('6-C 후속: 미션별 성과·피드백 효과', () => {
   });
 });
 
-describe('UI 개선 B: 크루장 처리할 일', () => {
-  it('미제출은 아직 안 낸 사람 모두를 마감 지남·24시간 안·마감 전으로 묶고, 답변 대기는 크루장 댓글 없는 질문', async () => {
+describe('UI 개선 B: 캠프장 처리할 일', () => {
+  it('미제출은 아직 안 낸 사람 모두를 마감 지남·24시간 안·마감 전으로 묶고, 답변 대기는 캠프장 댓글 없는 질문', async () => {
     const { leaderTodo } = await import('./crewRoom');
     const { createMission } = await import('./commands');
     const { toKstLocal } = await import('./time');
@@ -243,7 +243,7 @@ describe('UI 개선 C: 조건 번호·바뀐 항목', () => {
   });
 });
 
-describe('UI 개선 D: 전체 크루 게시판', () => {
+describe('UI 개선 D: 전체 캠프 게시판', () => {
   it('처음 글은 정책 동의가 필요하고, 질문 표시로 거를 수 있다. 비로그인은 열지 못한다', async () => {
     const { createGlobalPost, boardPosts, excerpt } = await import('./board');
     let d = createSeed(T0);
@@ -269,7 +269,7 @@ describe('UI 개선 D: 전체 크루 게시판', () => {
     const { hideTarget, unhideTarget, boardPosts } = board;
     expect('reportTarget' in board).toBe(false);
     let d = createSeed(T0);
-    expect(hideTarget(d, 'user-jihun', 'post', 'global-post-1', 'spam', '', at(3)).ok).toBe(false); // 크루장은 숨김 불가
+    expect(hideTarget(d, 'user-jihun', 'post', 'global-post-1', 'spam', '', at(3)).ok).toBe(false); // 캠프장은 숨김 불가
     d = must(hideTarget(d, 'user-seoyeon', 'post', 'global-post-1', 'spam', '외부 링크 반복', at(3))).data;
     expect(boardPosts(d, u(d, 'user-minji')).some((p) => p.id === 'global-post-1')).toBe(false);
     expect(boardPosts(d, u(d, 'user-sora')).some((p) => p.id === 'global-post-1')).toBe(true); // 작성자는 사유와 함께 본다

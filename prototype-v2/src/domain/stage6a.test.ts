@@ -19,7 +19,7 @@ const u = (d: AppData, id: string) => getUser(d, id)!;
 const Q = { kind: 'question' as const, title: '자막 글꼴?', body: '궁금해요', missionId: '' };
 
 describe('6-A 게시판 분리·비공개 질문', () => {
-  it('글 구분: 공지 게시판은 크루장 공지, 자유게시판은 글, Q&A게시판은 크루원 질문', () => {
+  it('글 구분: 공지 게시판은 캠프장 공지, 자유게시판은 글, Q&A게시판은 캠프원 질문', () => {
     const d = createSeed(T0);
     expect(kindsFor(u(d, 'user-jihun'))).toEqual(['post']);
     expect(kindsFor(u(d, 'user-jihun'), 'notice')).toEqual(['notice']);
@@ -30,7 +30,7 @@ describe('6-A 게시판 분리·비공개 질문', () => {
     expect(createCommunityPost(d, 'user-jihun', Q, at(1)).ok).toBe(false);
   });
 
-  it('비공개 질문은 작성자·크루장·담당 관리자만, 같은 크루 다른 크루원은 못 본다', () => {
+  it('비공개 질문은 작성자·캠프장·담당 관리자만, 같은 캠프 다른 캠프원은 못 본다', () => {
     let d = createSeed(T0);
     const r = must(createCommunityPost(d, 'user-minji', { ...Q, private: true }, at(1)));
     d = r.data;
@@ -46,7 +46,7 @@ describe('6-A 게시판 분리·비공개 질문', () => {
     expect(addComment(d, 'user-junho', id, '저도요', at(2)).ok).toBe(false);
   });
 
-  it('크루장 답변이 달리면 질문은 수정 잠금, 크루원 알림함에 답변 알림', () => {
+  it('캠프장 답변이 달리면 질문은 수정 잠금, 캠프원 알림함에 답변 알림', () => {
     let d = createSeed(T0);
     const r = must(createCommunityPost(d, 'user-minji', Q, at(1)));
     d = r.data;
@@ -94,7 +94,7 @@ describe('6-A 마감 임박·재촉', () => {
     expect(kinds(31)).toBe(0);
   });
 
-  it('재촉은 그 크루 크루장, 마감 전, 미제출자에게만, 같은 미션 하루 한 번', () => {
+  it('재촉은 그 캠프 캠프장, 마감 전, 미제출자에게만, 같은 미션 하루 한 번', () => {
     const d = createSeed(T0);
     const m = { ...d.missions[0], id: 'm-y', dueAt: at(48), createdAt: at(-10), targetIds: ['user-minji', 'user-junho'] };
     let d2: AppData = { ...d, missions: [...d.missions, m] };

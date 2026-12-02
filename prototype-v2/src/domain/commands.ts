@@ -180,7 +180,7 @@ export function submit(data: AppData, actorId: ID, input: SubmitInput, now: Inst
     return fail({
       [FORM_ERROR]:
         existing.status === 'pending_review'
-          ? '이미 제출했어요. 크루장의 검토를 기다리고 있어요.'
+          ? '이미 제출했어요. 캠프장의 검토를 기다리고 있어요.'
           : '검토가 끝난 결과물은 다시 제출할 수 없어요.',
     });
   }
@@ -230,10 +230,10 @@ export const EDIT_ERR = {
   notPending: '검토가 끝난 제출은 고칠 수 없어요.',
   late: '마감이 지나 수정할 수 없어요.',
   same: '바뀐 내용이 없어요. 고칠 부분을 바꾼 뒤 저장하세요.',
-  conflict: '크루원이 방금 제출 내용을 수정했어요. 수정한 내용을 확인한 뒤 저장하세요.',
+  conflict: '캠프원이 방금 제출 내용을 수정했어요. 수정한 내용을 확인한 뒤 저장하세요.',
 } as const;
 
-/** 크루원이 지금 이 미션의 제출을 고칠 수 있는가: 본인 제출이 검토 대기이고 마감 전 */
+/** 캠프원이 지금 이 미션의 제출을 고칠 수 있는가: 본인 제출이 검토 대기이고 마감 전 */
 export function canEditSubmission(data: AppData, actorId: ID, missionId: ID, now: Instant): boolean {
   const mission = getMission(data, missionId);
   const d = mission && deliverableOf(data, mission.id, actorId);
@@ -288,7 +288,7 @@ export interface ReviewInput {
   versionId: ID;
   result: ReviewResult | '';
   comment: string;
-  /** 검토 칸을 열 때 본 '고친 횟수'. 그 뒤 크루원이 고쳤으면 저장을 막는다 */
+  /** 검토 칸을 열 때 본 '고친 횟수'. 그 뒤 캠프원이 고쳤으면 저장을 막는다 */
   seenEdits?: number;
 }
 

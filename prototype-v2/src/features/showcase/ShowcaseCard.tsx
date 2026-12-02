@@ -7,7 +7,7 @@ import { formatCount, formatDay } from '../../domain/time';
 import { ROLE_LABEL } from '../../domain/types';
 import styles from './Showcase.module.css';
 
-/** 우수 사례 한 건 (크루 로그인 후): 크리에이터·크루·미션, 성과 한 줄, 실제 게시 URL, 최신 조회수·확인일, 학습 포인트 */
+/** 우수 사례 한 건 (캠프 로그인 후): 크리에이터·캠프·미션, 성과 한 줄, 실제 게시 URL, 최신 조회수·확인일, 학습 포인트 */
 export function ShowcaseCard({ view, focus = false }: { view: ShowcaseView; focus?: boolean }) {
   // 홈 우수 사례 카드에서 열면 그 사례로 스크롤하고 표시한다
   const ref = useRef<HTMLElement>(null);
@@ -22,7 +22,7 @@ export function ShowcaseCard({ view, focus = false }: { view: ShowcaseView; focu
     <article ref={ref} tabIndex={focus ? -1 : undefined} className={styles.card} data-focus={focus || undefined} aria-label={`${view.creator.name} 우수 사례`}>
       <div className={styles.cardHead}>
         {category && <span className={styles.category}>{category}</span>}
-        <span className={styles.crew}>{view.crew.name} 크루</span>
+        <span className={styles.crew}>{view.crew.name} 캠프</span>
         <Tag variant="sim">시연용 가상 사례</Tag>
       </div>
       <h3 className={styles.title}>{view.mission.title}</h3>

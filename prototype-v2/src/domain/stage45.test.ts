@@ -28,7 +28,7 @@ describe('4.5단계 우수 사례', () => {
     expect(v[0].metric.kind).toBe('views');
   });
 
-  it('완료 + 게시 기록이 있어야 지정, 크루장(자기 크루)·관리자(담당 크루)만, 크루원·다른 크루장은 불가', () => {
+  it('완료 + 게시 기록이 있어야 지정, 캠프장(자기 캠프)·관리자(담당 캠프)만, 캠프원·다른 캠프장은 불가', () => {
     let d = createSeed(T0);
     d = must(removeShowcase(d, 'user-jihun', 'deliverable-junho')).data;
     expect(designateShowcase(d, 'user-junho', 'deliverable-junho', '좋아요', at(1), '성과').ok).toBe(false);
@@ -45,7 +45,7 @@ describe('4.5단계 우수 사례', () => {
 });
 
 describe('4.5단계 알림함', () => {
-  it('역할별 범위: 크루원 새 미션·피드백·공지, 크루장 제출·질문, 관리자 제안 상태·검토 지연', () => {
+  it('역할별 범위: 캠프원 새 미션·피드백·공지, 캠프장 제출·질문, 관리자 제안 상태·검토 지연', () => {
     let d = createSeed(T0);
     d = must(submit(d, 'user-minji', { missionId: 'mission-food-1', content: 'https://example.com/share/m1', description: '' }, at(1))).data;
     const del = deliverableOf(d, 'mission-food-1', 'user-minji')!;
@@ -62,7 +62,7 @@ describe('4.5단계 알림함', () => {
     expect(jihun).toContain('submission');
     expect(jihun).toContain('question');
     expect(jihun).not.toContain('notice'); // 자기 글은 알리지 않는다
-    // 다른 크루는 섞이지 않는다
+    // 다른 캠프는 섞이지 않는다
     expect(inboxFor(d, u(d, 'user-sora'), now).some((i) => i.kind === 'notice')).toBe(false);
     // 관리자: 시드의 소라 제출은 기한 기준 2일이 넘으면 검토 지연
     const late = new Date(new Date(T0).getTime() + 3 * 24 * 3600_000).toISOString();
@@ -85,14 +85,14 @@ describe('4.5단계 알림함', () => {
     const d = createSeed(T0);
     for (const id of ['user-minji', 'user-jihun', 'user-seoyeon']) expect(canOpen(d, u(d, id), { screen: 'inbox' })).toBe(true);
     expect(canOpen(d, null, { screen: 'inbox' })).toBe(false);
-    // 6-C: 우수 사례 페이지는 로그인한 크루 구성원 모두 (공개 홈에는 요약 배너만)
+    // 6-C: 우수 사례 페이지는 로그인한 캠프 구성원 모두 (공개 홈에는 요약 배너만)
     expect(canOpen(d, null, { screen: 'showcases' })).toBe(false);
     expect(canOpen(d, u(d, 'user-sora'), { screen: 'showcases' })).toBe(true);
   });
 });
 
 describe('4.5단계 내 제안', () => {
-  it('크루원 본인만, 제안 전달 이후 상태만, 내부 메모 없음. 크루장은 화면이 없다', () => {
+  it('캠프원 본인만, 제안 전달 이후 상태만, 내부 메모 없음. 캠프장은 화면이 없다', () => {
     let d = createSeed(T0);
     const junho = u(d, 'user-junho');
     const list = proposalsForMember(d, junho);
@@ -102,7 +102,7 @@ describe('4.5단계 내 제안', () => {
     d = must(changeProposalStatus(d, 'user-seoyeon', 'proposal-junho-1', 'preparing', at(1))).data;
     expect(proposalsForMember(d, junho).map((p) => p.id)).toEqual(['proposal-junho-0']);
     expect(canOpen(d, junho, { screen: 'my-proposals' })).toBe(true);
-    // 6-B: 크루장은 자기에게 온 제안만 보는 '광고 제안' 화면을 연다 (크루원 제안은 보이지 않음)
+    // 6-B: 캠프장은 자기에게 온 제안만 보는 '광고 제안' 화면을 연다 (캠프원 제안은 보이지 않음)
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'my-proposals' })).toBe(true);
     expect(globalMenu(u(d, 'user-jihun')).items.find((i) => i.key === 'my-proposals')?.label).toBe('광고 제안');
   });

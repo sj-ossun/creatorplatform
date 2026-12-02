@@ -115,11 +115,11 @@ function migrate(stored: Partial<StoredData>): AppData | null {
   if (stored.schemaVersion === 6 && hasShape(d, V3_KEYS) && Array.isArray(d.nudges)) {
     return { ...(d as unknown as AppData), ...V7_ADDITIONS() };
   }
-  // v7(6-B) → 관리자 공지만 더한다. 우수 사례의 새 칸(성과 한 줄·동의)과 크루 키워드는 선택 칸이다
+  // v7(6-B) → 관리자 공지만 더한다. 우수 사례의 새 칸(성과 한 줄·동의)과 캠프 키워드는 선택 칸이다
   if (stored.schemaVersion === 7 && hasShape(d, V3_KEYS) && Array.isArray(d.offers)) {
     return { ...(d as unknown as AppData), ...V8_ADDITIONS() };
   }
-  // v8(6-C) → 전체 크루 게시판 글·댓글·신고·정책 동의만 더한다
+  // v8(6-C) → 전체 캠프 게시판 글·댓글·신고·정책 동의만 더한다
   if (stored.schemaVersion === 8 && hasShape(d, V3_KEYS) && Array.isArray(d.adminNotices)) {
     return { ...(d as unknown as AppData), ...V9_ADDITIONS() };
   }

@@ -54,7 +54,7 @@ export function StatusBar({ result, label, thin }: { result: StatusCounts; label
   );
 }
 
-/** 0건인 상태를 뺀 개수 목록 (크루별 행) */
+/** 0건인 상태를 뺀 개수 목록 (캠프별 행) */
 export function StatusCountList({ result }: { result: StatusCounts }) {
   const shown = SUBMISSION_STATUSES.filter((s) => result.counts[s] > 0);
   if (shown.length === 0) return <span className={styles.none}>대상 없음</span>;
@@ -72,7 +72,7 @@ export function StatusCountList({ result }: { result: StatusCounts }) {
 
 /**
  * 상태별 숫자 (6-A, 테스터 피드백): 막대 없이 '대상 n · 검토 대기 n · 보완 요청 n · 완료 n · 미제출 n'.
- * onPick 이 있으면 숫자를 눌러 그 상태의 크루원 목록(퀵 리뷰 필터)으로 간다. 0건인 상태는 누를 수 없다.
+ * onPick 이 있으면 숫자를 눌러 그 상태의 캠프원 목록(퀵 리뷰 필터)으로 간다. 0건인 상태는 누를 수 없다.
  */
 export function StatusNumbers({
   result,

@@ -20,9 +20,9 @@ type CrewPerfRoute = Extract<Route, { screen: 'crew-performance' }>;
 const pct = (r: number | null) => (r === null ? '–' : `${Math.round(r * 100)}%`);
 
 /**
- * 크루장 '크루 성과 관리' (5단계, 사용자 결정). 탭: 크루원 성과 | 대시보드.
- * 크루원이 직접 남긴 성과를 보고, 게시 후 7일 넘게 기록이 없으면 기록을 요청한다 (같은 결과물 하루 한 번).
- * 크루장은 성과 값을 대신 고치지 않고, 크루원별 수익·제안은 보지 않는다.
+ * 캠프장 '캠프 성과 관리' (5단계, 사용자 결정). 탭: 캠프원 성과 | 대시보드.
+ * 캠프원이 직접 남긴 성과를 보고, 게시 후 7일 넘게 기록이 없으면 기록을 요청한다 (같은 결과물 하루 한 번).
+ * 캠프장은 성과 값을 대신 고치지 않고, 캠프원별 수익·제안은 보지 않는다.
  */
 export function CrewPerformancePage({ route }: { route: CrewPerfRoute }) {
   const { data, navigate } = useStore();
@@ -35,19 +35,19 @@ export function CrewPerformancePage({ route }: { route: CrewPerfRoute }) {
         <div>
           <HelpTitle
             className={ps.title}
-            title="크루 성과 관리"
-            help={`${crew.name} 크루 · 크루원이 직접 남긴 성과를 확인하고, 기록이 비어 있으면 요청해요. 수익·제안은 보이지 않아요.`}
+            title="캠프 성과 관리"
+            help={`${crew.name} 캠프 · 캠프원이 직접 남긴 성과를 확인하고, 기록이 비어 있으면 요청해요. 수익·제안은 보이지 않아요.`}
           />
         </div>
       </div>
       <FilterTabs
-        label="크루 성과"
+        label="캠프 성과"
         idPrefix="crewperf"
         panelId="crewperf-panel"
         selected={tab}
         onSelect={(k) => void navigate({ screen: 'crew-performance', crewId: crew.id, tab: k })}
         items={[
-          { key: 'members' as const, label: '크루원 성과' },
+          { key: 'members' as const, label: '캠프원 성과' },
           { key: 'dashboard' as const, label: '대시보드' },
         ]}
       />
@@ -64,16 +64,16 @@ function MembersTable({ crewId }: { crewId: string }) {
   const members = crewMembers(data, crewId).filter((m) => m.role === 'member');
   const rows = members.map((m) => ({ member: m, s: memberStats(data, m, now) }));
   const need = rows.filter((r) => r.s.needsRecord).length;
-  if (members.length === 0) return <EmptyState title="크루원이 없어요" />;
+  if (members.length === 0) return <EmptyState title="캠프원이 없어요" />;
   return (
     <>
       {need > 0 && <p className={styles.callout}>기록 요청 필요 {need}명 — 게시 후 7일 넘게 성과 기록이 없는 결과물이 있어요.</p>}
       <div className={`${styles.panel}`}>
         <div className={styles.tableWrap}>
-          <table className={styles.table} aria-label="크루원 성과">
+          <table className={styles.table} aria-label="캠프원 성과">
             <thead>
               <tr>
-                <th scope="col">크루원</th>
+                <th scope="col">캠프원</th>
                 <th scope="col" className={styles.num}>
                   미션 완료율
                 </th>
@@ -99,7 +99,7 @@ function MembersTable({ crewId }: { crewId: string }) {
                 const canRequest = targets.filter((p) => !requestedToday(data, p.deliverable.id, now));
                 return (
                   <tr key={member.id}>
-                    <td data-label="크루원">
+                    <td data-label="캠프원">
                       <strong>{member.name}</strong>
                     </td>
                     <td className={styles.num} data-label="미션 완료율">
@@ -153,7 +153,7 @@ function MembersTable({ crewId }: { crewId: string }) {
             </tbody>
           </table>
         </div>
-        <p className={styles.cap}>‘기록 요청’은 크루원 알림함에 ‘성과 기록 요청’으로 가요. 같은 결과물에는 하루 한 번 보낼 수 있어요. 크루장은 성과 값을 대신 고치지 않아요.</p>
+        <p className={styles.cap}>‘기록 요청’은 캠프원 알림함에 ‘성과 기록 요청’으로 가요. 같은 결과물에는 하루 한 번 보낼 수 있어요. 캠프장은 성과 값을 대신 고치지 않아요.</p>
       </div>
     </>
   );
@@ -216,7 +216,7 @@ function LeaderDashboard({ crewId }: { crewId: string }) {
 
 /**
  * 미션별 성과: 미션마다 게시 수, 게시물당 조회수 중앙값, 가장 높은 게시물.
- * 중앙값이라 한 편이 크게 터져도 크루 전체가 좋아 보이지 않는다. 조회수는 크리에이터 직접 입력값이다.
+ * 중앙값이라 한 편이 크게 터져도 캠프 전체가 좋아 보이지 않는다. 조회수는 크리에이터 직접 입력값이다.
  */
 function MissionPerformance({ crewId }: { crewId: string }) {
   const { data } = useStore();
@@ -315,7 +315,7 @@ function FeedbackEffectPanel({ crewId }: { crewId: string }) {
   );
 }
 
-/** 크루장이 보는 크루원 성과 (읽기 전용): 요약 + 활동·콘텐츠 성과. 제안·수익은 없다 */
+/** 캠프장이 보는 캠프원 성과 (읽기 전용): 요약 + 활동·콘텐츠 성과. 제안·수익은 없다 */
 function MemberView({ route }: { route: CrewPerfRoute }) {
   const { data, navigate } = useStore();
   const crew = getCrew(data, route.crewId)!;
@@ -325,7 +325,7 @@ function MemberView({ route }: { route: CrewPerfRoute }) {
     <div className={ps.screen}>
       <Breadcrumbs
         items={[
-          { label: `${crew.name} 크루`, onClick: () => void navigate({ screen: 'crew', crewId: crew.id }) },
+          { label: `${crew.name} 캠프`, onClick: () => void navigate({ screen: 'crew', crewId: crew.id }) },
           { label: '성과', onClick: () => void navigate({ screen: 'crew-performance', crewId: crew.id }) },
           { label: member.name },
         ]}
@@ -333,7 +333,7 @@ function MemberView({ route }: { route: CrewPerfRoute }) {
       <h1 className={ps.title}>{member.name} 성과</h1>
       <StatTiles s={memberStats(data, member)} />
       <FilterTabs
-        label="크루원 성과 보기"
+        label="캠프원 성과 보기"
         idPrefix="memberperf"
         panelId="memberperf-panel"
         selected={tab}
@@ -347,7 +347,7 @@ function MemberView({ route }: { route: CrewPerfRoute }) {
         {tab === 'performance' ? <PerformanceTab member={member} /> : <ActivityTab member={member} />}
       </div>
       <div>
-        <Button onClick={() => void navigate({ screen: 'crew-performance', crewId: crew.id })}>크루 성과로 돌아가기</Button>
+        <Button onClick={() => void navigate({ screen: 'crew-performance', crewId: crew.id })}>캠프 성과로 돌아가기</Button>
       </div>
     </div>
   );

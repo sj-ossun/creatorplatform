@@ -19,14 +19,14 @@ import styles from './Showcase.module.css';
 
 const CONSENT_NOTE = {
   pending: '크리에이터가 두 문구를 확인하고 동의하면 공개돼요. 그전에는 어디에도 보이지 않아요.',
-  agreed: '공개 홈에는 성과 한 줄만, 우수 사례 페이지(크루 로그인)에는 학습 포인트와 게시물까지 보여요.',
+  agreed: '공개 홈에는 성과 한 줄만, 우수 사례 페이지(캠프 로그인)에는 학습 포인트와 게시물까지 보여요.',
   declined: '크리에이터가 공개하지 않기로 했어요. 어디에도 보이지 않아요.',
   withdrawn: '크리에이터가 동의를 철회해 공개 홈과 우수 사례 페이지에서 내려갔어요.',
 } as const;
 
 /**
- * 우수 사례 지정·해제 (크루장: 자기 크루, 관리자: 담당 크루). 6-C 두 단계 공개:
- * 성과 한 줄(공개 홈 배너)과 학습 포인트(크루 전용 페이지)를 쓰면 크리에이터에게 동의 요청이 가고, 동의해야 공개된다.
+ * 우수 사례 지정·해제 (캠프장: 자기 캠프, 관리자: 담당 캠프). 6-C 두 단계 공개:
+ * 성과 한 줄(공개 홈 배너)과 학습 포인트(캠프 전용 페이지)를 쓰면 크리에이터에게 동의 요청이 가고, 동의해야 공개된다.
  */
 export function ShowcaseControl({ deliverable, name }: { deliverable: Deliverable; name: string }) {
   const { data, user, execute, busy, confirm } = useStore();
@@ -112,7 +112,7 @@ export function ShowcaseControl({ deliverable, name }: { deliverable: Deliverabl
       <Field label="성과 한 줄" error={errors.headline} help={`${SHOWCASE_HEADLINE_MAX}자 이내. 공개 홈 배너에 보여요. 예: 첫 장면 3초 숏폼으로 조회수 8만 회를 넘었어요`}>
         {(p) => <input {...p} name="showcase-headline" maxLength={SHOWCASE_HEADLINE_MAX + 20} value={headline} onChange={(e) => setHeadline(e.target.value)} />}
       </Field>
-      <Field label="학습 포인트" error={errors.comment} help={`${SHOWCASE_COMMENT_MAX}자 이내. 왜 참고할 만한지. 크루 로그인 후 우수 사례 페이지에 이름·역할과 함께 보여요.`}>
+      <Field label="학습 포인트" error={errors.comment} help={`${SHOWCASE_COMMENT_MAX}자 이내. 왜 참고할 만한지. 캠프 로그인 후 우수 사례 페이지에 이름·역할과 함께 보여요.`}>
         {(p) => <input {...p} name="showcase-comment" maxLength={SHOWCASE_COMMENT_MAX + 20} value={comment} onChange={(e) => setComment(e.target.value)} />}
       </Field>
       <p className={styles.small}>보내면 크리에이터에게 공개 동의 요청이 가요. 동의해야 공개돼요.</p>

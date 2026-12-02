@@ -18,10 +18,10 @@ import offerStyles from '../offers/Offers.module.css';
 import styles from './MyProposals.module.css';
 
 /**
- * 크루원 '내 제안' · 크루장 '받은 제안' (6-B, 사용자 결정).
+ * 캠프원 '내 제안' · 캠프장 '받은 제안' (6-B, 사용자 결정).
  * 받은 광고 제안을 보고 수락·거절한다 (수락 후 철회 없음). 실제 진행은 담당자와 플랫폼 밖에서.
- * 크루장은 자기 크루원 여러 명에게 전달 기록(카톡 등)·추천을 남기고, 대리 응답(진행할 크루원 0명 이상)을 한다.
- * 크루원에게 직접 간 제안은 크루장에게 보이지 않는다. 관리자 내부 메모는 보이지 않는다.
+ * 캠프장은 자기 캠프원 여러 명에게 전달 기록(카톡 등)·추천을 남기고, 대리 응답(진행할 캠프원 0명 이상)을 한다.
+ * 캠프원에게 직접 간 제안은 캠프장에게 보이지 않는다. 관리자 내부 메모는 보이지 않는다.
  */
 export function MyProposalsPage() {
   const { data, user, route } = useStore();
@@ -35,12 +35,12 @@ export function MyProposalsPage() {
         title="광고 제안"
         help={
           isLeader
-            ? '크루장에게 온 광고 제안이에요. 크루원에게는 카톡 등으로 직접 전하고, 여기에는 기록과 응답만 남겨요.'
+            ? '캠프장에게 온 광고 제안이에요. 캠프원에게는 카톡 등으로 직접 전하고, 여기에는 기록과 응답만 남겨요.'
             : '회사가 보낸 광고 제안이에요. 수락·거절만 여기서 하고, 실제 진행은 담당자와 플랫폼 밖에서 이어가요.'
         }
       />
       {/* v2 견본: 제목 아래 한 줄 안내 */}
-      <p className={ps.muted}>{isLeader ? '크루장에게 온 광고 제안이에요. 크루원에게 직접 전하고, 여기에는 기록과 응답만 남겨요.' : '회사가 보낸 광고 제안이에요. 수락하면 담당자가 플랫폼 밖에서 이어서 연락해요.'}</p>
+      <p className={ps.muted}>{isLeader ? '캠프장에게 온 광고 제안이에요. 캠프원에게 직접 전하고, 여기에는 기록과 응답만 남겨요.' : '회사가 보낸 광고 제안이에요. 수락하면 담당자가 플랫폼 밖에서 이어서 연락해요.'}</p>
       {items.length === 0 ? (
         <div className={ps.panel}>
           <EmptyState title="아직 받은 제안이 없어요">회사가 제안을 보내면 여기와 알림함에 보여요.</EmptyState>
@@ -124,7 +124,7 @@ function ResponseSummary({ rec }: { rec: OfferRecipient }) {
       {rec.respondedAt && formatList(rec.respondedAt)} ·{' '}
       {rec.respondedVersion && rec.respondedVersion > 1 ? `${rec.respondedVersion}번째 조건에 ` : ''}
       {rec.response === 'accepted' ? '수락했어요' : `거절했어요 (${DECLINE_REASON_LABEL[rec.declineReason!]}${rec.declineNote ? `: ${rec.declineNote}` : ''})`}
-      {rec.proxyMemberIds && rec.proxyMemberIds.length > 0 && ` · 진행 크루원 ${rec.proxyMemberIds.map(name).join(', ')}`}
+      {rec.proxyMemberIds && rec.proxyMemberIds.length > 0 && ` · 진행 캠프원 ${rec.proxyMemberIds.map(name).join(', ')}`}
       {' '}· 응답 후에는 바꿀 수 없어요.
     </p>
   );
@@ -151,7 +151,7 @@ function MemberPicker({ value, onChange, label, error }: { value: string[]; onCh
 
 /**
  * 응답 (UI 개선 C, 사용자 확정): 같은 크기의 수락(주황)·거절(테두리) 버튼.
- * 크루원: 수락 → 확인 창 → 끝. 크루장: 수락 → 진행할 크루원 고르기 → 크루장으로 수락.
+ * 캠프원: 수락 → 확인 창 → 끝. 캠프장: 수락 → 진행할 캠프원 고르기 → 캠프장으로 수락.
  * 거절 → 사유 고르기 → '거절 보내기'. 화면을 연 뒤 조건이 바뀌었으면 응답을 막고 최신 조건을 다시 보게 한다.
  */
 function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: boolean; version: number }) {
@@ -188,7 +188,7 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
   };
 
   return (
-    <div className={offerStyles.respond} aria-label={leader ? '크루장 대리 응답' : '제안 응답'} role="group">
+    <div className={offerStyles.respond} aria-label={leader ? '캠프장 대리 응답' : '제안 응답'} role="group">
       {leader && <h3 className={offerStyles.panelTitle}>대리 응답</h3>}
       {errors[FORM_ERROR] && <ErrorBand>{errors[FORM_ERROR]}</ErrorBand>}
       {mode === '' && (
@@ -211,10 +211,10 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
             void send('accepted');
           }}
         >
-          <MemberPicker value={members} onChange={setMembers} label="진행할 크루원 (선택, 여러 명 가능)" error={errors.members} />
+          <MemberPicker value={members} onChange={setMembers} label="진행할 캠프원 (선택, 여러 명 가능)" error={errors.members} />
           <div className={offerStyles.actions}>
             <Button type="submit" variant="action" busy={busy}>
-              크루장으로 수락하기
+              캠프장으로 수락하기
             </Button>
             <Button onClick={reset} disabled={busy}>
               돌아가기
@@ -255,7 +255,7 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
           <div className={offerStyles.actions}>
             {/* 거절은 주황으로 칠하지 않는다 (사용자 확정 규칙) */}
             <Button type="submit" variant="strong" busy={busy}>
-              {leader ? '크루장으로 거절 보내기' : '거절 보내기'}
+              {leader ? '캠프장으로 거절 보내기' : '거절 보내기'}
             </Button>
             <Button onClick={reset} disabled={busy}>
               돌아가기
@@ -263,7 +263,7 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
           </div>
         </form>
       )}
-      {leader && <p className={offerStyles.cap}>응답 이력에 ‘크루장 대리 응답’으로 남고, 관리자 알림함으로 가요.</p>}
+      {leader && <p className={offerStyles.cap}>응답 이력에 ‘캠프장 대리 응답’으로 남고, 관리자 알림함으로 가요.</p>}
     </div>
   );
 }
@@ -289,7 +289,7 @@ function ChangedTerms({ offer }: { offer: Offer }) {
   );
 }
 
-/** 크루장 입장의 상태 (검토 3번): 대리 응답함 > 추천함 > 전달함 > 전달 전. 취소된 제안은 기존 표시 그대로 */
+/** 캠프장 입장의 상태 (검토 3번): 대리 응답함 > 추천함 > 전달함 > 전달 전. 취소된 제안은 기존 표시 그대로 */
 function LeaderPill({ offer, rec }: { offer: Offer; rec: OfferRecipient }) {
   const { data, user } = useStore();
   if (offer.cancelledAt) return <ResponsePill offer={offer} rec={rec} now={new Date().toISOString()} />;
@@ -311,7 +311,7 @@ function LeaderPill({ offer, rec }: { offer: Offer; rec: OfferRecipient }) {
 type LeaderAction = 'fwd' | 'rec' | 'proxy';
 
 /**
- * 크루장 받은 제안 (검토 3번, 사용자 확정 견본): 처음엔 입력 칸 없이 같은 모양 버튼 셋(전달 기록 · 크루원 추천 · 대신 응답).
+ * 캠프장 받은 제안 (검토 3번, 사용자 확정 견본): 처음엔 입력 칸 없이 같은 모양 버튼 셋(전달 기록 · 캠프원 추천 · 대신 응답).
  * 버튼은 입력 칸을 여는 것뿐이고(▾), 열린 칸의 저장 버튼을 눌러야 남는다. 한 번에 한 칸만 열리고, 주황은 열린 칸의 저장 버튼 하나.
  */
 function LeaderActions({ offer, rec, canRespond }: { offer: Offer; rec: OfferRecipient; canRespond: boolean }) {
@@ -322,7 +322,7 @@ function LeaderActions({ offer, rec, canRespond }: { offer: Offer; rec: OfferRec
   const recs = data.offerRecommendations.filter((r) => r.offerId === offer.id && r.leaderId === user.id);
   const actions: { key: LeaderAction; label: string }[] = [
     { key: 'fwd', label: '전달 기록' },
-    { key: 'rec', label: '크루원 추천' },
+    { key: 'rec', label: '캠프원 추천' },
     ...(canRespond ? [{ key: 'proxy' as const, label: '대신 응답' }] : []),
   ];
   const panelId = (k: LeaderAction) => `leader-${k}-${offer.id}`;
@@ -331,7 +331,7 @@ function LeaderActions({ offer, rec, canRespond }: { offer: Offer; rec: OfferRec
       <p className={offerStyles.openHint}>
         아래 버튼은 <b>입력 칸을 여는 버튼</b>이에요. 눌러도 바로 저장·응답되지 않아요. 열린 칸에서 저장 버튼을 눌러야 남아요.
       </p>
-      <div className={offerStyles.leaderButtons} role="group" aria-label="크루장이 할 일">
+      <div className={offerStyles.leaderButtons} role="group" aria-label="캠프장이 할 일">
         {actions.map((a) => (
           <Button key={a.key} aria-expanded={open === a.key} aria-controls={panelId(a.key)} onClick={() => setOpen(open === a.key ? null : a.key)}>
             {a.label} <span aria-hidden="true">{open === a.key ? '▴' : '▾'}</span>
@@ -429,17 +429,17 @@ function RecommendForm({ id, offer, onClose }: { id: string; offer: Offer; onClo
       id={id}
       className={offerStyles.panel}
       noValidate
-      aria-label="크루원 추천"
+      aria-label="캠프원 추천"
       onSubmit={async (e) => {
         e.preventDefault();
-        const out = await execute((d) => recommendMembers(d, user.id, offer.id, members, reason, new Date().toISOString()), () => '추천을 보냈어요. 관리자가 확인한 뒤 크루원에게 제안을 보내요.');
+        const out = await execute((d) => recommendMembers(d, user.id, offer.id, members, reason, new Date().toISOString()), () => '추천을 보냈어요. 관리자가 확인한 뒤 캠프원에게 제안을 보내요.');
         if (out.status === 'invalid') setErrors(out.errors);
         else if (out.status === 'saved') onClose();
       }}
     >
       <StepLine save="추천 보내기" />
-      <p className={offerStyles.cap}>관리자가 확인한 뒤 그 크루원에게 제안을 보내요.</p>
-      <MemberPicker value={members} onChange={setMembers} label="추천할 크루원 (여러 명 가능)" error={errors.members} />
+      <p className={offerStyles.cap}>관리자가 확인한 뒤 그 캠프원에게 제안을 보내요.</p>
+      <MemberPicker value={members} onChange={setMembers} label="추천할 캠프원 (여러 명 가능)" error={errors.members} />
       <Field label="추천 사유" error={errors.reason}>
         {(p) => <input {...p} value={reason} onChange={(e) => setReason(e.target.value)} />}
       </Field>
@@ -455,7 +455,7 @@ function RecommendForm({ id, offer, onClose }: { id: string; offer: Offer; onClo
   );
 }
 
-/** 대신 응답: 수락·거절을 고르고(수락이면 진행할 크루원, 거절이면 사유) '대신 응답 보내기' → 확인 창 → 응답. 바로 수락되는 버튼은 없다 */
+/** 대신 응답: 수락·거절을 고르고(수락이면 진행할 캠프원, 거절이면 사유) '대신 응답 보내기' → 확인 창 → 응답. 바로 수락되는 버튼은 없다 */
 function ProxyForm({ id, rec, version, onClose }: { id: string; rec: OfferRecipient; version: number; onClose: () => void }) {
   const { user, execute, busy, confirm } = useStore();
   const [seenVersion] = useState(version);
@@ -470,27 +470,27 @@ function ProxyForm({ id, rec, version, onClose }: { id: string; rec: OfferRecipi
       id={id}
       className={offerStyles.panel}
       noValidate
-      aria-label="크루장 대리 응답"
+      aria-label="캠프장 대리 응답"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!choice) return setErrors({ choice: '수락이나 거절을 고르세요.' });
         if (choice === 'declined' && !reason) return setErrors({ reason: '거절 사유를 고르세요.' });
         const go = await confirm({
-          title: choice === 'accepted' ? '크루장으로 이 제안을 수락할까요?' : '크루장으로 이 제안을 거절할까요?',
-          body: '응답한 뒤에는 바꿀 수 없어요. 응답 이력에 ‘크루장 대리 응답’으로 남고, 관리자 알림함으로 가요.',
+          title: choice === 'accepted' ? '캠프장으로 이 제안을 수락할까요?' : '캠프장으로 이 제안을 거절할까요?',
+          body: '응답한 뒤에는 바꿀 수 없어요. 응답 이력에 ‘캠프장 대리 응답’으로 남고, 관리자 알림함으로 가요.',
           stayLabel: '다시 볼게요',
           goLabel: choice === 'accepted' ? '수락하기' : '거절하기',
         });
         if (!go) return;
         const out = await execute(
           (d) => respondOffer(d, user.id, rec.id, { response: choice, reason, note, memberIds: members, seenVersion }, new Date().toISOString()),
-          () => (choice === 'accepted' ? '크루장으로 제안을 수락했어요.' : '크루장으로 제안을 거절했어요.'),
+          () => (choice === 'accepted' ? '캠프장으로 제안을 수락했어요.' : '캠프장으로 제안을 거절했어요.'),
         );
         if (out.status === 'invalid') setErrors(out.errors);
       }}
     >
       <StepLine save="대신 응답 보내기" />
-      <p className={offerStyles.cap}>크루원이 직접 답하기 어려울 때만 써요. 응답 이력에 ‘크루장 대리 응답’으로 남아요.</p>
+      <p className={offerStyles.cap}>캠프원이 직접 답하기 어려울 때만 써요. 응답 이력에 ‘캠프장 대리 응답’으로 남아요.</p>
       {errors[FORM_ERROR] && <ErrorBand>{errors[FORM_ERROR]}</ErrorBand>}
       <FieldGroup legend="응답" error={errors.choice}>
         {() => (
@@ -506,7 +506,7 @@ function ProxyForm({ id, rec, version, onClose }: { id: string; rec: OfferRecipi
           </div>
         )}
       </FieldGroup>
-      {choice === 'accepted' && <MemberPicker value={members} onChange={setMembers} label="진행할 크루원 (선택, 여러 명 가능)" error={errors.members} />}
+      {choice === 'accepted' && <MemberPicker value={members} onChange={setMembers} label="진행할 캠프원 (선택, 여러 명 가능)" error={errors.members} />}
       {choice === 'declined' && (
         <>
           <FieldGroup legend="거절 사유" error={errors.reason}>

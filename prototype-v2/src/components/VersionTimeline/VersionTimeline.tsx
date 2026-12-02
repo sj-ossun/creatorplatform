@@ -18,7 +18,7 @@ interface Props {
   highlightFeedbackId?: ID;
   /** 제출물 커버(링크 제출)의 대체 커버 색 */
   category?: string | null;
-  /** 크루장 화면: 고친 제출에 '제출 후 수정함'과 '고치기 전 내용 보기'를 보여준다 */
+  /** 캠프장 화면: 고친 제출에 '제출 후 수정함'과 '고치기 전 내용 보기'를 보여준다 */
   showEditHistory?: boolean;
 }
 
@@ -153,7 +153,7 @@ export function VersionTimeline({ data, deliverable, format, highlightFeedbackId
                   data-highlight={f.id === highlightFeedbackId || undefined}
                 >
                   <div className={styles.fhead}>
-                    <span className={styles.author}>{getUser(data, f.authorId)?.name} 크루장</span>
+                    <span className={styles.author}>{getUser(data, f.authorId)?.name} 캠프장</span>
                     <StatusChip status={f.result} />
                     <time dateTime={f.createdAt} className={styles.time}>
                       {formatDetail(f.createdAt)}

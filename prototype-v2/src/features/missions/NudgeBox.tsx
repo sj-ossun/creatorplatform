@@ -7,8 +7,8 @@ import { useStore } from '../../state/AppStore';
 import { pageStyles as ps } from '../common/Page';
 
 /**
- * 크루장 재촉 알림 (6-A): 마감 전 미제출자에게 앱 안 알림을 보낸다. 같은 미션에 하루 한 번. 외부 발송 없음.
- * 마감 24시간 전부터는 크루원 알림함에 '마감 임박'이 자동으로 보인다.
+ * 캠프장 재촉 알림 (6-A): 마감 전 미제출자에게 앱 안 알림을 보낸다. 같은 미션에 하루 한 번. 외부 발송 없음.
+ * 마감 24시간 전부터는 캠프원 알림함에 '마감 임박'이 자동으로 보인다.
  */
 export function NudgeBox({ mission }: { mission: Mission }) {
   const { data, user, execute, busy } = useStore();
@@ -22,10 +22,10 @@ export function NudgeBox({ mission }: { mission: Mission }) {
     <section className={`${ps.panelPad} ${ps.reviewEntry}`} aria-labelledby="nudge-title">
       <div>
         <h2 className={ps.sectionTitle} id="nudge-title">
-          아직 제출하지 않은 크루원 {pending.length}명
+          아직 제출하지 않은 캠프원 {pending.length}명
         </h2>
         <p className={ps.muted}>
-          {names} · 재촉 알림은 크루원 알림함에만 보이고 외부로 보내지 않아요. 같은 미션에는 하루 한 번 보낼 수 있어요.
+          {names} · 재촉 알림은 캠프원 알림함에만 보이고 외부로 보내지 않아요. 같은 미션에는 하루 한 번 보낼 수 있어요.
         </p>
       </div>
       <Button

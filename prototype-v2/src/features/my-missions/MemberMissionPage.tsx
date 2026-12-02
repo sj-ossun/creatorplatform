@@ -33,7 +33,7 @@ import { SubmitForm } from './SubmitForm';
 import { ShowcaseConsent } from '../showcase/ShowcaseConsent';
 
 /**
- * P-04 미션 상세 (크루원). UI 개선 B 배치는 MissionDetail 주석 참고.
+ * P-04 미션 상세 (캠프원). UI 개선 B 배치는 MissionDetail 주석 참고.
  * 완료 후 게시·성과는 하위 페이지 P-07 에서 입력하고, 여기에는 요약만 보여준다.
  * F-03·F-06·F-07 진입. 고정 미션 목록·사이드바 없이 독립된 단일 본문.
  */
@@ -46,7 +46,7 @@ export function MemberMissionPage({ missionId, feedbackId }: { missionId: string
     <div className={`${ps.screen} ${ps.reading}`}>
       <MissionCrumbs mission={mission} />
       <h1 className={ps.title}>{mission.title}</h1>
-      {/* v2 견본: 상태·마감 표시·마감·형식을 제목 아래 한 줄로 (크루 이름은 왼쪽 크루 메뉴에 있다) */}
+      {/* v2 견본: 상태·마감 표시·마감·형식을 제목 아래 한 줄로 (캠프 이름은 왼쪽 캠프 메뉴에 있다) */}
       <p className={ps.metaLine}>
         <StatusChip status={status} />
         <DueBadge state={dueState(mission, status, new Date().toISOString())} />
@@ -59,13 +59,13 @@ export function MemberMissionPage({ missionId, feedbackId }: { missionId: string
           <strong>마감이 지났어요.</strong> 지금 제출해도 되고, ‘기한 후 제출’로 표시돼요.
         </p>
       )}
-      {/* E4: 크루장이 배정 뒤에 내용을 고쳤으면 마지막으로 바뀐 것을 한 줄로 */}
+      {/* E4: 캠프장이 배정 뒤에 내용을 고쳤으면 마지막으로 바뀐 것을 한 줄로 */}
       {(() => {
         const since = assignedAt(mission, user.id);
         const last = [...(mission.revisions ?? [])].reverse().find((r) => r.changes.length > 0 && r.at > since);
         return last ? (
           <p className={ps.note}>
-            크루장이 <time dateTime={last.at}>{formatList(last.at)}</time>에 미션을 고쳤어요: {revisionSummary(last)}
+            캠프장이 <time dateTime={last.at}>{formatList(last.at)}</time>에 미션을 고쳤어요: {revisionSummary(last)}
           </p>
         ) : null;
       })()}
@@ -76,7 +76,7 @@ export function MemberMissionPage({ missionId, feedbackId }: { missionId: string
 
 /**
  * UI 개선 B (사용자 확정, Google Classroom 과제 제출 참고): 미션을 열면 바로 제출.
- * 제출할 수 있을 때: 미션 목표·제출 기준(접힘) → 보완 요청이면 크루장 피드백 → 제출 입력(처음부터 펼침)
+ * 제출할 수 있을 때: 미션 목표·제출 기준(접힘) → 보완 요청이면 캠프장 피드백 → 제출 입력(처음부터 펼침)
  * 제출한 뒤: 상태와 제출 내용 → 목표·기준(접힘) → 우수 사례 동의 → 게시·성과 요약 → 제출·피드백 이력
  * 두 번째 '제출하기' 클릭과 '기준을 확인하고 제출해 주세요' 반복 안내는 없앴다.
  */
@@ -104,7 +104,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
 
   const authorLine = latestFeedback && (
     <>
-      {getUser(data, latestFeedback.authorId)?.name} 크루장 ·{' '}
+      {getUser(data, latestFeedback.authorId)?.name} 캠프장 ·{' '}
       <time dateTime={latestFeedback.createdAt}>{formatDetail(latestFeedback.createdAt)}</time>
     </>
   );
@@ -116,7 +116,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
         <NextUp
           status={status}
           missionTitle={mission.title}
-          title="제출했어요. 크루장의 검토를 기다리고 있어요"
+          title="제출했어요. 캠프장의 검토를 기다리고 있어요"
           meta={
             latest && (
               <>
@@ -136,10 +136,10 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
             editable ? (
               <div className={ps.actions}>
                 <Button onClick={() => setEditing(true)}>수정하기</Button>
-                <span className={ps.muted}>마감 전, 크루장이 검토하기 전까지 수정할 수 있어요.</span>
+                <span className={ps.muted}>마감 전, 캠프장이 검토하기 전까지 수정할 수 있어요.</span>
               </div>
             ) : isAfter(nowIso, mission.dueAt) ? (
-              <p className={ps.muted}>마감이 지나 수정할 수 없어요. 크루장 피드백을 기다려 주세요.</p>
+              <p className={ps.muted}>마감이 지나 수정할 수 없어요. 캠프장 피드백을 기다려 주세요.</p>
             ) : undefined
           }
         >
@@ -149,9 +149,9 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
       );
       break;
     case 'revision_requested':
-      // 크루장 실제 피드백을 입력란 바로 위에 (버튼 없이)
+      // 캠프장 실제 피드백을 입력란 바로 위에 (버튼 없이)
       nextUp = (
-        <NextUp status={status} missionTitle={mission.title} title={`크루장 피드백 · ${latest?.number ?? ''}차 제출`} meta={authorLine}>
+        <NextUp status={status} missionTitle={mission.title} title={`캠프장 피드백 · ${latest?.number ?? ''}차 제출`} meta={authorLine}>
           {latestFeedback?.comment}
         </NextUp>
       );
@@ -207,7 +207,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
           <h2 className={ps.sectionTitle} id="edit-title">
             {latest.number}차 제출 수정
           </h2>
-          <p className={ps.info}>새 차수로 내는 게 아니라 {latest.number}차 제출 내용을 바꿔요. 크루장에게는 ‘제출 후 수정함’ 표시와 고치기 전 내용이 함께 보여요.</p>
+          <p className={ps.info}>새 차수로 내는 게 아니라 {latest.number}차 제출 내용을 바꿔요. 캠프장에게는 ‘제출 후 수정함’ 표시와 고치기 전 내용이 함께 보여요.</p>
           <SubmitForm key={`edit-${latest.id}-${latest.edits?.length ?? 0}`} mission={mission} resubmit={latest.number > 1} edit onClose={() => setEditing(false)} />
         </section>
       ) : (

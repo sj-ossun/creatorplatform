@@ -110,17 +110,17 @@
 .detailHeader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .detailHeader > h1 { overflow-wrap: anywhere; }
 
-/* 서비스 홈: 내 크루 카드 */
+/* 서비스 홈: 내 캠프 카드 */
 .crewCard { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .crewName { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--text-strong); }
 
-/* 크루장 미션 상세: 퀵 리뷰 진입 */
+/* 캠프장 미션 상세: 퀵 리뷰 진입 */
 .reviewEntry { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .reviewEntry > div { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-/* 목록의 목표 한 줄 요약 (v0.6 P-03 크루장 표) */
-/* 2026-12-01: 크루장 미션 목록 표가 1280px에서 잘리지 않게 목표 한 줄 폭을 줄임 (이 클래스는 미션 목록에서만 씀) */
+/* 목록의 목표 한 줄 요약 (v0.6 P-03 캠프장 표) */
+/* 2026-12-01: 캠프장 미션 목록 표가 1280px에서 잘리지 않게 목표 한 줄 폭을 줄임 (이 클래스는 미션 목록에서만 씀) */
 .oneLine { display: block; min-width: 0; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* P-04 크루장: 대상자별 상태 (내용·피드백 없이 이름과 상태만) */
+/* P-04 캠프장: 대상자별 상태 (내용·피드백 없이 이름과 상태만) */
 .targetList { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-2); }
 .targetList li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-panel); border-radius: var(--radius-control); }
 .targetName { font-weight: var(--fw-semibold); color: var(--text-strong); }

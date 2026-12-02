@@ -17,9 +17,9 @@ import rs from '../crew/CrewHome.module.css';
 import styles from './WeekView.module.css';
 
 /**
- * 미션 페이지 주차별 보기 (사용자 확정 견본 2026-11-23). 크루방과 같은 8주 가로 띠.
- *   크루원: 고른 주차의 미션 + 주차 내용 펼쳐보기. 시작 전 미션은 ‘○일에 열려요’만.
- *   크루장: 띠 칸마다 요약, 고른 주차의 미션(시작 전이면 ‘미션 수정’, 시작 뒤면 🔒 + 마감 연장) + 크루원별 진행 표 + 주차 내용(내용 수정).
+ * 미션 페이지 주차별 보기 (사용자 확정 견본 2026-11-23). 캠프방과 같은 8주 가로 띠.
+ *   캠프원: 고른 주차의 미션 + 주차 내용 펼쳐보기. 시작 전 미션은 ‘○일에 열려요’만.
+ *   캠프장: 띠 칸마다 요약, 고른 주차의 미션(시작 전이면 ‘미션 수정’, 시작 뒤면 🔒 + 마감 연장) + 캠프원별 진행 표 + 주차 내용(내용 수정).
  */
 export function WeekView({ crewId }: { crewId: string }) {
   const { data, user, navigate } = useStore();
@@ -179,7 +179,7 @@ function LeaderMissionBlock({ mission, now }: { mission: Mission; now: string })
       {opened ? (
         <div className={styles.stbox}>
           <p className={styles.stsum}>
-            <b>크루원별 진행</b>
+            <b>캠프원별 진행</b>
             <span>
               {(['completed', 'pending_review', 'revision_requested', 'not_submitted'] as const).map((s) => `${STATUS_LABEL[s]} ${counts[s] ?? 0}`).join(' · ')}
             </span>
@@ -188,7 +188,7 @@ function LeaderMissionBlock({ mission, now }: { mission: Mission; now: string })
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th scope="col">크루원</th>
+                  <th scope="col">캠프원</th>
                   <th scope="col">상태</th>
                   <th scope="col">제출</th>
                   <th scope="col">파일</th>
@@ -234,7 +234,7 @@ function LeaderMissionBlock({ mission, now }: { mission: Mission; now: string })
           </div>
         </div>
       ) : (
-        <p className={styles.muted}>미션이 시작되면({formatList(mission.startsAt!, now)}) 크루원별 진행이 여기에 보여요.</p>
+        <p className={styles.muted}>미션이 시작되면({formatList(mission.startsAt!, now)}) 캠프원별 진행이 여기에 보여요.</p>
       )}
     </section>
   );

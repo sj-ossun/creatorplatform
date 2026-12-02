@@ -44,7 +44,7 @@ const BASE: OfferInput = {
 };
 
 describe('6-B 제안 보내기', () => {
-  it('관리자만, 담당 크루 범위, 크루원·크루장을 섞지 않음, 필수 항목 검증', () => {
+  it('관리자만, 담당 캠프 범위, 캠프원·캠프장을 섞지 않음, 필수 항목 검증', () => {
     const d = createSeed(T0);
     expect(sendOffer(d, 'user-jihun', BASE, T0).ok).toBe(false);
     expect(sendOffer(d, 'user-seoyeon', { ...BASE, recipientIds: ['user-minji', 'user-jihun'] }, T0).ok).toBe(false);
@@ -95,7 +95,7 @@ describe('6-B 응답', () => {
     expect(kinds.some((t) => t.includes('준호') && t.includes('거절'))).toBe(true);
   });
 
-  it('크루장: 전달·추천·대리 응답은 자기 크루원 여러 명 (0명도 가능), 대리 수락하면 고른 크루원별 진행 기록', () => {
+  it('캠프장: 전달·추천·대리 응답은 자기 캠프원 여러 명 (0명도 가능), 대리 수락하면 고른 캠프원별 진행 기록', () => {
     let d = createSeed(T0);
     const rec = recipientsOf(d, 'offer-2')[0];
     expect(forwardOffer(d, 'user-jihun', 'offer-2', ['user-sora'], '카카오톡', '', at(0)).ok).toBe(false);
@@ -106,13 +106,13 @@ describe('6-B 응답', () => {
     expect(respondOffer(d, 'user-jihun', rec.id, { response: 'accepted', memberIds: ['user-sora'] }, at(0.2)).ok).toBe(false);
     d = must(respondOffer(d, 'user-jihun', rec.id, { response: 'accepted', memberIds: ['user-minji', 'user-junho'] }, at(0.2))).data;
     expect(d.proposals.filter((p) => p.offerId === 'offer-2').map((p) => p.creatorId).sort()).toEqual(['user-junho', 'user-minji']);
-    // 진행 크루원 없이도 대리 응답 가능
+    // 진행 캠프원 없이도 대리 응답 가능
     let d2 = createSeed(T0);
     d2 = must(respondOffer(d2, 'user-jihun', rec.id, { response: 'accepted', memberIds: [] }, at(0.2))).data;
     expect(d2.proposals.filter((p) => p.offerId === 'offer-2')).toHaveLength(0);
   });
 
-  it('추천 → 관리자가 고른 크루원에게 같은 조건으로 새 제안 (이미 받은 사람은 빠짐)', () => {
+  it('추천 → 관리자가 고른 캠프원에게 같은 조건으로 새 제안 (이미 받은 사람은 빠짐)', () => {
     let d = createSeed(T0);
     const r = must(recommendMembers(d, 'user-jihun', 'offer-2', ['user-haneul', 'user-junho'], '추천', at(0)));
     d = r.data;
@@ -147,7 +147,7 @@ describe('6-B 무응답 다시 알림', () => {
 });
 
 describe('6-B 화면 접근·저장 형식', () => {
-  it('크루장 메뉴 광고 제안, 다른 사람 제안은 열 수 없음, 크루원에게 간 제안은 크루장에게 안 보임', () => {
+  it('캠프장 메뉴 광고 제안, 다른 사람 제안은 열 수 없음, 캠프원에게 간 제안은 캠프장에게 안 보임', () => {
     const d = createSeed(T0);
     expect(globalMenu(u(d, 'user-jihun')).items.map((i) => i.label)).toContain('광고 제안');
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'my-proposals', offerId: 'offer-2' })).toBe(true);

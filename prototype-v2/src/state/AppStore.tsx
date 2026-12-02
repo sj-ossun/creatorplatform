@@ -26,7 +26,7 @@ import type { ListFilter } from '../domain/views';
 export const SAVE_DELAY_MS = 300;
 
 /**
- * 로그인하지 않았을 때 보호 페이지 컴포넌트가 받는 빈 사용자. 어떤 크루·미션에도 속하지 않는다.
+ * 로그인하지 않았을 때 보호 페이지 컴포넌트가 받는 빈 사용자. 어떤 캠프·미션에도 속하지 않는다.
  * 보호 페이지는 Shell 이 session 이 있을 때만 그리므로 실제 화면에는 쓰이지 않는다.
  */
 const NO_USER: User = { id: '', name: '', role: 'member', crewId: null, managedCrewIds: [] };

@@ -65,7 +65,7 @@ describe('T-01 미션 등록', () => {
     });
   });
 
-  it('공백 제목·기준, 대상자 없음, 잘못된 날짜, 다른 크루 대상자는 등록을 막는다', () => {
+  it('공백 제목·기준, 대상자 없음, 잘못된 날짜, 다른 캠프 대상자는 등록을 막는다', () => {
     const d0 = createSeed(SEED_AT);
     const r = createMission(
       d0,
@@ -77,7 +77,7 @@ describe('T-01 미션 등록', () => {
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(['criteria', 'dueAt', 'format', 'targetIds', 'title']);
   });
 
-  it('크루원은 미션을 등록할 수 없다', () => {
+  it('캠프원은 미션을 등록할 수 없다', () => {
     const r = createMission(
       createSeed(SEED_AT),
       'user-minji',
@@ -164,7 +164,7 @@ describe('중복 방지', () => {
     expect(r.ok).toBe(false);
   });
 
-  it('다른 크루 크루장은 처리할 수 없다', () => {
+  it('다른 캠프 캠프장은 처리할 수 없다', () => {
     const d = createSeed(SEED_AT);
     const del = deliverableOf(d, 'mission-beauty-1', 'user-sora')!;
     const r = review(d, 'user-jihun', { deliverableId: del.id, versionId: del.latestVersionId, result: 'completed', comment: '' }, later(1));
@@ -252,7 +252,7 @@ describe('저장 (F-01, T-10)', () => {
 });
 
 describe('예시 접근 범위', () => {
-  it('크루원은 본인 제출물만, 크루장은 자기 크루만, 관리자는 담당 크루만 본다', () => {
+  it('캠프원은 본인 제출물만, 캠프장은 자기 캠프만, 관리자는 담당 캠프만 본다', () => {
     const d = createSeed(SEED_AT);
     const sora = d.deliverables.find((x) => x.id === 'deliverable-sora')!;
     expect(canViewDeliverable(d, getUser(d, 'user-sora')!, sora)).toBe(true);
@@ -270,7 +270,7 @@ describe('예시 접근 범위', () => {
 });
 
 describe('집계 필터 (F-08 계산)', () => {
-  it('크루·기간(마감일, 한국 시간) 필터와 단위', () => {
+  it('캠프·기간(마감일, 한국 시간) 필터와 단위', () => {
     const d = createSeed(SEED_AT);
     expect(aggregateStatuses(d, { crewIds: ['crew-beauty'] }).total).toBe(2);
     // 대표 미션 마감: 2026-11-08 10:00 KST

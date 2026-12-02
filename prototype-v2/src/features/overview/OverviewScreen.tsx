@@ -37,7 +37,7 @@ export function toAggregateFilter(user: User, f: OverviewFilter): { filter: Aggr
 }
 
 export function scopeLabel(data: AppData, f: OverviewFilter, periodApplied: boolean) {
-  const crew = f.crewId ? `${getCrew(data, f.crewId)?.name} 크루` : '전체 크루';
+  const crew = f.crewId ? `${getCrew(data, f.crewId)?.name} 캠프` : '전체 캠프';
   let period = '미션 마감일 기준 전체 기간';
   if (periodApplied && (f.from || f.to)) {
     period = `미션 마감일 ${f.from ? formatDay(f.from) : '처음'}~${f.to ? formatDay(f.to) : '지금'}`;
@@ -47,9 +47,9 @@ export function scopeLabel(data: AppData, f: OverviewFilter, periodApplied: bool
 }
 
 /**
- * P-09 전체 크루 (v0.6 02 14장, F-08). 화면 이름은 사용자 결정으로 '전체 크루'를 유지한다.
- * 집계 범위(권한)는 그대로 관리자의 담당 크루다. 지금 예시 관리자는 모든 크루를 담당한다.
- * 합계(식 + 막대) → 크루별 숫자 표 → 크루를 고르면 같은 페이지 아래 구성원 → P-10 개인 상세.
+ * P-09 전체 캠프 (v0.6 02 14장, F-08). 화면 이름은 사용자 결정으로 '전체 캠프'를 유지한다.
+ * 집계 범위(권한)는 그대로 관리자의 담당 캠프다. 지금 예시 관리자는 모든 캠프를 담당한다.
+ * 합계(식 + 막대) → 캠프별 숫자 표 → 캠프를 고르면 같은 페이지 아래 구성원 → P-10 개인 상세.
  */
 export function OverviewScreen() {
   const { route } = useStore();
@@ -65,7 +65,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
   const result = aggregateStatuses(data, filter);
   const crews = user.managedCrewIds.filter((id) => !f.crewId || id === f.crewId).map((id) => getCrew(data, id)!);
   const missionOptions = data.missions.filter((m) => (f.crewId ? m.crewId === f.crewId : user.managedCrewIds.includes(m.crewId)));
-  // 선택한 크루가 지금 필터 범위 밖이면 선택하지 않은 것으로 본다
+  // 선택한 캠프가 지금 필터 범위 밖이면 선택하지 않은 것으로 본다
   const selected = route.crewId && crews.some((c) => c.id === route.crewId) ? getCrew(data, route.crewId) : undefined;
   const membersRef = useRef<HTMLHeadingElement>(null);
   const prevSelected = useRef(selected?.id);
@@ -76,12 +76,12 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
 
   const setFilter = (patch: Partial<OverviewFilter>) => {
     const next = { ...f, ...patch };
-    // 크루를 바꾸면 다른 크루의 미션 선택은 풀린다
+    // 캠프를 바꾸면 다른 캠프의 미션 선택은 풀린다
     if (patch.crewId !== undefined && next.missionId) {
       const m = data.missions.find((x) => x.id === next.missionId);
       if (m && next.crewId && m.crewId !== next.crewId) next.missionId = '';
     }
-    // 크루 필터 밖의 구성원 선택은 풀린다
+    // 캠프 필터 밖의 구성원 선택은 풀린다
     const keepCrew = route.crewId && (!next.crewId || next.crewId === route.crewId) ? route.crewId : undefined;
     void navigate({ screen: 'overview', filter: next, crewId: keepCrew });
   };
@@ -91,7 +91,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('pending');
   const [onlyCrews, setOnlyCrews] = useState<string[] | null>(null);
-  // 크루 행: 단위는 늘 '미션 배정 건' (사용자 확정: 화면이 단위를 정한다)
+  // 캠프 행: 단위는 늘 '미션 배정 건' (사용자 확정: 화면이 단위를 정한다)
   const rows = crews
     .map((crew) => ({ crew, row: { ...aggregateStatuses(data, { ...filter, crewIds: [crew.id] }), unit: '건' as const }, size: scopeSize(data, { ...filter, crewIds: [crew.id] }) }))
     .filter((x) => !query.trim() || x.crew.name.includes(query.trim()))
@@ -115,7 +115,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
         selected={route.view ?? 'status'}
         onSelect={(k) => void navigate({ screen: 'overview', view: k })}
         items={[
-          { key: 'status' as const, label: '크루 현황' },
+          { key: 'status' as const, label: '캠프 현황' },
           { key: 'dashboard' as const, label: '대시보드' },
           { key: 'offers' as const, label: '광고 제안' },
           { key: 'notices' as const, label: '공지' },
@@ -130,10 +130,10 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
       ) : (
       <div className={ps.screen}>
       <section className={styles.filters} aria-label="조회 조건">
-        <Field label="크루">
+        <Field label="캠프">
           {(p) => (
             <select {...p} name="filter-crew" value={f.crewId} onChange={(e) => setFilter({ crewId: e.target.value })}>
-              <option value="">전체 크루</option>
+              <option value="">전체 캠프</option>
               {user.managedCrewIds.map((id) => (
                 <option key={id} value={id}>
                   {getCrew(data, id)?.name}
@@ -154,7 +154,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
             </select>
           )}
         </Field>
-        {/* E3: 크루 → 미션 → 기간(선택). 기간은 칸 하나에서 달력으로 시작일·끝날짜를 차례로 고른다 */}
+        {/* E3: 캠프 → 미션 → 기간(선택). 기간은 칸 하나에서 달력으로 시작일·끝날짜를 차례로 고른다 */}
         <Field label="기간" optional error={periodError} help="미션 마감일 기준, 한국 시간">
           {(p) => <DateRangePicker control={p} value={{ from: f.from, to: f.to }} onChange={(r) => setFilter(r)} today={todayKst()} />}
         </Field>
@@ -168,13 +168,13 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           <AlertCard
             label="검토 지연"
             count={alerts.delayed.count}
-            action="해당 크루만 보기"
+            action="해당 캠프만 보기"
             onAction={() => setOnlyCrews(alerts.delayed.crewIds)}
           />
           <AlertCard
             label="마감 지난 미제출"
             count={alerts.overdue.count}
-            action="많은 크루 순으로"
+            action="많은 캠프 순으로"
             onAction={() => {
               setOnlyCrews(null);
               setSort('not_submitted');
@@ -183,7 +183,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           <AlertCard
             label="피드백 도착 후 대기"
             count={alerts.revision.count}
-            action="많은 크루 순으로"
+            action="많은 캠프 순으로"
             onAction={() => {
               setOnlyCrews(null);
               setSort('revision');
@@ -205,22 +205,22 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
             title="조건에 맞는 대상이 없어요"
             action={<Button onClick={() => void navigate({ screen: 'overview', filter: EMPTY_FILTER })}>필터 해제</Button>}
           >
-            고른 크루·기간·미션에 해당하는 대상자-미션 조합이 없어요.
+            고른 캠프·기간·미션에 해당하는 대상자-미션 조합이 없어요.
           </EmptyState>
         </div>
       ) : (
         <section className={ps.group} aria-labelledby="crew-table-title">
           <h2 className={ps.sectionTitle} id="crew-table-title">
-            크루별 현황
+            캠프별 현황
           </h2>
           <div className={styles.tableBar}>
             <p className={styles.scope}>
-              단위 <strong>미션 배정 건</strong> (크루원 1명 × 미션 1개 = 1건)
+              단위 <strong>미션 배정 건</strong> (캠프원 1명 × 미션 1개 = 1건)
             </p>
             <div className={styles.tableCtrl}>
               <label className={styles.ctrl}>
-                <span className="sr-only">크루 이름 검색</span>
-                <input type="search" placeholder="크루 이름 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <span className="sr-only">캠프 이름 검색</span>
+                <input type="search" placeholder="캠프 이름 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
               </label>
               <label className={styles.ctrl}>
                 <span className="sr-only">정렬</span>
@@ -235,26 +235,26 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           </div>
           {onlyCrews && (
             <p className={styles.filterNote}>
-              검토 지연이 있는 크루만 보고 있어요.{' '}
+              검토 지연이 있는 캠프만 보고 있어요.{' '}
               <Button size="sm" variant="quiet" onClick={() => setOnlyCrews(null)}>
-                모든 크루 보기
+                모든 캠프 보기
               </Button>
             </p>
           )}
           {rows.length === 0 ? (
             <div className={ps.panel}>
-              <EmptyState title="검색과 맞는 크루가 없어요" action={<Button onClick={() => { setQuery(''); setOnlyCrews(null); }}>검색 지우기</Button>} />
+              <EmptyState title="검색과 맞는 캠프가 없어요" action={<Button onClick={() => { setQuery(''); setOnlyCrews(null); }}>검색 지우기</Button>} />
             </div>
           ) : (
           <StatusTable
-            label="크루별 현황"
-            titleHeader="크루"
+            label="캠프별 현황"
+            titleHeader="캠프"
             hasAction
             columns={[{ label: '카테고리' }, { label: '미션 배정', numeric: true }]}
             totalRow={{
               title: (
                 <>
-                  합계 <span className={styles.crewMeta}>{size.crews}개 크루 · 크루원 {size.members}명 · 미션 {size.missions}개</span>
+                  합계 <span className={styles.crewMeta}>{size.crews}개 캠프 · 캠프원 {size.members}명 · 미션 {size.missions}개</span>
                 </>
               ),
               cells: [
@@ -274,7 +274,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
                 title: crew.name,
                 openLabel: `${crew.name} 구성원 보기`,
                 onOpen: () => void navigate({ screen: 'overview', filter: f, crewId: crew.id }),
-                sub: `크루장 ${getUser(data, crew.leaderId)?.name} · 크루원 ${crewMembers(data, crew.id).length}명 · 미션 ${cs.missions}개`,
+                sub: `캠프장 ${getUser(data, crew.leaderId)?.name} · 캠프원 ${crewMembers(data, crew.id).length}명 · 미션 ${cs.missions}개`,
                 emphasize: late > 0 ? { pending_review: `2일 넘게 기다린 제출 ${late}건 포함` } : undefined,
                 selected: isSel,
                 actionLabel: '구성원 보기',
@@ -303,12 +303,12 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
       {!empty && selected && (
         <section className={ps.group} aria-labelledby="members-title">
           <h2 className={ps.sectionTitle} id="members-title" ref={membersRef} tabIndex={-1}>
-            {selected.name} 크루 구성원
+            {selected.name} 캠프 구성원
           </h2>
           <div className={ps.pageHead}>
             <p className={ps.muted}>개수 기준: {scopeLabel(data, { ...f, crewId: selected.id }, !periodError)}</p>
             <Button size="sm" onClick={() => void navigate({ screen: 'qna', crewId: selected.id })}>
-              이 크루 Q&A게시판 보기 (읽기 전용)
+              이 캠프 Q&A게시판 보기 (읽기 전용)
             </Button>
           </div>
           <CrewMembers crewId={selected.id} route={route} filter={filter} />

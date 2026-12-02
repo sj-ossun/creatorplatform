@@ -1,10 +1,10 @@
 /**
  * 우수 사례 (v0.6 4.5단계, 6-C 두 단계 공개, 사용자 결정).
- * 대상: 검토 완료 + 게시 기록이 있는 결과물. 지정: 그 크루의 크루장 또는 담당 관리자.
- * 지정하는 사람이 성과 한 줄(공개 홈 배너)과 학습 포인트(크루 전용 우수 사례 페이지)를 쓰고,
+ * 대상: 검토 완료 + 게시 기록이 있는 결과물. 지정: 그 캠프의 캠프장 또는 담당 관리자.
+ * 지정하는 사람이 성과 한 줄(공개 홈 배너)과 학습 포인트(캠프 전용 우수 사례 페이지)를 쓰고,
  * 크리에이터가 두 문구를 보고 동의해야 공개된다. 동의를 철회하면 두 곳에서 바로 내려간다.
- *   공개 홈 배너 (누구나): 카테고리·크루, 성과 한 줄, 숫자가 있으면 출처·확인일
- *   우수 사례 페이지 (로그인한 크루 구성원 모두): 크리에이터, 미션, 게시 URL, 조회수·확인일, 학습 포인트
+ *   공개 홈 배너 (누구나): 카테고리·캠프, 성과 한 줄, 숫자가 있으면 출처·확인일
+ *   우수 사례 페이지 (로그인한 캠프 구성원 모두): 크리에이터, 미션, 게시 URL, 조회수·확인일, 학습 포인트
  * 시연 데이터는 가상 사례다.
  */
 import { FORM_ERROR, type CommandResult } from './commands';
@@ -32,7 +32,7 @@ export function consentOf(s: Showcase): ShowcaseConsent {
   return s.consent ?? 'pending';
 }
 
-/** 지정·해제 권한: 그 크루의 크루장, 그 크루를 담당하는 관리자 */
+/** 지정·해제 권한: 그 캠프의 캠프장, 그 캠프를 담당하는 관리자 */
 export function canCurate(data: AppData, user: User, deliverable: Deliverable): boolean {
   const mission = getMission(data, deliverable.missionId);
   if (!mission) return false;
@@ -143,7 +143,7 @@ export function showcaseViews(data: AppData): ShowcaseView[] {
     .sort((a, b) => b.showcase.createdAt.localeCompare(a.showcase.createdAt));
 }
 
-/** 크루 둘러보기의 우수 사례 건수 (공개 중인 것만) */
+/** 캠프 둘러보기의 우수 사례 건수 (공개 중인 것만) */
 export function publishedShowcaseCount(data: AppData, crewId: ID): number {
   return showcaseViews(data).filter((v) => v.crew.id === crewId).length;
 }

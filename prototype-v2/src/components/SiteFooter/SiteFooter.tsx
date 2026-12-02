@@ -11,7 +11,7 @@ export function SiteFooter() {
           <img src={lockup} alt="Treasure Hunter" className={styles.lockup} width={180} height={38} />
         </p>
         <p className={styles.note}>
-          CREW(가칭) · 시연 프로토타입. 시연용 가상 계정으로 로그인하며 실제 인증·알림 발송·정산은 하지 않아요. 기록은 이 브라우저에만 저장돼요.
+          CAMP(가칭) · 시연 프로토타입. 시연용 가상 계정으로 로그인하며 실제 인증·알림 발송·정산은 하지 않아요. 기록은 이 브라우저에만 저장돼요.
         </p>
       </div>
     </footer>

@@ -1,11 +1,11 @@
 /**
  * 광고 제안 (6-B, 사용자 결정).
- * - 관리자 → 크루원 여러 명 또는 크루장 여러 명 (한 제안에 섞지 않음). 담당 크루 안에서만.
+ * - 관리자 → 캠프원 여러 명 또는 캠프장 여러 명 (한 제안에 섞지 않음). 담당 캠프 안에서만.
  * - 받는 사람별 수락·거절 (거절 사유 선택). 수락 후 철회 없음.
- * - 크루장: 조회, 자기 크루원 여러 명에게 전달 기록(카톡 등), 추천(여러 명, 관리자가 확인 후 보냄), 대리 응답(진행할 크루원 0명 이상).
+ * - 캠프장: 조회, 자기 캠프원 여러 명에게 전달 기록(카톡 등), 추천(여러 명, 관리자가 확인 후 보냄), 대리 응답(진행할 캠프원 0명 이상).
  * - 2일 동안 응답이 없으면 관리자에게 '다시 알림' 안내. 같은 받는 사람에게 하루 한 번.
  * - 누구든 응답하기 전까지만 조건 수정. 취소는 언제든 (기록은 남음).
- * - 수락하면 받는 크루원별 진행 기록(Proposal)을 만든다. 진행 상태·수익 기록은 관리자 내부용 (5단계 그대로).
+ * - 수락하면 받는 캠프원별 진행 기록(Proposal)을 만든다. 진행 상태·수익 기록은 관리자 내부용 (5단계 그대로).
  * 실제 진행·계약·정산·외부 발송은 하지 않는다.
  */
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
@@ -29,15 +29,15 @@ export const OFFER_ERR = {
   price: '단가는 0 이상의 정수(원)로 입력해 주세요.',
   uploadOn: '희망 업로드 일자를 골라 주세요.',
   recipients: '받는 사람을 한 명 이상 고르세요.',
-  recipientScope: '담당 크루의 크루원 또는 크루장만 고를 수 있어요.',
+  recipientScope: '담당 캠프의 캠프원 또는 캠프장만 고를 수 있어요.',
   locked: '이미 응답한 사람이 있어 조건을 고칠 수 없어요. 취소하고 새로 보내 주세요.',
   stale: '그사이 조건이 바뀌었어요. 바뀐 조건을 확인하고 다시 응답해 주세요.',
   cancelled: '취소된 제안이에요.',
   responded: '이미 응답한 제안이에요. 수락한 뒤에는 철회할 수 없어요.',
   reason: '거절 사유를 고르세요.',
   reasonNote: '기타 사유를 적어 주세요.',
-  members: '자기 크루의 크루원만 고를 수 있어요.',
-  membersRequired: '크루원을 한 명 이상 고르세요.',
+  members: '자기 캠프의 캠프원만 고를 수 있어요.',
+  membersRequired: '캠프원을 한 명 이상 고르세요.',
   channel: '연락 수단을 고르세요.',
   recReason: '추천 사유를 짧게 적어 주세요.',
   remindEarly: `보낸 지 ${NO_RESPONSE_DAYS}일이 지나야 다시 알릴 수 있어요.`,
@@ -68,7 +68,7 @@ export function isLocked(data: AppData, offerId: ID): boolean {
   return recipientsOf(data, offerId).some((r) => r.response !== 'pending');
 }
 
-/** 관리자가 고를 수 있는 받는 사람 (담당 크루) */
+/** 관리자가 고를 수 있는 받는 사람 (담당 캠프) */
 export function selectableRecipients(data: AppData, admin: User, type: 'member' | 'leader', category?: string): User[] {
   if (admin.role !== 'admin') return [];
   return data.users.filter((u) => {
@@ -197,7 +197,7 @@ export function cancelOffer(data: AppData, actorId: ID, offerId: ID, now: Instan
   return { ok: true, data: { ...data, offers: data.offers.map((o) => (o.id === offerId ? next : o)) }, value: next };
 }
 
-/** 관리자가 그 제안을 볼 수 있는지: 받는 사람이 모두 담당 크루 */
+/** 관리자가 그 제안을 볼 수 있는지: 받는 사람이 모두 담당 캠프 */
 export function canAdminSee(data: AppData, admin: User, offer: Offer): boolean {
   if (admin.role !== 'admin') return false;
   return recipientsOf(data, offer.id).every((r) => {
@@ -232,13 +232,13 @@ export interface RespondInput {
   response: 'accepted' | 'declined';
   reason?: DeclineReason | '';
   note?: string;
-  /** 크루장 대리 수락 때 진행할 크루원 (0명 이상) */
+  /** 캠프장 대리 수락 때 진행할 캠프원 (0명 이상) */
   memberIds?: ID[];
   /** UI 개선 C: 응답 화면을 열었을 때 본 조건 번호. 그사이 바뀌었으면 다시 확인하게 한다 */
   seenVersion?: number;
 }
 
-/** 수락·거절 (받는 본인 또는 크루장 대리). 수락하면 크루원별 진행 기록을 만든다 */
+/** 수락·거절 (받는 본인 또는 캠프장 대리). 수락하면 캠프원별 진행 기록을 만든다 */
 export function respondOffer(data: AppData, actorId: ID, recipientId: ID, input: RespondInput, now: Instant): CommandResult<OfferRecipient> {
   const actor = getUser(data, actorId);
   const rec = data.offerRecipients.find((r) => r.id === recipientId);
@@ -341,7 +341,7 @@ export function recommendMembers(data: AppData, actorId: ID, offerId: ID, member
   return { ok: true, data: { ...data, seq, offerRecommendations: [...data.offerRecommendations, rec] }, value: rec };
 }
 
-/** 관리자: 추천받은 크루원 중 고른 사람에게 같은 조건의 새 제안을 보낸다 (이미 받은 사람은 뺀다) */
+/** 관리자: 추천받은 캠프원 중 고른 사람에게 같은 조건의 새 제안을 보낸다 (이미 받은 사람은 뺀다) */
 export function sendFromRecommendation(data: AppData, actorId: ID, recommendationId: ID, memberIds: ID[], now: Instant): CommandResult<Offer> {
   const admin = getUser(data, actorId);
   const recm = data.offerRecommendations.find((r) => r.id === recommendationId);
@@ -369,7 +369,7 @@ export function sendFromRecommendation(data: AppData, actorId: ID, recommendatio
   return { ok: true, data: { ...r.data, offerRecommendations: r.data.offerRecommendations.map((x) => (x.id === recm.id ? nextRec : x)) }, value: r.value };
 }
 
-/** 원래 제안(크루장용)에서 이어서 보낸 제안을 이미 받은 크루원 */
+/** 원래 제안(캠프장용)에서 이어서 보낸 제안을 이미 받은 캠프원 */
 export function alreadyOffered(data: AppData, sourceOfferId: ID): Set<ID> {
   const ids = data.offers.filter((o) => o.sourceOfferId === sourceOfferId).map((o) => o.id);
   return new Set(data.offerRecipients.filter((r) => ids.includes(r.offerId)).map((r) => r.userId));

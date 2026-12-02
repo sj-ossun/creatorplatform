@@ -13,7 +13,7 @@ interface Props<K extends string> {
   onSelect: (key: K) => void;
   idPrefix: string;
   panelId: string;
-  /** 목록 위에 둘 도구 (예: 관리자 크루 고르기) */
+  /** 목록 위에 둘 도구 (예: 관리자 캠프 고르기) */
   top?: ReactNode;
   children: ReactNode;
 }

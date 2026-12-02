@@ -25,7 +25,7 @@ import { PAY_STATUS_LABEL, type PayStatus } from '../../domain/types';
 import styles from './Overview.module.css';
 
 /**
- * 개인 상세 › 광고·커머스 제안 (6-B). 이 크루원이 받은 제안의 응답과, 수락으로 생긴 진행 기록(진행 상태·수익 기록).
+ * 개인 상세 › 광고·커머스 제안 (6-B). 이 캠프원이 받은 제안의 응답과, 수락으로 생긴 진행 기록(진행 상태·수익 기록).
  * 새 제안은 운영 관리 › 제안 탭에서 보낸다 (이 화면에서는 받는 사람을 미리 골라 연다). 저장은 발송이 아니다.
  */
 export function ProposalsTab({ member }: { member: User }) {
@@ -34,10 +34,10 @@ export function ProposalsTab({ member }: { member: User }) {
   const received = data.offerRecipients.filter((r) => r.userId === member.id);
   return (
     <>
-      <p className={ps.muted}>이 크루원이 받은 광고 제안과 진행 기록이에요. 진행 상태와 수익 기록은 관리자에게만 보여요.</p>
+      <p className={ps.muted}>이 캠프원이 받은 광고 제안과 진행 기록이에요. 진행 상태와 수익 기록은 관리자에게만 보여요.</p>
       <div className={ps.actions}>
         <Button onClick={() => void navigate({ screen: 'overview', view: 'offers', offerId: 'new', presetRecipientId: member.id })}>
-          이 크루원에게 새 제안 보내기
+          이 캠프원에게 새 제안 보내기
         </Button>
       </div>
       {received.length > 0 && (
@@ -137,7 +137,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
 
 /**
  * 수익 기록 (5단계, 사용자 결정): 진행 확정·종료된 제안에 금액 하나 + 지급 여부. 관리자만 입력.
- * 크리에이터 본인의 '내 성과'에 보이고, 크루장에게는 보이지 않는다. 정산·지급 처리가 아니다.
+ * 크리에이터 본인의 '내 성과'에 보이고, 캠프장에게는 보이지 않는다. 정산·지급 처리가 아니다.
  */
 function RevenueEditor({ proposal }: { proposal: Proposal }) {
   const { data, user, execute, busy } = useStore();

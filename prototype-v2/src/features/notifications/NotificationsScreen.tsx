@@ -34,7 +34,7 @@ function describe(data: AppData, n: NotificationExample) {
 /** SC-08 알림 미리보기. 피드백 도착(F-11A)과 미제출 안내(F-11B). 실제 발송 없음. */
 export function NotificationsScreen() {
   const { route, navigate, user } = useStore();
-  // 크루원은 본인이 받은 피드백 알림 예시만 본다 (미제출 안내는 크루장·관리자)
+  // 캠프원은 본인이 받은 피드백 알림 예시만 본다 (미제출 안내는 캠프장·관리자)
   const memberView = user.role === 'member';
   const tab = !memberView && route.screen === 'notifications' && route.tab === 'unsubmitted' ? 'unsubmitted' : 'feedback';
   return (
@@ -74,7 +74,7 @@ function FeedbackNotifications() {
       <PanelHead title="피드백 도착 알림" aside="최근 만든 순서" />
       {items.length === 0 ? (
         <EmptyState title="아직 만든 알림 예시가 없어요">
-          피드백을 저장하면 받는 크루원에게 보낼 알림 예시가 여기에 생겨요.
+          피드백을 저장하면 받는 캠프원에게 보낼 알림 예시가 여기에 생겨요.
         </EmptyState>
       ) : (
         <RowList label="알림 예시 목록">
@@ -177,7 +177,7 @@ function FeedbackNotifications() {
   return <SplitView ref={detailRef} list={list} detail={detail} listLabel="알림 예시 목록" detailLabel="알림 미리보기" />;
 }
 
-/** F-11B: 크루장은 자기 크루, 관리자는 담당 크루 미션에서 미리보기를 만든다 */
+/** F-11B: 캠프장은 자기 캠프, 관리자는 담당 캠프 미션에서 미리보기를 만든다 */
 function UnsubmittedReminders() {
   const { data, user, route, navigate } = useStore();
   const r = route.screen === 'notifications' ? route : { screen: 'notifications' as const };

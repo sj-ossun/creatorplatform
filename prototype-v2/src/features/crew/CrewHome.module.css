@@ -1,4 +1,4 @@
-/* 크루방 (v0.7 6.3, 견본 v3): 가운데 + 오른쪽 300px. 왼쪽 크루 메뉴 카드는 앱 틀에 있다 */
+/* 캠프방 (v0.7 6.3, 견본 v3): 가운데 + 오른쪽 300px. 왼쪽 캠프 메뉴 카드는 앱 틀에 있다 */
 .room { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
 .main { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 .side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -95,7 +95,7 @@
 .qaState { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--status-not_submitted-fg); }
 .qaState[data-done] { color: var(--status-completed-fg); }
 
-/* 크루장 '미션 현황 · 처리할 일' (내용은 그대로, 모양만 v0.7) */
+/* 캠프장 '미션 현황 · 처리할 일' (내용은 그대로, 모양만 v0.7) */
 .todo { display: flex; flex-direction: column; gap: 12px; }
 .todoHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .todoTitle { font-size: 22px; line-height: 1.4; font-weight: 720; }

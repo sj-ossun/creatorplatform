@@ -14,7 +14,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     for (const id of ['user-minji', 'user-jihun', 'user-seoyeon']) expect(canOpen(d, u(id), HOME)).toBe(true);
   });
 
-  it('v2 전역 메뉴: 비로그인은 공개 홈 바로가기 3개, 크루원·크루장은 크루 활동 + 광고 제안…, 관리자는 운영 관리부터', () => {
+  it('v2 전역 메뉴: 비로그인은 공개 홈 바로가기 3개, 캠프원·캠프장은 캠프 활동 + 광고 제안…, 관리자는 운영 관리부터', () => {
     const labels = (m: ReturnType<typeof globalMenu>) => m.items.map((x) => x.label);
     expect(globalMenu(null).crewActivity).toBe(false);
     expect(globalMenu(null).crewId).toBeNull();
@@ -24,7 +24,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     expect(labels(globalMenu(u('user-jihun')))).toEqual(['광고 제안', '우수 사례', '이용 가이드']);
     expect(globalMenu(u('user-seoyeon')).crewActivity).toBe(false);
     expect(labels(globalMenu(u('user-seoyeon')))).toEqual(['운영 관리', '커뮤니티', '우수 사례', '이용 가이드']);
-    expect(crewMenu('crew-food').map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티']);
+    expect(crewMenu('crew-food').map((m) => m.label)).toEqual(['캠프방', '미션', '자료실', '커뮤니티']);
     // 커뮤니티 하나로 자유게시판·Q&A게시판을 묶는다 (Q&A게시판에서도 커뮤니티가 현재 메뉴)
     expect(crewMenu('crew-food').find((m) => m.key === 'crew-community')?.activeOn).toEqual(['community', 'notice', 'qna', 'board', 'board-policy']);
   });
@@ -48,7 +48,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     for (const r of closed) expect(canOpen(d, null, r)).toBe(false);
   });
 
-  it('v0.6 요청 목적지: 피드백 연결은 받는 크루원만 열 수 있다 (다른 계정이면 버튼을 만들지 않는다)', () => {
+  it('v0.6 요청 목적지: 피드백 연결은 받는 캠프원만 열 수 있다 (다른 계정이면 버튼을 만들지 않는다)', () => {
     const fb = d.feedbacks[0];
     const del = d.deliverables.find((x) => x.id === fb.deliverableId)!;
     const target: Route = { screen: 'mission', missionId: del.missionId, feedbackId: fb.id };
@@ -59,7 +59,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     expect(canOpen(d, u('user-seoyeon'), target)).toBe(false);
   });
 
-  it('크루 공간은 자기 크루만 연다 (화면 직접 이동 포함)', () => {
+  it('캠프 공간은 자기 캠프만 연다 (화면 직접 이동 포함)', () => {
     expect(canOpen(d, u('user-minji'), { screen: 'crew', crewId: 'crew-food' })).toBe(true);
     expect(canOpen(d, u('user-minji'), { screen: 'crew', crewId: 'crew-beauty' })).toBe(false);
     expect(canOpen(d, u('user-sora'), { screen: 'missions', crewId: 'crew-food' })).toBe(false);
@@ -68,7 +68,7 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     expect(canOpen(d, u('user-jihun'), { screen: 'mission-create', crewId: 'crew-food' })).toBe(true);
   });
 
-  it('퀵 리뷰는 담당 크루장이 유효한 미션 ID 로만 연다', () => {
+  it('퀵 리뷰는 담당 캠프장이 유효한 미션 ID 로만 연다', () => {
     expect(canOpen(d, u('user-jihun'), { screen: 'review', missionId: 'mission-food-1' })).toBe(true);
     expect(canOpen(d, u('user-jihun'), { screen: 'review', missionId: 'mission-beauty-1' })).toBe(false);
     expect(canOpen(d, u('user-jihun'), { screen: 'review', missionId: 'no-such-mission' })).toBe(false);
@@ -77,13 +77,13 @@ describe('v0.4~v0.6 화면 계층과 접근', () => {
     expect(canOpen(d, u('user-jihun'), { screen: 'review', missionId: 'mission-food-1', memberId: 'user-sora' })).toBe(false);
   });
 
-  it('미션 상세·퀵 리뷰는 미션의 크루를 맥락으로 가진다', () => {
+  it('미션 상세·퀵 리뷰는 미션의 캠프를 맥락으로 가진다', () => {
     expect(crewOfRoute(d, { screen: 'review', missionId: 'mission-beauty-1' })).toBe('crew-beauty');
     expect(crewOfRoute(d, { screen: 'mission', missionId: 'mission-food-1' })).toBe('crew-food');
     expect(crewOfRoute(d, { screen: 'home' })).toBeNull();
   });
 
-  it('v0.6 알림 예시(시연 도구): 크루원은 본인 피드백 알림만, 미제출 안내는 크루장·관리자', () => {
+  it('v0.6 알림 예시(시연 도구): 캠프원은 본인 피드백 알림만, 미제출 안내는 캠프장·관리자', () => {
     expect(canOpen(d, u('user-jihun'), { screen: 'notifications' })).toBe(true);
     expect(canOpen(d, u('user-seoyeon'), { screen: 'notifications' })).toBe(true);
     expect(canOpen(d, u('user-junho'), { screen: 'notifications' })).toBe(true);

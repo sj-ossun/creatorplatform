@@ -32,7 +32,7 @@ export function ShowcaseConsent({ deliverable }: { deliverable: Deliverable }) {
       <dl className={styles.consentText}>
         <dt>공개 홈 배너 (누구나): 성과 한 줄</dt>
         <dd>{showcase.headline ?? '(성과 한 줄 없음: 미션 제목이 보여요)'}</dd>
-        <dt>우수 사례 페이지 (크루 로그인): 학습 포인트</dt>
+        <dt>우수 사례 페이지 (캠프 로그인): 학습 포인트</dt>
         <dd>{showcase.comment}</dd>
       </dl>
       <p className={styles.small}>우수 사례 페이지에는 내 이름, 미션 제목, 게시한 콘텐츠 링크와 조회수도 함께 보여요. 검토용 제출물과 피드백은 보이지 않아요.</p>
@@ -63,7 +63,7 @@ export function ShowcaseConsent({ deliverable }: { deliverable: Deliverable }) {
             onClick={async () => {
               const go = await confirm({
                 title: '공개 동의를 철회할까요?',
-                body: '공개 홈과 우수 사례 페이지에서 바로 내려가요. 다시 공개하려면 크루장·관리자가 새로 요청해야 해요.',
+                body: '공개 홈과 우수 사례 페이지에서 바로 내려가요. 다시 공개하려면 캠프장·관리자가 새로 요청해야 해요.',
                 stayLabel: '그대로 공개',
                 goLabel: '동의 철회',
               });

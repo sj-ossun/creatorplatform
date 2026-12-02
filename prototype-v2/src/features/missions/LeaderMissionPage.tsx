@@ -15,9 +15,9 @@ import { MissionCrumbs } from '../common/MissionCrumbs';
 import { DueLine, pageStyles as ps } from '../common/Page';
 
 /**
- * P-04 미션 상세 (크루장) — 제목·기한·형식 → 상태별 현황 + [퀵 리뷰 열기] → 대상자·상태 요약 → 목표·기준 (v0.6 02 9장).
+ * P-04 미션 상세 (캠프장) — 제목·기한·형식 → 상태별 현황 + [퀵 리뷰 열기] → 대상자·상태 요약 → 목표·기준 (v0.6 02 9장).
  * 퀵 리뷰는 이 미션에 속한 별도 작업 페이지(P-05)다. 이 페이지에 피드백 폼·대기열을 중첩하지 않는다.
- * E4: 크루장은 '미션 수정'으로 제목·목표·기준·마감을 고치고 대상자를 더한다(삭제는 없음). 고친 이력은 아래에 남는다.
+ * E4: 캠프장은 '미션 수정'으로 제목·목표·기준·마감을 고치고 대상자를 더한다(삭제는 없음). 고친 이력은 아래에 남는다.
  */
 export function LeaderMissionPage({ missionId }: { missionId: string }) {
   const { data, navigate } = useStore();
@@ -64,7 +64,7 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
         <h2 className={ps.sectionTitle} id="targets-title">
           대상자·상태 요약
         </h2>
-        <p className={ps.muted}>숫자를 누르면 그 상태의 크루원을 퀵 리뷰에서 바로 볼 수 있어요.</p>
+        <p className={ps.muted}>숫자를 누르면 그 상태의 캠프원을 퀵 리뷰에서 바로 볼 수 있어요.</p>
         <StatusNumbers result={counts} onPick={(s) => void navigate({ screen: 'review', missionId: mission.id, filter: s })} />
         <ul className={ps.targetList} aria-label="대상자별 상태">
           {mission.targetIds.map((id) => (

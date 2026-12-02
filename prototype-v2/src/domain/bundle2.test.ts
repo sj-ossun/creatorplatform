@@ -157,7 +157,7 @@ describe('T-07 제안 이력', () => {
     expect(proposalsOf(d, 'user-minji').map((p) => p.brand)).toEqual(['커머스 B', '식품 브랜드 A']);
   });
 
-  it('크루장·크루원은 제안을 기록할 수 없다', () => {
+  it('캠프장·캠프원은 제안을 기록할 수 없다', () => {
     const d = createSeed(T0);
     expect(createProposal(d, 'user-jihun', 'user-minji', PROPOSAL, at(1)).ok).toBe(false);
     expect(createProposal(d, 'user-minji', 'user-minji', PROPOSAL, at(1)).ok).toBe(false);
@@ -202,7 +202,7 @@ describe('관리자 조회 (F-08)', () => {
     expect(aggregateStatuses(d, { memberId: 'user-minji' }).total).toBe(1);
   });
 
-  it('관리자 화면은 담당 크루만, 크루장·크루원은 화면 직접 이동도 막는다', () => {
+  it('관리자 화면은 담당 캠프만, 캠프장·캠프원은 화면 직접 이동도 막는다', () => {
     const d = createSeed(T0);
     const admin = getUser(d, 'user-seoyeon')!;
     expect(canOpen(d, admin, { screen: 'overview', crewId: 'crew-food', memberId: 'user-minji', tab: 'proposals' })).toBe(true);

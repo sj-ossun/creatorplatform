@@ -5,7 +5,7 @@ import styles from './HeroPoster.module.css';
  * HeroPoster: 홈 첫 화면 포스터 (사용자 결정, 받은 포스터와 같은 느낌으로 새로 그림, 로고 주황 그라데이션 B안).
  * 글자는 이미지가 아니라 화면 글자라서 어느 폭에서도 또렷하고, 큰 제목이 곧 페이지 제목(h1)이다.
  * 폭에 따라 두 판을 쓴다 (포스터 자체 폭 기준):
- *   일반 웹판(720px 이상) — 왼쪽 혼자 만드는 사람 · 가운데 글 · 오른쪽 함께하는 크루, 가로로 긴 배너
+ *   일반 웹판(720px 이상) — 왼쪽 혼자 만드는 사람 · 가운데 글 · 오른쪽 함께하는 캠프, 가로로 긴 배너
  *   모바일 세로판(720px 미만) — 글과 단계를 위에, 그림 두 장면을 아래에 나란히 쌓은 세로 포스터
  * 그림은 장식(aria-hidden)이고, 실제 버튼은 children 으로 받는다 (그림 리본을 버튼처럼 보이게 하지 않음).
  */
@@ -17,14 +17,14 @@ export function HeroPoster({ titleId, children }: { titleId: string; children?: 
         <div className={styles.layout}>
           <SoloArt />
           <div className={styles.center}>
-            <p className={styles.eyebrow}>크리에이터 크루 플랫폼</p>
+            <p className={styles.eyebrow}>크리에이터 캠프 플랫폼</p>
             <h1 className={styles.title} id={titleId}>
               <span className={styles.line}>혼자 만드는 콘텐츠에서,</span>{' '}
               <span className={styles.line}>
-                <em>함께 성장</em>하는 <em>크루</em>로.
+                <em>함께 성장</em>하는 <em>캠프</em>로.
               </span>
             </h1>
-            <ol className={styles.steps} aria-label="크루 활동 흐름">
+            <ol className={styles.steps} aria-label="캠프 활동 흐름">
               <li className={styles.step}>
                 <FlagIcon />
                 <span>미션 확인</span>
@@ -40,7 +40,7 @@ export function HeroPoster({ titleId, children }: { titleId: string; children?: 
             </ol>
             {children && <div className={styles.cta}>{children}</div>}
             <p className={styles.tagline} aria-hidden="true">
-              START YOUR CREW JOURNEY
+              START YOUR CAMP JOURNEY
             </p>
           </div>
           <CrewArt />
@@ -90,7 +90,7 @@ function SoloArt() {
   );
 }
 
-/** 함께하는 크루 (옅은 청록 실루엣 여럿) + CREW WORK 화면 + 반짝임 */
+/** 함께하는 캠프 (옅은 청록 실루엣 여럿) + CREW WORK 화면 + 반짝임 */
 function CrewArt() {
   const person = (x: number, y: number, s: number, o: number, hair?: boolean) => (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
@@ -105,7 +105,7 @@ function CrewArt() {
         <rect x="150" y="10" width="128" height="80" rx="4" fill="var(--p-paper)" stroke="var(--p-navy-soft)" strokeWidth="3" />
         <path d="M160 22 h10 M160 22 v10 M268 22 h-10 M268 22 v10 M160 78 h10 M160 78 v-10 M268 78 h-10 M268 78 v-10" stroke="var(--p-coral)" strokeWidth="2.5" />
         <text x="214" y="46" textAnchor="middle" className={styles.boardText}>
-          CREW
+          CAMP
         </text>
         <text x="214" y="70" textAnchor="middle" className={styles.boardText}>
           WORK

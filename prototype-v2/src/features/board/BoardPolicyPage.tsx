@@ -4,21 +4,21 @@ import { PageHeader, pageStyles as ps } from '../common/Page';
 import styles from './Board.module.css';
 
 /**
- * 전체 크루 게시판 운영 정책 (사용자가 작성한 원문, [커뮤니티명]만 'CREW(가칭)'으로 채움).
+ * 전체 캠프 게시판 운영 정책 (사용자가 작성한 원문, [커뮤니티명]만 'CREW(가칭)'으로 채움).
  * 원문과 프로토타입 동작이 다른 곳은 고치지 않고 아래 '이 프로토타입에서 동작하는 범위'에 따로 적는다.
  */
 export function BoardPolicyPage() {
   const { navigate } = useStore();
   return (
     <div className={`${ps.screen} ${ps.reading}`}>
-      <Breadcrumbs items={[{ label: '전체 크루 게시판', onClick: () => void navigate({ screen: 'board' }) }, { label: '운영 정책' }]} />
-      <PageHeader title="CREW(가칭) 전체 이용 게시판 운영 정책" />
+      <Breadcrumbs items={[{ label: '전체 캠프 게시판', onClick: () => void navigate({ screen: 'board' }) }, { label: '운영 정책' }]} />
+      <PageHeader title="CAMP(가칭) 전체 이용 게시판 운영 정책" />
       <section className={styles.scope} aria-labelledby="scope-title">
         <h2 id="scope-title" className={ps.sectionTitle}>
           이 프로토타입에서 동작하는 범위
         </h2>
         <ul>
-          <li>전체 크루 게시판은 로그인한 크루원·크루장과 운영팀만 보고 써요. 로그인하지 않은 방문자에게는 보이지 않아요.</li>
+          <li>전체 캠프 게시판은 로그인한 캠프원·캠프장과 운영팀만 보고 써요. 로그인하지 않은 방문자에게는 보이지 않아요.</li>
           <li>신고하기 버튼은 없어요(5장의 신고 접수는 아직 화면에 없어요). 운영팀이 게시판을 보고 문제 글·댓글을 직접 숨겨요.</li>
           <li>1단계 처리: 운영팀이 숨기면 작성자 알림함에 사유가 가요. 삭제 대신 숨김을 기본으로 해요.</li>
           <li>말머리 대신 ‘질문이에요’ 표시 하나만 있어요(3장 말머리 규정은 나중에 정해요).</li>
@@ -27,7 +27,7 @@ export function BoardPolicyPage() {
         </ul>
       </section>
       <article className={styles.policy}>
-        <p>CREW(가칭)은 모든 회원이 안전하고 즐겁게 소통할 수 있는 공간을 지향합니다. 건전한 게시판 문화 조성을 위해 아래의 이용 정책을 준수해 주시기 바랍니다.</p>
+        <p>CAMP(가칭)는 모든 회원이 안전하고 즐겁게 소통할 수 있는 공간을 지향합니다. 건전한 게시판 문화 조성을 위해 아래의 이용 정책을 준수해 주시기 바랍니다.</p>
         <h2>1. 기본 원칙</h2>
         <ul>
           <li>상호 존중: 모든 회원은 서로의 의견과 다양성을 존중하며 예의를 갖추어 소통해야 합니다.</li>

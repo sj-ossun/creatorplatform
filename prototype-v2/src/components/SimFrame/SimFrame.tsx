@@ -21,7 +21,7 @@ export function SimFrame({ message, action, rows, children }: Props) {
       <div className={styles.bubble}>
         <p className={styles.app}>
           <Icon name="bell" />
-          CREW
+          CAMP
         </p>
         <p className={styles.message}>{message}</p>
         {action}

@@ -26,40 +26,40 @@ export type Route =
   | { screen: 'showcases'; showcaseId?: ID }
   /** 알림함 [로그인한 모든 역할] (4.5단계) */
   | { screen: 'inbox' }
-  /** D: 전체 크루 게시판 [로그인한 크루 구성원·관리자] */
+  /** D: 전체 캠프 게시판 [로그인한 캠프 구성원·관리자] */
   | { screen: 'board'; postId?: ID; writing?: boolean; editing?: boolean; questionsOnly?: boolean }
   | { screen: 'board-policy' }
-  /** 내 제안 [크루원 본인, 읽기 전용] (4.5단계) */
-  /** 크루원 '내 제안' · 크루장 '받은 제안' (6-B: 받은 광고 제안에 수락·거절) */
+  /** 내 제안 [캠프원 본인, 읽기 전용] (4.5단계) */
+  /** 캠프원 '내 제안' · 캠프장 '받은 제안' (6-B: 받은 광고 제안에 수락·거절) */
   | { screen: 'my-proposals'; offerId?: ID }
-  /** 5단계: 크루원 내 성과 */
+  /** 5단계: 캠프원 내 성과 */
   | { screen: 'my-performance' }
-  /** 5단계: 크루장 크루 성과 관리 [크루원 성과 | 대시보드], 크루원 보기(읽기 전용) */
+  /** 5단계: 캠프장 캠프 성과 관리 [캠프원 성과 | 대시보드], 캠프원 보기(읽기 전용) */
   | { screen: 'crew-performance'; crewId: ID; tab?: 'members' | 'dashboard'; memberId?: ID; detailTab?: 'activity' | 'performance' }
   | { screen: 'crew'; crewId: ID }
   | { screen: 'missions'; crewId: ID }
-  /** 2026-11-23: 크루 자료실 [그 크루 구성원 · 담당 관리자]. writing: 자료 올리기 칸을 연 상태 */
+  /** 2026-11-23: 캠프 자료실 [그 캠프 구성원 · 담당 관리자]. writing: 자료 올리기 칸을 연 상태 */
   | { screen: 'library'; crewId: ID; week?: number | 'common'; writing?: boolean; materialId?: ID; editing?: boolean }
-  /** 크루원은 단일 본문(feedbackId: 알림에서 연 피드백), 크루장은 기준·대상·현황 + 퀵 리뷰 열기 */
-  | { screen: 'mission'; missionId: ID; feedbackId?: ID; /** E4: 크루장 미션 고치기 */ editing?: boolean }
+  /** 캠프원은 단일 본문(feedbackId: 알림에서 연 피드백), 캠프장은 기준·대상·현황 + 퀵 리뷰 열기 */
+  | { screen: 'mission'; missionId: ID; feedbackId?: ID; /** E4: 캠프장 미션 고치기 */ editing?: boolean }
   | { screen: 'mission-create'; crewId: ID }
   /** P-07 게시·성과 기록: 본인의 검토 완료 결과물. 미션 상세의 하위 페이지 */
   | { screen: 'record'; missionId: ID }
   | { screen: 'review'; missionId: ID; filter?: SubmissionStatus; memberId?: ID }
   | { screen: 'notifications'; notificationId?: ID; tab?: 'feedback' | 'unsubmitted'; missionId?: ID }
   | { screen: 'community'; crewId: ID; postId?: ID; writing?: boolean; editing?: boolean }
-  /** 공지 게시판: 크루장 공지(글) + 운영 공지(관리자, 읽기 전용) */
+  /** 공지 게시판: 캠프장 공지(글) + 운영 공지(관리자, 읽기 전용) */
   | { screen: 'notice'; crewId: ID; postId?: ID; adminNoticeId?: ID; writing?: boolean; editing?: boolean }
-  /** 6-A: Q&A게시판 (크루원 → 크루장). 비공개 질문은 작성자·크루장·담당 관리자만. 관리자는 읽기만 */
+  /** 6-A: Q&A게시판 (캠프원 → 캠프장). 비공개 질문은 작성자·캠프장·담당 관리자만. 관리자는 읽기만 */
   | { screen: 'qna'; crewId: ID; postId?: ID; writing?: boolean; editing?: boolean }
   | {
       screen: 'overview';
       filter?: OverviewFilter;
-      /** 크루를 고르면 구성원 목록, 구성원까지 고르면 개인 상세 */
+      /** 캠프를 고르면 구성원 목록, 구성원까지 고르면 개인 상세 */
       crewId?: ID;
       memberId?: ID;
       tab?: DetailTab;
-      /** 5단계: 전체 크루 화면의 '대시보드' 탭, 6-B: '제안' 탭 */
+      /** 5단계: 전체 캠프 화면의 '대시보드' 탭, 6-B: '제안' 탭 */
       view?: 'status' | 'dashboard' | 'offers' | 'notices';
       /** 6-B: 제안 상세 ('new' 는 새 제안 쓰기) */
       offerId?: ID;
@@ -69,7 +69,7 @@ export type Route =
       presetRecipientId?: ID;
     };
 
-/** 관리자 전체 크루 필터. 빈 값은 전체 */
+/** 관리자 전체 캠프 필터. 빈 값은 전체 */
 export interface OverviewFilter {
   crewId: ID;
   from: string;
@@ -79,11 +79,11 @@ export interface OverviewFilter {
 
 export type DetailTab = 'activity' | 'performance' | 'proposals';
 
-/** protected: 보호 페이지 요청 · crew: 비로그인으로 크루 활동 선택 · feedback: 알림의 피드백 연결 · switch: 다른 계정 체험 */
+/** protected: 보호 페이지 요청 · crew: 비로그인으로 캠프 활동 선택 · feedback: 알림의 피드백 연결 · switch: 다른 계정 체험 */
 export type LoginReason = 'protected' | 'crew' | 'feedback' | 'switch';
 
 /** 로그인 없이 볼 수 있는 페이지 (N-03) */
-// 6-C: 우수 사례 페이지는 로그인한 크루 구성원 모두 (공개 홈에는 요약 배너만)
+// 6-C: 우수 사례 페이지는 로그인한 캠프 구성원 모두 (공개 홈에는 요약 배너만)
 export const PUBLIC_SCREENS: Screen[] = ['home', 'login', 'guide'];
 
 export function isPublic(route: Route): boolean {
@@ -93,7 +93,7 @@ export function isPublic(route: Route): boolean {
 
 export type Screen = Route['screen'];
 
-/** 크루 공간에 속한 화면: 크루 메뉴(크루 홈 · 미션 · 소통)를 함께 보여준다 */
+/** 캠프 공간에 속한 화면: 캠프 메뉴(캠프 홈 · 미션 · 소통)를 함께 보여준다 */
 export const CREW_SCREENS: Screen[] = ['crew', 'missions', 'mission', 'mission-create', 'review', 'record', 'community', 'notice', 'qna', 'crew-performance'];
 
 export interface NavItem {
@@ -108,13 +108,13 @@ export interface NavItem {
 
 /**
  * 전역 메뉴 (v0.6 01장 3절).
- * 비로그인·크루원·크루장: 크루 활동(펼침) · 이용 가이드. 관리자: 이용 가이드 · 운영 관리.
- * 크루 활동 펼침의 항목은 crewMenu 를 그대로 쓴다. 로고는 언제나 홈.
+ * 비로그인·캠프원·캠프장: 캠프 활동(펼침) · 이용 가이드. 관리자: 이용 가이드 · 운영 관리.
+ * 캠프 활동 펼침의 항목은 crewMenu 를 그대로 쓴다. 로고는 언제나 홈.
  */
 export interface GlobalMenu {
-  /** 크루 활동 펼침을 보일지. 관리자에게는 소속 크루원 메뉴를 복사하지 않는다 */
+  /** 캠프 활동 펼침을 보일지. 관리자에게는 소속 캠프원 메뉴를 복사하지 않는다 */
   crewActivity: boolean;
-  /** 크루 활동 항목을 고를 때 열 크루. 비로그인·소속 없음이면 null */
+  /** 캠프 활동 항목을 고를 때 열 캠프. 비로그인·소속 없음이면 null */
   crewId: ID | null;
   items: NavItem[];
 }
@@ -128,7 +128,7 @@ export function globalMenu(user: User | null): GlobalMenu {
       crewActivity: false,
       crewId: null,
       // 사용자 확정 견본: 운영 관리를 맨 앞, 이용 가이드는 맨 뒤.
-      // 커뮤니티: 담당 크루의 공지·자유게시판·Q&A(읽기 전용)와 전체 크루 게시판(글쓰기·숨김)을 한곳에서
+      // 커뮤니티: 담당 캠프의 공지·자유게시판·Q&A(읽기 전용)와 전체 캠프 게시판(글쓰기·숨김)을 한곳에서
       items: [
         { key: 'ops', label: '운영 관리', route: { screen: 'overview' }, activeOn: ['overview'] },
         {
@@ -142,10 +142,10 @@ export function globalMenu(user: User | null): GlobalMenu {
       ],
     };
   }
-  // v0.7 (사용자 확정): 커뮤니티는 '크루 활동' 펼침 안. 광고 제안 메뉴 이름은 크루원·크루장 모두 '광고 제안'
+  // v0.7 (사용자 확정): 커뮤니티는 '캠프 활동' 펼침 안. 광고 제안 메뉴 이름은 캠프원·캠프장 모두 '광고 제안'
   const offers: NavItem = { key: 'my-proposals', label: '광고 제안', route: { screen: 'my-proposals' }, activeOn: ['my-proposals'] };
   if (user?.role === 'member') {
-    // 크루 활동▾ · 광고 제안 · 내 성과 · 우수 사례 · 이용 가이드 (상단 5개)
+    // 캠프 활동▾ · 광고 제안 · 내 성과 · 우수 사례 · 이용 가이드 (상단 5개)
     return {
       crewActivity: true,
       crewId: user.crewId,
@@ -153,7 +153,7 @@ export function globalMenu(user: User | null): GlobalMenu {
     };
   }
   if (user?.role === 'leader') {
-    // 크루 활동▾(크루방·미션·커뮤니티·성과) · 광고 제안 · 우수 사례 · 이용 가이드
+    // 캠프 활동▾(캠프방·미션·커뮤니티·성과) · 광고 제안 · 우수 사례 · 이용 가이드
     return { crewActivity: true, crewId: user.crewId, items: [offers, showcases, guide] };
   }
   // 비로그인: 공개 홈 바로가기 (이번 주 미션 · 이용 방법 · 우수 사례). 헤더 오른쪽에 검정 '로그인'
@@ -167,39 +167,39 @@ export function globalMenu(user: User | null): GlobalMenu {
   };
 }
 
-/** 크루 메뉴: 크루 홈 · 미션 · 커뮤니티 (구현된 기능만, 사용자 결정으로 '소통' → '커뮤니티') */
+/** 캠프 메뉴: 캠프 홈 · 미션 · 커뮤니티 (구현된 기능만, 사용자 결정으로 '소통' → '커뮤니티') */
 export function crewMenu(crewId: ID, user?: User | null): NavItem[] {
   const items: NavItem[] = [
-    { key: 'crew-home', label: '크루방', route: { screen: 'crew', crewId }, activeOn: ['crew'] },
+    { key: 'crew-home', label: '캠프방', route: { screen: 'crew', crewId }, activeOn: ['crew'] },
     {
       key: 'crew-missions',
       label: '미션',
       route: { screen: 'missions', crewId },
       activeOn: ['missions', 'mission', 'mission-create', 'review', 'record'],
     },
-    // 2026-11-23: 자료실 (크루장·운영팀이 올린 자료)
+    // 2026-11-23: 자료실 (캠프장·운영팀이 올린 자료)
     { key: 'crew-library', label: '자료실', route: { screen: 'library', crewId }, activeOn: ['library'] },
-    // 사용자 결정: 커뮤니티 하나 안에 자유게시판 · Q&A게시판 (전체 크루 게시판은 만든 뒤 같은 줄에 더함)
+    // 사용자 결정: 커뮤니티 하나 안에 자유게시판 · Q&A게시판 (전체 캠프 게시판은 만든 뒤 같은 줄에 더함)
     { key: 'crew-community', label: '커뮤니티', route: { screen: 'community', crewId }, activeOn: ['community', 'notice', 'qna', 'board', 'board-policy'] },
   ];
-  // 5단계: 크루장의 크루 성과 관리 (크루원은 상단 '내 성과')
+  // 5단계: 캠프장의 캠프 성과 관리 (캠프원은 상단 '내 성과')
   if (user?.role === 'leader' && user.crewId === crewId) {
     items.push({ key: 'crew-performance', label: '성과', route: { screen: 'crew-performance', crewId }, activeOn: ['crew-performance'] });
   }
   return items;
 }
 
-/** 커뮤니티 안의 게시판 (탭·상단 크루 활동 펼침에서 같은 순서) */
+/** 커뮤니티 안의 게시판 (탭·상단 캠프 활동 펼침에서 같은 순서) */
 export const COMMUNITY_BOARDS = [
   { key: 'board-notice', board: 'notice', label: '공지' },
   { key: 'board-free', board: 'community', label: '자유게시판' },
   { key: 'board-qna', board: 'qna', label: 'Q&A게시판' },
 ] as const;
 
-/** E2: 커뮤니티 왼쪽 세로 메뉴 (크루 게시판 셋 + 전체 크루 게시판) */
-export const COMMUNITY_SIDE_ITEMS: { key: string; label: string }[] = [...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 크루 게시판' }];
+/** E2: 커뮤니티 왼쪽 세로 메뉴 (캠프 게시판 셋 + 전체 캠프 게시판) */
+export const COMMUNITY_SIDE_ITEMS: { key: string; label: string }[] = [...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 캠프 게시판' }];
 
-/** 화면이 속한 크루. 크루 공간이 아니면 null */
+/** 화면이 속한 캠프. 캠프 공간이 아니면 null */
 export function crewOfRoute(data: AppData, route: Route): ID | null {
   switch (route.screen) {
     case 'crew':
@@ -300,7 +300,7 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
       return data.deliverables.some((d) => d.missionId === mission.id && d.memberId === user.id && d.status === 'completed');
     }
     case 'notifications': {
-      // 시연 도구의 알림 예시 (F-11): 크루원은 본인이 받은 피드백 알림만, 미제출 안내(F-11B)는 크루장·관리자
+      // 시연 도구의 알림 예시 (F-11): 캠프원은 본인이 받은 피드백 알림만, 미제출 안내(F-11B)는 캠프장·관리자
       if (user.role === 'member' && (route.tab === 'unsubmitted' || route.missionId)) return false;
       if (route.missionId) {
         const mission = getMission(data, route.missionId);
@@ -313,7 +313,7 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
       return !!n && canViewNotification(data, user, n);
     }
     case 'community': {
-      // 관리자: 담당 크루 자유게시판을 읽기만 (크루원에게 '운영팀도 볼 수 있어요' 안내)
+      // 관리자: 담당 캠프 자유게시판을 읽기만 (캠프원에게 '운영팀도 볼 수 있어요' 안내)
       if (user.role === 'admin') {
         if (!user.managedCrewIds.includes(route.crewId) || route.writing || route.editing) return false;
         if (!route.postId) return true;
@@ -327,7 +327,7 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
       return !route.editing || (post.authorId === user.id && !post.deletedAt);
     }
     case 'notice': {
-      // E3: 관리자는 담당 크루의 공지를 크루가 보는 모습 그대로 읽기만 한다 (운영 공지 확인·크루장 공지 보기)
+      // E3: 관리자는 담당 캠프의 공지를 캠프가 보는 모습 그대로 읽기만 한다 (운영 공지 확인·캠프장 공지 보기)
       if (user.role === 'admin') {
         if (!user.managedCrewIds.includes(route.crewId) || route.writing || route.editing) return false;
         if (route.adminNoticeId) return adminNoticesForCrew(data, route.crewId).some((n) => n.id === route.adminNoticeId);

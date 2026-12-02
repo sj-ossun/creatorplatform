@@ -4,14 +4,14 @@ import { getUser } from './queries';
 import type { AppData, ID, Instant, Material, SubmittedFile, User } from './types';
 
 /**
- * 크루 자료실 (사용자 확정 견본 2026-11-23): 종류 구분 없이 제목·주차·설명. 크루장·담당 운영팀이 올리고 고치고 지운다.
+ * 캠프 자료실 (사용자 확정 견본 2026-11-23): 종류 구분 없이 제목·주차·설명. 캠프장·담당 운영팀이 올리고 고치고 지운다.
  * 파일은 한 번에 최대 3개(2026-12-01, 미션 제출과 같은 규칙), 더 많으면 ZIP 하나로. 파일·링크가 바뀌면 새 판(이전 판은 기록), 제목·설명·주차만 고치면 판 그대로.
  */
 export const MATERIAL_TITLE_MAX = 60;
 export const MATERIAL_DESC_MAX = 500;
 export const MAX_MATERIAL_FILES = MAX_SUBMIT_FILES;
 export const MATERIAL_ERR = {
-  notAllowed: '이 크루의 크루장이나 담당 운영팀만 자료를 올리고 고칠 수 있어요.',
+  notAllowed: '이 캠프의 캠프장이나 담당 운영팀만 자료를 올리고 고칠 수 있어요.',
   title: '자료 제목을 입력해 주세요.',
   titleLong: `자료 제목은 ${MATERIAL_TITLE_MAX}자 이내로 써 주세요.`,
   descLong: `설명은 ${MATERIAL_DESC_MAX}자 이내로 써 주세요.`,
@@ -128,7 +128,7 @@ export function updateMaterial(data: AppData, actorId: ID, materialId: ID, input
   return { ok: true, data: { ...data, materials: (data.materials ?? []).map((x) => (x.id === m.id ? next : x)) }, value: next };
 }
 
-/** 자료 지우기 (크루원 화면에서 사라지고 기록은 남는다) */
+/** 자료 지우기 (캠프원 화면에서 사라지고 기록은 남는다) */
 export function removeMaterial(data: AppData, actorId: ID, materialId: ID, now: Instant): CommandResult<Material> {
   const actor = getUser(data, actorId);
   const m = getMaterial(data, materialId);

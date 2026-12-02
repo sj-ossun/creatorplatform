@@ -15,24 +15,24 @@ const T0 = '2026-11-09T01:00:00.000Z';
 const u = (d: AppData, id: string) => getUser(d, id)!;
 
 describe('B-08 다른 사람의 제출물·피드백은 볼 수 없다', () => {
-  // 예시 데이터: deliverable-junho = 푸드 크루 mission-food-1, 크루원 준호의 제출(완료)
+  // 예시 데이터: deliverable-junho = 푸드 캠프 mission-food-1, 캠프원 준호의 제출(완료)
   const d = createSeed(T0);
   const del = getDeliverable(d, 'deliverable-junho')!;
 
-  it('제출한 본인·그 크루 크루장·담당 운영자만 볼 수 있다', () => {
+  it('제출한 본인·그 캠프 캠프장·담당 운영자만 볼 수 있다', () => {
     expect(canViewDeliverable(d, u(d, 'user-junho'), del)).toBe(true);
     expect(canViewDeliverable(d, u(d, 'user-jihun'), del)).toBe(true);
     expect(canViewDeliverable(d, u(d, 'user-seoyeon'), del)).toBe(true);
   });
 
-  it('같은 크루의 다른 크루원, 다른 크루 크루장·크루원은 볼 수 없다', () => {
+  it('같은 캠프의 다른 캠프원, 다른 캠프 캠프장·캠프원은 볼 수 없다', () => {
     expect(canViewDeliverable(d, u(d, 'user-minji'), del)).toBe(false);
     expect(canViewDeliverable(d, u(d, 'user-haneul'), del)).toBe(false);
     expect(canViewDeliverable(d, u(d, 'user-yujin'), del)).toBe(false);
     expect(canViewDeliverable(d, u(d, 'user-sora'), del)).toBe(false);
   });
 
-  it('주소를 직접 바꿔 넣어도 다른 크루의 미션 상세·퀵 리뷰는 열리지 않는다', () => {
+  it('주소를 직접 바꿔 넣어도 다른 캠프의 미션 상세·퀵 리뷰는 열리지 않는다', () => {
     const mission = { screen: 'mission', crewId: 'crew-food', missionId: 'mission-food-1' } as const;
     const review = { screen: 'review', crewId: 'crew-food', missionId: 'mission-food-1', memberId: 'user-junho' } as const;
     expect(canOpen(d, u(d, 'user-sora'), mission)).toBe(false);
@@ -43,7 +43,7 @@ describe('B-08 다른 사람의 제출물·피드백은 볼 수 없다', () => {
   });
 });
 
-describe('B-10 비공개 질문은 작성자·그 크루 크루장·담당 운영자만 본다', () => {
+describe('B-10 비공개 질문은 작성자·그 캠프 캠프장·담당 운영자만 본다', () => {
   const d = createSeed(T0);
   const question = (isPrivate: boolean): CommunityPost => ({
     id: 'post-test-question',
@@ -57,7 +57,7 @@ describe('B-10 비공개 질문은 작성자·그 크루 크루장·담당 운�
     private: isPrivate,
   });
 
-  it('비공개: 작성자·크루장·담당 운영자만', () => {
+  it('비공개: 작성자·캠프장·담당 운영자만', () => {
     const p = question(true);
     expect(canViewPost(d, u(d, 'user-minji'), p)).toBe(true);
     expect(canViewPost(d, u(d, 'user-jihun'), p)).toBe(true);
@@ -68,7 +68,7 @@ describe('B-10 비공개 질문은 작성자·그 크루 크루장·담당 운�
     expect(canViewPost(d, u(d, 'user-sora'), p)).toBe(false);
   });
 
-  it('공개 질문은 같은 크루가 보고, 다른 크루는 보지 못한다', () => {
+  it('공개 질문은 같은 캠프가 보고, 다른 캠프는 보지 못한다', () => {
     const p = question(false);
     expect(canViewPost(d, u(d, 'user-junho'), p)).toBe(true);
     expect(canViewPost(d, u(d, 'user-sora'), p)).toBe(false);
@@ -87,7 +87,7 @@ describe('상태 이름·문구 기준 (docs/product-rules.md, 2026-12-01 확정
 });
 
 describe('B-11 광고 제안 내부 메모는 받는 사람 화면에 나오지 않는다', () => {
-  // 받는 사람(크루원·크루장) 화면 코드. 내부 메모는 운영자 화면(features/offers/AdminOffers, features/overview)에서만 쓴다.
+  // 받는 사람(캠프원·캠프장) 화면 코드. 내부 메모는 운영자 화면(features/offers/AdminOffers, features/overview)에서만 쓴다.
   // 응답 뒤 조건 잠김은 stage6b.test.ts '응답 전까지만 수정…'이 확인한다.
   const recipientScreens = import.meta.glob(['../features/my-proposals/*.tsx', '../features/offers/OfferBits.tsx'], {
     query: '?raw',

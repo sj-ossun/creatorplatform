@@ -27,7 +27,7 @@ describe('디자인 검토 1번: 마감 지남 / 마감 임박', () => {
     expect(dueState(m, 'completed', at(11 * HOUR))).toBe(null);
   });
 
-  it('크루장 홈 미제출 카드는 지남+임박만 세고, 펼치면 둘로 나뉜다', () => {
+  it('캠프장 홈 미제출 카드는 지남+임박만 세고, 펼치면 둘로 나뉜다', () => {
     let d = createSeed(T0);
     // 마감 임박 미션 (12시간 뒤) 하나를 더한다
     d = must(createMission(d, 'user-jihun', { title: '임박 미션', criteria: '기준', format: 'link', dueLocal: toKstLocal(at(12 * HOUR)), targetIds: ['user-minji', 'user-junho'] }, at(1))).data;

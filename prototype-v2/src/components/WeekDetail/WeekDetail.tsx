@@ -8,8 +8,8 @@ import { useDirty, useStore } from '../../state/AppStore';
 import styles from './WeekDetail.module.css';
 
 /**
- * 주차 내용 펼쳐보기 (사용자 확정 견본 2026-11-23): 목표 · 진행 방식 · 미션 기준 · 크루장 한마디.
- * 쓴 항목만 보이고, 아무것도 없으면 크루원에게는 줄 자체가 없다. 크루장·담당 운영팀은 ‘내용 수정’으로 언제든 고친다.
+ * 주차 내용 펼쳐보기 (사용자 확정 견본 2026-11-23): 목표 · 진행 방식 · 미션 기준 · 캠프장 한마디.
+ * 쓴 항목만 보이고, 아무것도 없으면 캠프원에게는 줄 자체가 없다. 캠프장·담당 운영팀은 ‘내용 수정’으로 언제든 고친다.
  */
 export function WeekDetail({ crewId, n, editable = false }: { crewId: string; n: number; editable?: boolean }) {
   const { data } = useStore();
@@ -55,20 +55,20 @@ export function WeekDetail({ crewId, n, editable = false }: { crewId: string; n:
                 )}
                 {info.note && (
                   <div>
-                    <dt>크루장 한마디</dt>
+                    <dt>캠프장 한마디</dt>
                     <dd>{info.note}</dd>
                   </div>
                 )}
               </dl>
             ) : (
-              <p className={styles.empty}>아직 쓴 내용이 없어요. 쓰면 크루원 화면의 이 칸에 보여요.</p>
+              <p className={styles.empty}>아직 쓴 내용이 없어요. 쓰면 캠프원 화면의 이 칸에 보여요.</p>
             )}
             {editable && (
               <p className={styles.actions}>
                 <Button size="sm" onClick={() => setEditing(true)}>
                   내용 수정
                 </Button>
-                <span>언제든 고칠 수 있어요. 비운 항목은 크루원에게 보이지 않아요.</span>
+                <span>언제든 고칠 수 있어요. 비운 항목은 캠프원에게 보이지 않아요.</span>
               </p>
             )}
           </>
@@ -124,7 +124,7 @@ function WeekEditForm({ crewId, n, onClose }: { crewId: string; n: number; onClo
       <Field label="미션 기준" optional error={errors.criteria} multiline help="한 줄에 하나씩 써 주세요.">
         {(p) => <textarea {...p} rows={3} value={v.criteria} onChange={(e) => set({ criteria: e.target.value })} />}
       </Field>
-      <Field label="크루장 한마디" optional error={errors.note} multiline>
+      <Field label="캠프장 한마디" optional error={errors.note} multiline>
         {(p) => <textarea {...p} rows={2} value={v.note} onChange={(e) => set({ note: e.target.value })} />}
       </Field>
       <div className={styles.buttons}>
