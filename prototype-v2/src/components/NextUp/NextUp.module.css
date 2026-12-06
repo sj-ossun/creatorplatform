@@ -11,7 +11,7 @@
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .mission { color: var(--text-muted); font-size: var(--fs-meta); }
 .title { font-size: 18px; line-height: 1.4; font-weight: 720; }
-/* 캠프장 피드백·제출 내용: 회색 상자 */
+/* 크루장 피드백·제출 내용: 회색 상자 */
 .body { padding: 14px 18px; border-radius: 14px; background: var(--fill-50); color: var(--text-strong); white-space: pre-wrap; overflow-wrap: anywhere; }
 .meta { color: var(--text-muted); font-size: var(--fs-meta); }
 .action { margin-top: 8px; }

@@ -16,27 +16,27 @@ import { pageStyles as ps } from '../common/Page';
 
 const EMPTY: Record<'member' | 'leader', Record<ListFilter, { title: string; text: string }>> = {
   member: {
-    all: { title: '배정된 미션이 없어요', text: '캠프장이 미션을 등록하면 여기에 보여요.' },
+    all: { title: '배정된 미션이 없어요', text: '크루장이 미션을 등록하면 여기에 보여요.' },
     todo: { title: '지금 할 일이 없어요', text: '제출할 미션이 생기거나 피드백이 도착하면 여기에 보여요.' },
-    done: { title: '검토가 끝난 미션이 없어요', text: '캠프장이 완료 처리하면 여기에 보여요.' },
+    done: { title: '검토가 끝난 미션이 없어요', text: '크루장이 완료 처리하면 여기에 보여요.' },
   },
   leader: {
     all: { title: '아직 등록한 미션이 없어요', text: '미션을 등록하면 대상자의 내 미션에 바로 보여요.' },
-    todo: { title: '검토할 미션이 없어요', text: '캠프원이 제출하면 여기에 보여요.' },
+    todo: { title: '검토할 미션이 없어요', text: '크루원이 제출하면 여기에 보여요.' },
     done: { title: '모두 완료된 미션이 없어요', text: '대상자 전원이 완료되면 여기에 보여요.' },
   },
 };
 
 /**
  * P-03 미션 목록 — 탐색과 선택 (v0.6 02 8장). 영구 오른쪽 상세를 붙이지 않고, 고르면 P-04 독립 상세로 간다.
- * 캠프장은 표(사용자 확정: 제출 형식 열 + 목표 한 줄), 캠프원은 카드.
- * 필터(조회용): 캠프원 전체/내 할 일/완료, 캠프장 전체/검토할 미션. 기본 정렬은 최근 생성순.
+ * 크루장은 표(사용자 확정: 제출 형식 열 + 목표 한 줄), 크루원은 카드.
+ * 필터(조회용): 크루원 전체/내 할 일/완료, 크루장 전체/검토할 미션. 기본 정렬은 최근 생성순.
  * 빈 상태는 '등록·배정 없음'과 '필터 결과 없음(필터 해제)'을 구분한다.
  */
 export function MissionListPage({ crewId }: { crewId: string }) {
   const { data, user, navigate, listFilter, setListFilter } = useStore();
   const role = user.role === 'leader' ? 'leader' : 'member';
-  // 캠프장에게는 '완료' 필터가 없다. 남아 있던 값은 전체로 본다
+  // 크루장에게는 '완료' 필터가 없다. 남아 있던 값은 전체로 본다
   const filter: ListFilter = role === 'leader' && listFilter === 'done' ? 'all' : listFilter;
   const all = visibleMissions(data, user);
   const missions = filterMissions(data, user, filter);
@@ -50,7 +50,7 @@ export function MissionListPage({ crewId }: { crewId: string }) {
           <HelpTitle
             className={ps.title}
             title="미션"
-            help={`${getCrew(data, crewId)?.name} 캠프${role === 'leader' ? '에 등록한 미션이에요. 미션을 누르면 상세와 퀵 리뷰로 가요.' : '에서 나에게 배정된 미션이에요. 미션을 누르면 바로 제출할 수 있어요.'}`}
+            help={`${getCrew(data, crewId)?.name} 크루${role === 'leader' ? '에 등록한 미션이에요. 미션을 누르면 상세와 퀵 리뷰로 가요.' : '에서 나에게 배정된 미션이에요. 미션을 누르면 바로 제출할 수 있어요.'}`}
           />
         </div>
         {role === 'leader' && (
@@ -94,7 +94,7 @@ export function MissionListPage({ crewId }: { crewId: string }) {
           </div>
         ) : (
           role === 'leader' ? (
-            // 캠프장: 표 형태 목록. 미션이 늘어도 마감·상태를 한눈에 비교한다 (구조안 v0.2)
+            // 크루장: 표 형태 목록. 미션이 늘어도 마감·상태를 한눈에 비교한다 (구조안 v0.2)
             <StatusTable
               label="미션 목록"
               titleHeader="미션"

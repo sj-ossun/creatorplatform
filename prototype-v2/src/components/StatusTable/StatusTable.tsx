@@ -19,7 +19,7 @@ export interface StatusTableRow {
   sub?: ReactNode;
   cells: ReactNode[];
   counts: StatusCounts;
-  /** 같은 페이지 아래에 내용을 펼친 행 (v0.6 P-09 캠프 선택) */
+  /** 같은 페이지 아래에 내용을 펼친 행 (v0.6 P-09 크루 선택) */
   selected?: boolean;
   /** 행 끝의 보이는 행동 버튼 이름 (예: 구성원 보기). 없으면 제목 버튼만 */
   actionLabel?: string;
@@ -30,7 +30,7 @@ export interface StatusTableRow {
 }
 
 /**
- * 상태별 개수 표 (구조안 v0.2: 캠프장 미션 목록, 관리자 구성원 목록).
+ * 상태별 개수 표 (구조안 v0.2: 크루장 미션 목록, 관리자 구성원 목록).
  * 제목 | 추가 열 | 검토 대기 | 보완 요청 | 완료 | 미제출. 행을 누르면 상세로 간다.
  * 좁은 화면에서는 행이 카드처럼 쌓인다.
  */

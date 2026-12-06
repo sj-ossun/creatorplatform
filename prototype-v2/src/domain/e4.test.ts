@@ -26,11 +26,11 @@ function withMission() {
   return { d, m: r.value, due };
 }
 
-describe('E4 캠프장 미션 고치기', () => {
-  it('그 캠프 캠프장만, 제목·기준 필수, 바뀐 것이 없으면 저장하지 않는다', () => {
+describe('E4 크루장 미션 고치기', () => {
+  it('그 크루 크루장만, 제목·기준 필수, 바뀐 것이 없으면 저장하지 않는다', () => {
     const { d, m, due } = withMission();
     const same = { title: m.title, criteria: m.criteria, dueLocal: due, addTargetIds: [] };
-    expect(editMission(d, 'user-yujin', m.id, { ...same, title: 'x' }, at(2)).ok).toBe(false); // 다른 캠프 캠프장
+    expect(editMission(d, 'user-yujin', m.id, { ...same, title: 'x' }, at(2)).ok).toBe(false); // 다른 크루 크루장
     expect(editMission(d, 'user-minji', m.id, { ...same, title: 'x' }, at(2)).ok).toBe(false);
     const empty = editMission(d, 'user-jihun', m.id, { ...same, title: ' ', criteria: '' }, at(2));
     expect(!empty.ok && empty.errors.title && empty.errors.criteria).toBeTruthy();
@@ -58,13 +58,13 @@ describe('E4 캠프장 미션 고치기', () => {
     let x = must(editMission(d, 'user-jihun', m.id, { ...base, title: '메뉴 한 컷 썸네일' }, at(2))).data;
     x = must(editMission(x, 'user-jihun', m.id, { ...base, title: '메뉴 한 컷 썸네일', addTargetIds: ['user-junho', 'user-minji', 'user-sora'] }, at(3))).data;
     const mm = x.missions.find((y) => y.id === m.id)!;
-    expect(mm.targetIds).toEqual(['user-minji', 'user-junho']); // 이미 있는 사람·다른 캠프는 무시
+    expect(mm.targetIds).toEqual(['user-minji', 'user-junho']); // 이미 있는 사람·다른 크루는 무시
     const junho = inboxFor(x, u(x, 'user-junho'), at(4)).filter((i) => i.target.screen === 'mission' && 'missionId' in i.target && i.target.missionId === m.id);
     expect(junho.map((i) => [i.text, i.at])).toEqual([['새 미션 ‘메뉴 한 컷 썸네일’이 배정됐어요.', at(3)]]);
     expect(statusOf(x, m.id, 'user-junho')).toBe('not_submitted');
   });
 
-  it('캠프장만 고치기 화면을 연다', () => {
+  it('크루장만 고치기 화면을 연다', () => {
     const { d, m } = withMission();
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'mission', missionId: m.id, editing: true })).toBe(true);
     expect(canOpen(d, u(d, 'user-minji'), { screen: 'mission', missionId: m.id, editing: true })).toBe(false);

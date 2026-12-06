@@ -12,7 +12,7 @@ export function MissionCreatePage({ crewId }: { crewId: string }) {
     <div className={`${ps.screen} ${ps.reading}`}>
       <Breadcrumbs
         items={[
-          { label: `${getCrew(data, crewId)?.name} 캠프`, onClick: () => void navigate({ screen: 'crew', crewId }) },
+          { label: `${getCrew(data, crewId)?.name} 크루`, onClick: () => void navigate({ screen: 'crew', crewId }) },
           { label: '미션 목록', onClick: toList },
           { label: '새 미션' },
         ]}

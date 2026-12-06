@@ -50,7 +50,7 @@ describe('5단계 성과 계산', () => {
 });
 
 describe('5단계 기록 요청', () => {
-  it('캠프장(자기 캠프)만, 대상 게시물만, 같은 결과물 하루 한 번. 캠프원 알림함에 보인다', () => {
+  it('크루장(자기 크루)만, 대상 게시물만, 같은 결과물 하루 한 번. 크루원 알림함에 보인다', () => {
     let d = createSeed(T0);
     d.observations = [];
     const now = at(6);
@@ -85,7 +85,7 @@ describe('5단계 수익 기록', () => {
 });
 
 describe('5단계 화면 접근', () => {
-  it('내 성과는 캠프원, 캠프 성과는 그 캠프의 캠프장, 캠프장 메뉴에만 성과', () => {
+  it('내 성과는 크루원, 크루 성과는 그 크루의 크루장, 크루장 메뉴에만 성과', () => {
     const d = createSeed(T0);
     expect(canOpen(d, u(d, 'user-minji'), { screen: 'my-performance' })).toBe(true);
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'my-performance' })).toBe(false);
@@ -93,8 +93,8 @@ describe('5단계 화면 접근', () => {
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'crew-performance', crewId: 'crew-food', memberId: 'user-sora' })).toBe(false);
     expect(canOpen(d, u(d, 'user-yujin'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(false);
     expect(canOpen(d, u(d, 'user-minji'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(false);
-    expect(crewMenu('crew-food', u(d, 'user-jihun')).map((m) => m.label)).toEqual(['캠프방', '미션', '자료실', '커뮤니티', '성과']);
-    expect(crewMenu('crew-food', u(d, 'user-minji')).map((m) => m.label)).toEqual(['캠프방', '미션', '자료실', '커뮤니티']);
+    expect(crewMenu('crew-food', u(d, 'user-jihun')).map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티', '성과']);
+    expect(crewMenu('crew-food', u(d, 'user-minji')).map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티']);
     expect(globalMenu(u(d, 'user-minji')).items.map((i) => i.label)).toContain('내 성과');
   });
 

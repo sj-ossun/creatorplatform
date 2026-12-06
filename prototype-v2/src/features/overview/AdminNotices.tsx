@@ -12,7 +12,7 @@ import { pageStyles as ps } from '../common/Page';
 import styles from './Overview.module.css';
 
 /**
- * 운영 관리 › 공지 (6-C, 테스터 피드백 '관리자 공지'). 담당 캠프를 골라 올리면 그 캠프의 캠프방 공지 카드와
+ * 운영 관리 › 공지 (6-C, 테스터 피드백 '관리자 공지'). 담당 크루를 골라 올리면 그 크루의 크루방 공지 카드와
  * 구성원 알림함에 '운영 공지'로 보인다. 앱 안에서만 보이고 외부로 보내지 않는다.
  */
 export function AdminNotices() {
@@ -34,7 +34,7 @@ export function AdminNotices() {
         aria-label="운영 공지 쓰기"
         onSubmit={async (e) => {
           e.preventDefault();
-          const out = await execute((d) => createAdminNotice(d, user.id, { title, body, crewIds }, new Date().toISOString()), () => '운영 공지를 올렸어요. 고른 캠프의 캠프방과 알림함에 보여요.');
+          const out = await execute((d) => createAdminNotice(d, user.id, { title, body, crewIds }, new Date().toISOString()), () => '운영 공지를 올렸어요. 고른 크루의 크루방과 알림함에 보여요.');
           if (out.status === 'invalid') setErrors(out.errors);
           else if (out.status === 'saved') {
             setTitle('');
@@ -47,16 +47,16 @@ export function AdminNotices() {
         <Field label="제목" error={errors.title} help={`${ADMIN_NOTICE_TITLE_MAX}자 이내`}>
           {(p) => <input {...p} name="admin-notice-title" data-field="title" value={title} onChange={(e) => setTitle(e.target.value)} />}
         </Field>
-        <Field label="내용" error={errors.body} help={`${ADMIN_NOTICE_BODY_MAX}자 이내. 캠프방에서 바로 읽혀요.`} multiline>
+        <Field label="내용" error={errors.body} help={`${ADMIN_NOTICE_BODY_MAX}자 이내. 크루방에서 바로 읽혀요.`} multiline>
           {(p) => <textarea {...p} name="admin-notice-body" data-field="body" rows={4} value={body} onChange={(e) => setBody(e.target.value)} />}
         </Field>
-        <FieldGroup legend="보여줄 캠프" error={errors.crewIds} help="담당 캠프 중에서 골라요.">
+        <FieldGroup legend="보여줄 크루" error={errors.crewIds} help="담당 크루 중에서 골라요.">
           {() => (
             <div className={choiceStyles.choicesRow}>
               {user.managedCrewIds.map((id, i) => (
                 <label key={id} className={choiceStyles.choice}>
                   <input type="checkbox" data-field={i === 0 ? 'crewIds' : undefined} checked={crewIds.includes(id)} onChange={() => toggle(id)} />
-                  {getCrew(data, id)?.name} 캠프
+                  {getCrew(data, id)?.name} 크루
                 </label>
               ))}
             </div>
@@ -90,7 +90,7 @@ export function AdminNotices() {
                       <p className={styles.noticeTitle}>{n.title}</p>
                       <p>{n.body}</p>
                       <p className={ps.muted}>
-                        {n.crewIds.map((id) => `${getCrew(data, id)?.name} 캠프`).join(' · ')} · <time dateTime={n.createdAt}>{formatList(n.createdAt)}</time>
+                        {n.crewIds.map((id) => `${getCrew(data, id)?.name} 크루`).join(' · ')} · <time dateTime={n.createdAt}>{formatList(n.createdAt)}</time>
                         {n.updatedAt && (
                           <>
                             {' '}· 수정됨 <time dateTime={n.updatedAt}>{formatList(n.updatedAt)}</time>
@@ -98,14 +98,14 @@ export function AdminNotices() {
                         )}
                       </p>
                     </div>
-                    {/* E3: 올린 공지를 캠프가 보는 모습 그대로 확인하고 고친다 */}
+                    {/* E3: 올린 공지를 크루가 보는 모습 그대로 확인하고 고친다 */}
                     <div className={ps.actions}>
                       <Button
                         size="sm"
-                        aria-label={`${n.title} 캠프 화면에서 보기`}
+                        aria-label={`${n.title} 크루 화면에서 보기`}
                         onClick={() => void navigate({ screen: 'notice', crewId: n.crewIds.find((id) => user.managedCrewIds.includes(id))!, adminNoticeId: n.id })}
                       >
-                        캠프 화면에서 보기
+                        크루 화면에서 보기
                       </Button>
                       <Button size="sm" disabled={busy || editingId !== null} aria-label={`${n.title} 수정`} onClick={() => setEditingId(n.id)}>
                         수정
@@ -116,7 +116,7 @@ export function AdminNotices() {
                         disabled={busy}
                         aria-label={`${n.title} 지우기`}
                         onClick={async () => {
-                          const go = await confirm({ title: '운영 공지를 지울까요?', body: '캠프방과 알림함에서 내려가요.', stayLabel: '그대로 두기', goLabel: '지우기' });
+                          const go = await confirm({ title: '운영 공지를 지울까요?', body: '크루방과 알림함에서 내려가요.', stayLabel: '그대로 두기', goLabel: '지우기' });
                           if (go) await execute((d) => deleteAdminNotice(d, user.id, n.id, new Date().toISOString()), () => '운영 공지를 지웠어요.');
                         }}
                       >
@@ -134,7 +134,7 @@ export function AdminNotices() {
   );
 }
 
-/** 운영 공지 고치기 (E3): 제목·내용만. 저장하면 받는 캠프 알림함에 '수정' 알림이 간다 */
+/** 운영 공지 고치기 (E3): 제목·내용만. 저장하면 받는 크루 알림함에 '수정' 알림이 간다 */
 function EditNotice({ notice, onDone }: { notice: AdminNotice; onDone: () => void }) {
   const { user, execute, busy } = useStore();
   const [title, setTitle] = useState(notice.title);
@@ -148,7 +148,7 @@ function EditNotice({ notice, onDone }: { notice: AdminNotice; onDone: () => voi
       aria-label="운영 공지 고치기"
       onSubmit={async (e) => {
         e.preventDefault();
-        const out = await execute((d) => updateAdminNotice(d, user.id, notice.id, { title, body }, new Date().toISOString()), () => '운영 공지를 고쳤어요. 받는 캠프 알림함에 수정 알림이 가요.');
+        const out = await execute((d) => updateAdminNotice(d, user.id, notice.id, { title, body }, new Date().toISOString()), () => '운영 공지를 고쳤어요. 받는 크루 알림함에 수정 알림이 가요.');
         if (out.status === 'invalid') setErrors(out.errors);
         else if (out.status === 'saved') onDone();
       }}
@@ -160,7 +160,7 @@ function EditNotice({ notice, onDone }: { notice: AdminNotice; onDone: () => voi
         {(p) => <textarea {...p} name="admin-notice-edit-body" rows={3} value={body} onChange={(e) => setBody(e.target.value)} />}
       </Field>
       {errors[FORM_ERROR] && <ErrorBand>{errors[FORM_ERROR]}</ErrorBand>}
-      <p className={ps.muted}>저장하면 ‘수정됨’ 표시가 붙고, 받는 캠프 알림함에 ‘운영 공지 수정’ 알림이 가요.</p>
+      <p className={ps.muted}>저장하면 ‘수정됨’ 표시가 붙고, 받는 크루 알림함에 ‘운영 공지 수정’ 알림이 가요.</p>
       <div className={ps.actions}>
         <Button type="submit" variant="strong" busy={busy}>
           고친 내용 저장

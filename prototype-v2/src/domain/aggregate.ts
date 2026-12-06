@@ -12,7 +12,7 @@ export interface StatusCounts {
 }
 
 export interface AggregateFilter {
-  /** 없으면 데이터 전체 캠프 */
+  /** 없으면 데이터 전체 크루 */
   crewIds?: ID[];
   /** 없으면 전체 미션 */
   missionIds?: ID[];

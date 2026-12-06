@@ -20,10 +20,10 @@ import { useStore } from '../../state/AppStore';
 import styles from './CrewHome.module.css';
 
 /**
- * 캠프방 (v0.7 6.3, 사용자 확정 견본 v3).
- * 왼쪽 캠프 메뉴 카드는 앱 틀(CrewNav)이 그린다. 이 화면은 가운데 + 오른쪽 두 열:
- *   가운데: 환영 배너(캐릭터) → 공지 띠 → 이번 주 할 일(캠프원) / 미션 현황·처리할 일(캠프장) → 최근 게시물 카드
- *   오른쪽: 내 프로필(캠프원) → 진행 상황(달성률 원형 + 상태 칩 + 이번 달 마감 달력) → 내 질문(캠프원) / 캠프 성과(캠프장)
+ * 크루방 (v0.7 6.3, 사용자 확정 견본 v3).
+ * 왼쪽 크루 메뉴 카드는 앱 틀(CrewNav)이 그린다. 이 화면은 가운데 + 오른쪽 두 열:
+ *   가운데: 환영 배너(캐릭터) → 공지 띠 → 이번 주 할 일(크루원) / 미션 현황·처리할 일(크루장) → 최근 게시물 카드
+ *   오른쪽: 내 프로필(크루원) → 진행 상황(달성률 원형 + 상태 칩 + 이번 달 마감 달력) → 내 질문(크루원) / 크루 성과(크루장)
  * 주황 버튼·주황 막대는 가장 급한 할 일 하나에만. 숫자는 모두 업무 기록에서 계산한다.
  */
 export function CrewHomePage({ crewId }: { crewId: string }) {
@@ -51,7 +51,7 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
         <SubmissionCards crewId={crew.id} category={crewProfile(crew).category} />
         <PostCards crewId={crew.id} />
       </div>
-      <aside className={styles.side} aria-label={isLeader ? '캠프 진행 상황' : '내 진행 상황'}>
+      <aside className={styles.side} aria-label={isLeader ? '크루 진행 상황' : '내 진행 상황'}>
         {!isLeader && <ProfileCard />}
         <ProgressCard crewId={crew.id} now={now} />
         {isLeader ? <CrewPerformanceLink crewId={crew.id} /> : <MyQuestions crewId={crew.id} />}
@@ -60,7 +60,7 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
   );
 }
 
-/** 환영 배너: 날짜 · 카테고리 → 캠프방 이름 → 소개 → 현황 알약 4개 + 캐릭터 */
+/** 환영 배너: 날짜 · 카테고리 → 크루방 이름 → 소개 → 현황 알약 4개 + 캐릭터 */
 function Banner({ crewId, now }: { crewId: string; now: string }) {
   const { data } = useStore();
   const crew = getCrew(data, crewId)!;
@@ -81,14 +81,14 @@ function Banner({ crewId, now }: { crewId: string; now: string }) {
             </>
           )}
         </p>
-        <h1 className={styles.bannerTitle}>{crew.name} 캠프방</h1>
+        <h1 className={styles.bannerTitle}>{crew.name} 크루방</h1>
         {intro && <p className={styles.bannerIntro}>{intro}</p>}
-        <ul className={styles.facts} aria-label="캠프 현재 상황">
+        <ul className={styles.facts} aria-label="크루 현재 상황">
           <li>
-            캠프장 <b>{getUser(data, crew.leaderId)?.name}</b>
+            크루장 <b>{getUser(data, crew.leaderId)?.name}</b>
           </li>
           <li>
-            캠프원 <b className="num">{summary.members}</b>명
+            크루원 <b className="num">{summary.members}</b>명
           </li>
           <li>
             진행 중 미션 <b className="num">{summary.activeMissions}</b>개
@@ -117,7 +117,7 @@ function NoticeStrip({ crewId }: { crewId: string }) {
         <path d="M17 9a4 4 0 0 1 0 6" />
       </svg>
       {notices.length === 0 ? (
-        <p className={styles.nsEmpty}>아직 공지가 없어요. 캠프장 공지와 운영 공지가 여기에 보여요.</p>
+        <p className={styles.nsEmpty}>아직 공지가 없어요. 크루장 공지와 운영 공지가 여기에 보여요.</p>
       ) : (
         <ul className={styles.nsList} aria-label="최근 공지">
           {notices.map((n) => (
@@ -146,12 +146,12 @@ function NoticeStrip({ crewId }: { crewId: string }) {
 
 /** 할 일 한 줄의 보조 설명 */
 function taskNote(m: Mission, status: SubmissionStatus) {
-  if (status === 'revision_requested') return '캠프장 피드백을 보고 고쳐서 다시 내요';
+  if (status === 'revision_requested') return '크루장 피드백을 보고 고쳐서 다시 내요';
   return m.format === 'link' ? '영상 공유 링크 제출' : '텍스트 제출';
 }
 
 /** 2026-12-01 사용자 결정: 주차 띠를 없애고 11/21 버전 '이번 주 할 일'로 되돌림 */
-/** 캠프원 '이번 주 할 일' (v0.7 5.6): 날짜 열 · 제목 + 상태 · 버튼. 첫 줄(가장 급한 할 일)만 주황 막대와 주 버튼 */
+/** 크루원 '이번 주 할 일' (v0.7 5.6): 날짜 열 · 제목 + 상태 · 버튼. 첫 줄(가장 급한 할 일)만 주황 막대와 주 버튼 */
 function MemberTasks({ now, onAll }: { now: string; onAll: () => void }) {
   const { data, user, navigate } = useStore();
   const week = thisWeekTodo(data, user, now);
@@ -217,8 +217,8 @@ const POST_ART = [
 
 /** 최근 게시물: 그림 카드 3장 (그림은 장식) */
 /**
- * 제출물 커버 카드 (1단계, 사용자 확정 견본 2026-11-18): 캠프원 '내 제출물'(본인 것만) · 캠프장 '최근 제출물'(캠프 전체).
- * 커버는 원래 링크를 새 창으로, 제목은 캠프원은 미션 상세, 캠프장은 그 사람 퀵 리뷰로. 휴대폰은 옆으로 미는 카드.
+ * 제출물 커버 카드 (1단계, 사용자 확정 견본 2026-11-18): 크루원 '내 제출물'(본인 것만) · 크루장 '최근 제출물'(크루 전체).
+ * 커버는 원래 링크를 새 창으로, 제목은 크루원은 미션 상세, 크루장은 그 사람 퀵 리뷰로. 휴대폰은 옆으로 미는 카드.
  */
 function SubmissionCards({ crewId, category }: { crewId: string; category: string | null }) {
   const { data, user, navigate } = useStore();
@@ -329,7 +329,7 @@ function ProfileCard() {
       <h2 id="me-title" className={styles.meName}>
         {user.name}
       </h2>
-      <p className={styles.meta}>캠프원 · {getCrew(data, user.crewId)?.name} 캠프</p>
+      <p className={styles.meta}>크루원 · {getCrew(data, user.crewId)?.name} 크루</p>
       <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'my-performance' })}>
         내 성과 보기
       </button>
@@ -337,7 +337,7 @@ function ProfileCard() {
   );
 }
 
-/** 진행 상황: 달성률 원형 + 상태 칩 + 이번 달 마감 달력. 캠프원은 내 미션, 캠프장은 캠프 전체 미션 배정 */
+/** 진행 상황: 달성률 원형 + 상태 칩 + 이번 달 마감 달력. 크루원은 내 미션, 크루장은 크루 전체 미션 배정 */
 function ProgressCard({ crewId, now }: { crewId: string; now: string }) {
   const { data, user } = useStore();
   const isLeader = user.role === 'leader';
@@ -366,7 +366,7 @@ function ProgressCard({ crewId, now }: { crewId: string; now: string }) {
   return (
     <section className={styles.panel} aria-labelledby="progress-title">
       <h2 className={styles.panelTitle} id="progress-title">
-        {isLeader ? '캠프 진행 상황' : '내 진행 상황'}
+        {isLeader ? '크루 진행 상황' : '내 진행 상황'}
       </h2>
       <div className={styles.ringCard}>
         <Ring done={done} total={total} rate={rate} label={isLeader ? `미션 배정 ${total}건 중 ${done}건 완료, ${rate}%` : `미션 ${total}개 중 ${done}개 완료, ${rate}%`} />
@@ -380,7 +380,7 @@ function ProgressCard({ crewId, now }: { crewId: string; now: string }) {
             ))}
         </ul>
       </div>
-      <DueCalendar missions={open} now={now} title={isLeader ? '이번 달 캠프 마감 일정' : '이번 달 마감 일정'} />
+      <DueCalendar missions={open} now={now} title={isLeader ? '이번 달 크루 마감 일정' : '이번 달 마감 일정'} />
     </section>
   );
 }
@@ -474,7 +474,7 @@ function MyQuestions({ crewId }: { crewId: string }) {
         </button>
       </div>
       {items.length === 0 ? (
-        <p className={styles.meta}>아직 올린 질문이 없어요. 궁금한 점을 캠프장에게 물어보세요.</p>
+        <p className={styles.meta}>아직 올린 질문이 없어요. 궁금한 점을 크루장에게 물어보세요.</p>
       ) : (
         <ul className={styles.qaList} aria-label="내 질문">
           {items.map(({ post, answered }) => (
@@ -500,13 +500,13 @@ function CrewPerformanceLink({ crewId }: { crewId: string }) {
     <section className={styles.panel} aria-labelledby="crew-perf-title">
       <div className={styles.panelHead}>
         <h2 className={styles.panelTitle} id="crew-perf-title">
-          캠프 성과
+          크루 성과
         </h2>
         <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'crew-performance', crewId })}>
           성과 보기
         </button>
       </div>
-      <p className={styles.meta}>캠프원별 게시·조회수 기록과 대시보드는 성과에서 볼 수 있어요.</p>
+      <p className={styles.meta}>크루원별 게시·조회수 기록과 대시보드는 성과에서 볼 수 있어요.</p>
     </section>
   );
 }
@@ -514,7 +514,7 @@ function CrewPerformanceLink({ crewId }: { crewId: string }) {
 type TodoKind = 'review' | 'unsubmitted' | 'revision' | 'questions' | 'completed';
 
 /**
- * 캠프장 '미션 현황 · 처리할 일' (UI 개선 B → 사용자 확정 견본으로 '미션 현황'과 합침): 상태 숫자 5개
+ * 크루장 '미션 현황 · 처리할 일' (UI 개선 B → 사용자 확정 견본으로 '미션 현황'과 합침): 상태 숫자 5개
  * (검토 대기 · 미제출 · 보완 요청 · 답변 대기 · 완료). 숫자를 누르면 아래 목록이 그 상태로 좁혀진다.
  * 목록 한 줄 = 이름 · 미션(또는 질문) · 제출 차수나 마감. 줄의 버튼으로 바로 처리하러 간다.
  */
@@ -528,7 +528,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
     questions: todo.questions.length,
     completed: todo.completed.length,
   };
-  // 처음 고르는 칸: 캠프장이 할 일이 있는 칸부터
+  // 처음 고르는 칸: 크루장이 할 일이 있는 칸부터
   const [kind, setKind] = useState<TodoKind>(() => (['review', 'unsubmitted', 'questions', 'revision'] as TodoKind[]).find((k) => counts[k] > 0) ?? 'review');
   const urgent = todo.unsubmitted.filter((u) => u.group !== 'later');
   const name = (id: string) => getUser(data, id)?.name ?? '';
@@ -555,7 +555,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
         </Button>
       </div>
       <p className={styles.todoMeta}>
-        진행 중 미션 <span className="num">{activeMissions}</span>개 · 미션 배정 <span className="num">{assigned}</span>건 (캠프원 1명 × 미션 1개 = 1건)
+        진행 중 미션 <span className="num">{activeMissions}</span>개 · 미션 배정 <span className="num">{assigned}</span>건 (크루원 1명 × 미션 1개 = 1건)
       </p>
       <div className={styles.chips} role="group" aria-label="상태로 목록 좁히기">
         {chips.map((c) => (
@@ -640,7 +640,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
                   <b>
                     {name(r.memberId)} · {r.mission.title}
                   </b>
-                  <span>{kind === 'revision' ? '캠프원이 고쳐서 다시 낼 차례예요' : '검토 완료 · 미션 상세에서 우수 사례로 소개할 수 있어요'}</span>
+                  <span>{kind === 'revision' ? '크루원이 고쳐서 다시 낼 차례예요' : '검토 완료 · 미션 상세에서 우수 사례로 소개할 수 있어요'}</span>
                 </div>
                 <Button size="sm" onClick={() => void navigate({ screen: 'mission', missionId: r.mission.id })} aria-label={`${name(r.memberId)} ${r.mission.title} 미션 보기`}>
                   미션 보기

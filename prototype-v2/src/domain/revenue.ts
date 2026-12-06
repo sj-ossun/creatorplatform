@@ -1,7 +1,7 @@
 /**
  * 수익 기록 (5단계, 사용자 결정). 제안 1건에 금액 하나 + 지급 여부(지급 예정·지급 완료).
  * 관리자(그 크리에이터의 담당)만 입력한다. 진행 확정·종료된 제안에만 남긴다.
- * 캠프원은 본인 기록만 읽고, 캠프장은 볼 수 없다. 정산·지급 처리가 아니다.
+ * 크루원은 본인 기록만 읽고, 크루장은 볼 수 없다. 정산·지급 처리가 아니다.
  * 실제 운영 방식을 확인한 뒤 바뀔 수 있다.
  */
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
@@ -67,7 +67,7 @@ export interface MemberRevenueRow {
   record: RevenueRecord;
 }
 
-/** 캠프원 본인의 수익 기록 (캠프장·다른 캠프원에게는 빈 목록) */
+/** 크루원 본인의 수익 기록 (크루장·다른 크루원에게는 빈 목록) */
 export function revenuesForMember(data: AppData, viewer: User): MemberRevenueRow[] {
   if (viewer.role !== 'member') return [];
   return data.proposals
@@ -89,7 +89,7 @@ export function sumRevenue(rows: RevenueRecord[]) {
   return { paid, scheduled, total: paid + scheduled, missing };
 }
 
-/** 관리자 월별 합계 (기준일의 월, 담당 캠프 크리에이터) */
+/** 관리자 월별 합계 (기준일의 월, 담당 크루 크리에이터) */
 export function monthlyRevenue(data: AppData, admin: User): { month: string; paid: number; scheduled: number }[] {
   if (admin.role !== 'admin') return [];
   const map = new Map<string, { paid: number; scheduled: number }>();

@@ -27,20 +27,20 @@ const TABS: { key: DetailTab; label: string }[] = [
   { key: 'proposals', label: '광고·커머스 제안' },
 ];
 
-/** 관리자 화면 위치 표시: 전체 캠프 / 캠프 / 구성원 */
+/** 관리자 화면 위치 표시: 전체 크루 / 크루 / 구성원 */
 function crumbsFor(navigate: (r: Route) => Promise<boolean>, route: OverviewRoute, crewName: string, memberName?: string) {
   const items: Crumb[] = [{ label: '운영 관리', onClick: () => void navigate({ screen: 'overview', filter: route.filter }) }];
   if (memberName) {
-    items.push({ label: `${crewName} 캠프`, onClick: () => void navigate({ screen: 'overview', filter: route.filter, crewId: route.crewId }) });
+    items.push({ label: `${crewName} 크루`, onClick: () => void navigate({ screen: 'overview', filter: route.filter, crewId: route.crewId }) });
     items.push({ label: memberName });
   } else {
-    items.push({ label: `${crewName} 캠프` });
+    items.push({ label: `${crewName} 크루` });
   }
   return items;
 }
 
 /**
- * 선택한 캠프의 구성원 (v0.6 02 14장): P-09 같은 페이지 아래에 표시한다.
+ * 선택한 크루의 구성원 (v0.6 02 14장): P-09 같은 페이지 아래에 표시한다.
  * 이름 · 선택 범위의 대상·상태 · 개인 보기. 제안 건수는 개인 상세의 탭에서 본다.
  */
 export function CrewMembers({ crewId, route, filter }: { crewId: string; route: OverviewRoute; filter: AggregateFilter }) {
@@ -95,7 +95,7 @@ export function MemberDetailPage({ route }: { route: OverviewRoute }) {
       <div className={ps.detailHeader}>
         <h1 className={ps.title}>{member.name}</h1>
         <p className={ps.metaLine}>
-          <span>{crew.name} 캠프원</span>
+          <span>{crew.name} 크루원</span>
           <span>
             배정 미션 <span className="num">{all.total}</span>개
           </span>
@@ -166,7 +166,7 @@ export function PerformanceTab({ member }: { member: User }) {
   }
   return (
     <div>
-      <p className={ps.muted}>조회수는 캠프원이 직접 확인해 입력한 값이에요. 마지막 확인일을 함께 보여줘요.</p>
+      <p className={ps.muted}>조회수는 크루원이 직접 확인해 입력한 값이에요. 마지막 확인일을 함께 보여줘요.</p>
       {rows.map(({ mission, deliverable }) => {
         const post = postOf(data, deliverable!.id);
         return (

@@ -62,7 +62,7 @@
 .head > p { color: var(--text-muted); font-size: 15px; max-width: 26em; }
 .chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 
-/* 캠프원 후기 (예시) */
+/* 크루원 후기 (예시) */
 .voices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .voice { border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; }
 .voice:nth-child(1) { background: #FFE6D6; }
@@ -84,7 +84,7 @@
 .step p { font-size: 15px; color: var(--text-muted); }
 .step .chip { position: absolute; right: 18px; top: 20px; }
 
-/* 이번 주 캠프 미션 */
+/* 이번 주 크루 미션 */
 .missions { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; }
 .missions[data-n='2'] { grid-template-columns: 1.25fr 1fr; }
 .missions[data-n='1'] { grid-template-columns: minmax(0, 560px); }

@@ -85,7 +85,7 @@
 .revenueRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3) var(--space-4); align-items: start; }
 .linkBtn { padding: 0; border: 0; background: transparent; color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
 
-/* 캠프 현황 '확인할 것' (사용자 확정 견본) */
+/* 크루 현황 '확인할 것' (사용자 확정 견본) */
 .alerts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .alert { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--border-panel); border-left: 4px solid var(--neutral-900); border-radius: var(--radius-control); background: var(--bg-surface); }
 .alert[data-ok] { border-left-color: var(--border-strong); opacity: 0.65; }

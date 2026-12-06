@@ -98,7 +98,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
     const input = { missionId: mission.id, content, description, changeNote, files: files.map((f) => f.file) };
     const out = await execute(
       (d): CommandResult<unknown> => (edit ? editSubmission(d, user.id, input, new Date().toISOString()) : submit(d, user.id, input, new Date().toISOString())),
-      () => (edit ? '제출 내용을 수정했어요. 캠프장은 수정한 내용으로 검토해요.' : resubmit ? '수정본을 제출했어요.' : '제출했어요. 캠프장 검토를 기다리고 있어요.'),
+      () => (edit ? '제출 내용을 수정했어요. 크루장은 수정한 내용으로 검토해요.' : resubmit ? '수정본을 제출했어요.' : '제출했어요. 크루장 검토를 기다리고 있어요.'),
     );
     if (out.status === 'invalid') {
       setErrors(out.errors);
@@ -146,7 +146,7 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
           label="수정한 내용"
           error={errors.changeNote}
           multiline
-          help="캠프장이 이전 제출과 무엇이 달라졌는지 알 수 있게 적어 주세요."
+          help="크루장이 이전 제출과 무엇이 달라졌는지 알 수 있게 적어 주세요."
         >
           {(p) => (
             <textarea
@@ -297,13 +297,13 @@ export function SubmitForm({ mission, resubmit, onClose, inline = false, edit = 
   );
 }
 
-/** 이 캠프원이 이 미션에 마지막으로 낸 내용 (없으면 빈 값) */
+/** 이 크루원이 이 미션에 마지막으로 낸 내용 (없으면 빈 값) */
 function latestContent(data: AppData, missionId: ID, memberId: ID): string {
   const d = deliverableOf(data, missionId, memberId);
   return (d && data.versions.find((v) => v.id === d.latestVersionId)?.content) ?? '';
 }
 
-/** 이 캠프원이 이 미션에 마지막으로 낸 차수 */
+/** 이 크루원이 이 미션에 마지막으로 낸 차수 */
 function latestVersionOf(data: AppData, missionId: ID, memberId: ID) {
   const d = deliverableOf(data, missionId, memberId);
   return d ? data.versions.find((v) => v.id === d.latestVersionId) : undefined;

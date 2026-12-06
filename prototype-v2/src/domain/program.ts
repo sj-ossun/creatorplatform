@@ -3,7 +3,7 @@ import type { AppData, CrewProgram, ID, Instant, Mission, ProgramWeek, User } fr
 import type { SubmissionStatus } from './status';
 
 /**
- * 캠프 프로그램 8주 (사용자 확정 견본 2026-11-23). 주차는 한국 시간 월요일 0시에 시작한다.
+ * 크루 프로그램 8주 (사용자 확정 견본 2026-11-23). 주차는 한국 시간 월요일 0시에 시작한다.
  * 미션은 마감 일시가 들어 있는 주차에 속한다 (미션에 주차 칸을 따로 두지 않는다).
  */
 export const PROGRAM_WEEKS = 8;
@@ -29,7 +29,7 @@ export function defaultWeeks(category: string | null | undefined): ProgramWeek[]
   return topics.map((topic, i) => ({ n: i + 1, topic }));
 }
 
-/** 캠프 프로그램. 저장값이 없으면(이전 기록) 그 캠프의 첫 미션이 있는 주를 1주차로 둔다 */
+/** 크루 프로그램. 저장값이 없으면(이전 기록) 그 크루의 첫 미션이 있는 주를 1주차로 둔다 */
 export function programOf(data: AppData, crewId: ID): CrewProgram | null {
   const saved = data.programs?.find((p) => p.crewId === crewId);
   if (saved) return saved;
@@ -74,7 +74,7 @@ export interface WeekItem {
 const isTodo = (s: SubmissionStatus) => s === 'not_submitted' || s === 'revision_requested';
 
 /**
- * 캠프원의 주차별 미션. 그 주차 미션(마감 순) — 지금 주차에는 지난 주차에 남은 할 일(미제출·보완 요청)을 맨 위에 더한다.
+ * 크루원의 주차별 미션. 그 주차 미션(마감 순) — 지금 주차에는 지난 주차에 남은 할 일(미제출·보완 요청)을 맨 위에 더한다.
  */
 export function memberWeek(data: AppData, user: User, program: CrewProgram, n: number, now: Instant): WeekItem[] {
   const mine = missionsAssignedTo(data, user.id).filter((m) => m.crewId === program.crewId);
@@ -117,13 +117,13 @@ export interface WeekInput {
   note: string;
 }
 export const WEEK_ERR = {
-  notAllowed: '이 캠프의 캠프장이나 담당 운영팀만 주차 내용을 고칠 수 있어요.',
+  notAllowed: '이 크루의 크루장이나 담당 운영팀만 주차 내용을 고칠 수 있어요.',
   topic: '주차 주제를 입력해 주세요.',
   long: '항목 하나는 300자 이내로 써 주세요.',
   unchanged: '바뀐 내용이 없어요.',
 } as const;
 
-/** 주차 내용(주제·목표·진행 방식·미션 기준·캠프장 한마디) 수정. 언제든 고칠 수 있다. 비운 항목은 캠프원 화면에 보이지 않는다 */
+/** 주차 내용(주제·목표·진행 방식·미션 기준·크루장 한마디) 수정. 언제든 고칠 수 있다. 비운 항목은 크루원 화면에 보이지 않는다 */
 export function updateWeek(data: AppData, actor: User | undefined, crewId: ID, n: number, input: WeekInput): { ok: true; data: AppData; value: ProgramWeek } | { ok: false; errors: Record<string, string> } {
   const allowed = !!actor && (actor.role === 'admin' ? actor.managedCrewIds.includes(crewId) : actor.role === 'leader' && actor.crewId === crewId);
   if (!allowed) return { ok: false, errors: { _form: WEEK_ERR.notAllowed } };
@@ -151,7 +151,7 @@ export function updateWeek(data: AppData, actor: User | undefined, crewId: ID, n
   return { ok: true, data: { ...data, programs }, value: next };
 }
 
-/** 캠프장 주차 띠 칸 요약: 시작 전 · n/m 완료 · 남은 일 n · n/m 제출 · 예정 */
+/** 크루장 주차 띠 칸 요약: 시작 전 · n/m 완료 · 남은 일 n · n/m 제출 · 예정 */
 export function leaderWeekSummary(data: AppData, program: CrewProgram, n: number, now: Instant): string {
   const missions = data.missions.filter((m) => m.crewId === program.crewId && missionWeek(program, m) === n);
   if (missions.length === 0) return n > currentWeek(program, now) ? '예정' : '미션 없음';

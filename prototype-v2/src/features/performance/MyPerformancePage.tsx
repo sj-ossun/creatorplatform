@@ -61,7 +61,7 @@ export function StatTiles({ s }: { s: MemberStats }) {
 }
 
 /**
- * 캠프원 '내 성과' (5단계, 사용자 결정). 캠프 미션 결과물만 기록한다 (미션과 관계없는 콘텐츠 제외).
+ * 크루원 '내 성과' (5단계, 사용자 결정). 크루 미션 결과물만 기록한다 (미션과 관계없는 콘텐츠 제외).
  * 조회수는 직접 확인해 입력한 값이고, 수익은 관리자가 입력한 기록이다 (정산 아님).
  */
 export function MyPerformancePage() {
@@ -79,9 +79,9 @@ export function MyPerformancePage() {
 
   return (
     <div className={ps.screen}>
-      <PageHeader title="내 성과" help="캠프 미션 결과물만 기록해요. 조회수는 직접 확인해 입력한 값이에요.">
+      <PageHeader title="내 성과" help="크루 미션 결과물만 기록해요. 조회수는 직접 확인해 입력한 값이에요.">
         <span>
-          {user.name} · {getCrew(data, user.crewId)?.name} 캠프
+          {user.name} · {getCrew(data, user.crewId)?.name} 크루
         </span>
       </PageHeader>
       <StatTiles s={s} />
@@ -162,9 +162,9 @@ export function MyPerformancePage() {
           <li>게시 기록 (어디에 · 언제 · 링크)</li>
           <li>조회수 입력 (확인한 날마다)</li>
         </ol>
-        <p className={styles.cap}>조회수는 직접 확인해서 넣어요. 여러 번 넣으면 변화가 쌓여요. 캠프장이 ‘기록 요청’을 보내면 알림함에 와요.</p>
+        <p className={styles.cap}>조회수는 직접 확인해서 넣어요. 여러 번 넣으면 변화가 쌓여요. 크루장이 ‘기록 요청’을 보내면 알림함에 와요.</p>
         {rows.length === 0 ? (
-          <EmptyState title="아직 완료한 미션이 없어요">캠프장 검토가 끝나 완료된 미션이 여기에 모여요.</EmptyState>
+          <EmptyState title="아직 완료한 미션이 없어요">크루장 검토가 끝나 완료된 미션이 여기에 모여요.</EmptyState>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table} aria-label="완료한 미션">

@@ -44,20 +44,20 @@ import styles from './Community.module.css';
 const BOARD_INFO: Record<Board, { title: string; lead: string; empty: string; listLabel: string }> = {
   notice: {
     title: '공지',
-    lead: '캠프장 공지와 운영팀 공지를 모아 봐요. 운영 공지는 읽기 전용이에요. 문의는 Q&A게시판에 남겨 주세요.',
-    empty: '캠프장이나 운영팀이 공지를 올리면 여기에 보여요.',
+    lead: '크루장 공지와 운영팀 공지를 모아 봐요. 운영 공지는 읽기 전용이에요. 문의는 Q&A게시판에 남겨 주세요.',
+    empty: '크루장이나 운영팀이 공지를 올리면 여기에 보여요.',
     listLabel: '공지 목록',
   },
   community: {
     title: '자유게시판',
-    lead: '캠프원끼리 자유롭게 나누고 자랑하는 곳이에요. 우리 캠프 구성원과 담당 운영팀만 볼 수 있어요. 공지는 공지 탭에 모여요.',
-    empty: '캠프에 나누고 싶은 작업이나 소식을 올려 보세요.',
-    listLabel: '캠프 글 목록',
+    lead: '크루원끼리 자유롭게 나누고 자랑하는 곳이에요. 우리 크루 구성원과 담당 운영팀만 볼 수 있어요. 공지는 공지 탭에 모여요.',
+    empty: '크루에 나누고 싶은 작업이나 소식을 올려 보세요.',
+    listLabel: '크루 글 목록',
   },
   qna: {
     title: 'Q&A게시판',
-    lead: '캠프원이 캠프장에게 묻는 곳이에요. 우리 캠프 안에서만 보이고, 비공개 질문은 나와 캠프장·담당 관리자만 볼 수 있어요.',
-    empty: '궁금한 점을 캠프장에게 물어보세요.',
+    lead: '크루원이 크루장에게 묻는 곳이에요. 우리 크루 안에서만 보이고, 비공개 질문은 나와 크루장·담당 관리자만 볼 수 있어요.',
+    empty: '궁금한 점을 크루장에게 물어보세요.',
     listLabel: '질문 목록',
   },
 };
@@ -66,7 +66,7 @@ type BoardRoute = Extract<Route, { screen: 'community' | 'qna' | 'notice' }>;
 
 /**
  * P-08 커뮤니티 (사용자 결정): 커뮤니티 한 곳 안에 공지 · 자유게시판 · Q&A게시판 탭 (처음 여는 탭은 자유게시판).
- * 공지 탭은 캠프장 공지(댓글 가능)와 운영 공지(관리자, 읽기 전용)를 함께 보여준다. 관리자는 Q&A게시판만 읽기 전용. 목록 → 글 상세·작성·수정은 목록 자리에서 전환한다.
+ * 공지 탭은 크루장 공지(댓글 가능)와 운영 공지(관리자, 읽기 전용)를 함께 보여준다. 관리자는 Q&A게시판만 읽기 전용. 목록 → 글 상세·작성·수정은 목록 자리에서 전환한다.
  * 작성자는 자기 글·댓글을 고치고 지울 수 있다. 실시간 채팅·첨부·검색·좋아요는 없다.
  */
 export function CommunityScreen({ crewId, board = 'community' }: { crewId: string; board?: Board }) {
@@ -146,7 +146,7 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
     );
   }
 
-  // 관리자도 같은 커뮤니티 화면: 왼쪽 메뉴 맨 위에서 담당 캠프를 고르고, 캠프 안 게시판은 읽기만 한다
+  // 관리자도 같은 커뮤니티 화면: 왼쪽 메뉴 맨 위에서 담당 크루를 고르고, 크루 안 게시판은 읽기만 한다
   const admin = user.role === 'admin';
   const list =
     posts.length === 0 && adminNotices.length === 0 ? (
@@ -162,7 +162,7 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
               )
             }
           >
-            {admin ? '이 캠프에 글이 올라오면 여기에 보여요.' : info.empty}
+            {admin ? '이 크루에 글이 올라오면 여기에 보여요.' : info.empty}
           </EmptyState>
         </div>
       ) : (
@@ -220,8 +220,8 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
       <div className={ps.pageHead}>
         <div>
           <HelpTitle className={ps.title} title={admin ? '커뮤니티' : info.title} help={info.lead} />
-          {/* 관리자는 캠프 공간 밖에서 열어서 어느 캠프인지 늘 보여준다 */}
-          {admin && <p className={ps.muted}>{getCrew(data, crewId)?.name} 캠프 {info.title} · 읽기 전용</p>}
+          {/* 관리자는 크루 공간 밖에서 열어서 어느 크루인지 늘 보여준다 */}
+          {admin && <p className={ps.muted}>{getCrew(data, crewId)?.name} 크루 {info.title} · 읽기 전용</p>}
         </div>
         {canWrite && (
           <Button variant="action" onClick={() => go({ writing: true })}>
@@ -230,7 +230,7 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
         )}
         {admin && board === 'notice' && <Button onClick={() => void navigate({ screen: 'overview', view: 'notices' })}>운영 공지 쓰기</Button>}
       </div>
-      {/* v0.7: 캠프원·캠프장은 왼쪽 캠프 메뉴 카드의 '커뮤니티' 아래에서 게시판을 고른다(휴대폰은 위 칩). 관리자만 캠프 고르기 + 게시판 메뉴 */}
+      {/* v0.7: 크루원·크루장은 왼쪽 크루 메뉴 카드의 '커뮤니티' 아래에서 게시판을 고른다(휴대폰은 위 칩). 관리자만 크루 고르기 + 게시판 메뉴 */}
       {!admin && <BoardChips crewId={crewId} />}
       {admin ? (
         <SideTabs
@@ -255,21 +255,21 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
   );
 }
 
-/** 검토 2번 (사용자 확정): Q&A게시판 위 안내 상자. 캠프장에게 묻는 곳이라는 것과 전체 캠프 게시판 바로가기 */
+/** 검토 2번 (사용자 확정): Q&A게시판 위 안내 상자. 크루장에게 묻는 곳이라는 것과 전체 크루 게시판 바로가기 */
 function QnaGuide() {
   const { navigate } = useStore();
   return (
     <aside className={styles.qnaGuide} aria-label="Q&A게시판 안내">
       <p>
-        <strong>캠프장에게 묻고 싶은 건 여기에 남겨 주세요.</strong>
+        <strong>크루장에게 묻고 싶은 건 여기에 남겨 주세요.</strong>
       </p>
       <ul>
-        <li>캠프장이 답하면 알림함으로 알려 드려요.</li>
-        <li>나와 캠프장·담당 운영팀만 보게 비공개로도 물을 수 있어요.</li>
+        <li>크루장이 답하면 알림함으로 알려 드려요.</li>
+        <li>나와 크루장·담당 운영팀만 보게 비공개로도 물을 수 있어요.</li>
         <li>
-          다른 캠프와 나누고 싶은 질문은{' '}
+          다른 크루와 나누고 싶은 질문은{' '}
           <button type="button" className={styles.qnaGuideLink} onClick={() => void navigate({ screen: 'board' })}>
-            전체 캠프 게시판
+            전체 크루 게시판
           </button>
           에 남겨요.
         </li>
@@ -322,8 +322,8 @@ function BoardCrumbs({ crewId, board, current }: { crewId: string; board: Board;
     <Breadcrumbs
       items={[
         user.role === 'admin'
-          ? // 관리자도 커뮤니티로 돌아간다 (어느 캠프인지 함께)
-            { label: `커뮤니티 · ${getCrew(data, crewId)?.name} 캠프`, onClick: () => void navigate({ screen: 'community', crewId }) }
+          ? // 관리자도 커뮤니티로 돌아간다 (어느 크루인지 함께)
+            { label: `커뮤니티 · ${getCrew(data, crewId)?.name} 크루`, onClick: () => void navigate({ screen: 'community', crewId }) }
           : { label: '커뮤니티', onClick: () => void navigate({ screen: 'community', crewId }) },
         { label: BOARD_INFO[board].title, onClick: () => void navigate({ screen: board, crewId } as Route) },
         { label: current },
@@ -448,7 +448,7 @@ function CommentItem({ comment, isLeaderAnswer }: { comment: CommunityComment; i
           items={[
             <span key="n">
               <strong>{a?.name}</strong>&nbsp;{a && ROLE_LABEL[a.role]}
-              {isLeaderAnswer && <span className={styles.answerMark}>캠프장 답변</span>}
+              {isLeaderAnswer && <span className={styles.answerMark}>크루장 답변</span>}
             </span>,
             <time key="d" dateTime={comment.createdAt}>
               {formatDateOnly(comment.createdAt)}
@@ -514,7 +514,7 @@ function CommentItem({ comment, isLeaderAnswer }: { comment: CommunityComment; i
   );
 }
 
-/** 관련 미션 (디자인 6.18). 대상자·담당 캠프장만 미션명과 `미션 열기`, 그 외에는 잠금 표시 */
+/** 관련 미션 (디자인 6.18). 대상자·담당 크루장만 미션명과 `미션 열기`, 그 외에는 잠금 표시 */
 function MissionLink({ post }: { post: CommunityPost }) {
   const { data, user, navigate } = useStore();
   if (user.role === 'admin') return null;
@@ -637,7 +637,7 @@ function PostForm({ board, editing, onCancel }: { board: Board; editing?: Commun
           const errs = validateCommunityPost(d, user, v, board);
           if (Object.keys(errs).length) return { ok: false as const, errors: errs };
           return createCommunityPost(d, user.id, v, now);
-        }, () => (board === 'qna' ? '질문을 올렸어요. 캠프장이 답하면 알림함에 알려 드려요.' : '글을 올렸어요.'));
+        }, () => (board === 'qna' ? '질문을 올렸어요. 크루장이 답하면 알림함에 알려 드려요.' : '글을 올렸어요.'));
     if (out.status === 'invalid') {
       setErrors(out.errors);
       const first = ['kind', 'title', 'body', 'missionId'].find((k) => out.errors[k]);
@@ -660,7 +660,7 @@ function PostForm({ board, editing, onCancel }: { board: Board; editing?: Commun
     >
       <h1 className={ps.detailTitle}>{editing ? '글 수정' : board === 'qna' ? '질문하기' : '글 작성'}</h1>
       {board === 'community' && kinds.length > 1 && (
-        <FieldGroup legend="글 구분" error={errors.kind} help="공지는 자유게시판 맨 위와 캠프방에 강조돼요.">
+        <FieldGroup legend="글 구분" error={errors.kind} help="공지는 자유게시판 맨 위와 크루방에 강조돼요.">
           {() => (
             <div className={choiceStyles.choicesRow}>
               {kinds.map((k, i) => (
@@ -690,14 +690,14 @@ function PostForm({ board, editing, onCancel }: { board: Board; editing?: Commun
       {board === 'qna' && (
         <label className={choiceStyles.choice}>
           <input type="checkbox" name="qna-private" checked={!!v.private} onChange={(e) => update({ private: e.target.checked })} />
-          비공개 질문 (나와 캠프장·담당 관리자만 볼 수 있어요)
+          비공개 질문 (나와 크루장·담당 관리자만 볼 수 있어요)
         </label>
       )}
       <Field
         label="관련 미션"
         optional
         error={errors.missionId}
-        help="미션 대상자와 담당 캠프장만 연결된 미션을 열 수 있어요. 다른 구성원에게는 ‘대상자 전용 미션’으로 보여요."
+        help="미션 대상자와 담당 크루장만 연결된 미션을 열 수 있어요. 다른 구성원에게는 ‘대상자 전용 미션’으로 보여요."
       >
         {(p) => (
           <select {...p} data-field="missionId" name="community-mission" value={v.missionId} onChange={(e) => update({ missionId: e.target.value })}>

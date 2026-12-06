@@ -23,7 +23,7 @@
 .statNum small { font-size: 14px; font-weight: 700; margin-left: 2px; }
 .statSub { font-size: 13px; color: var(--text-muted); }
 
-/* 캠프장 미제출 펼침 */
+/* 크루장 미제출 펼침 */
 .unsubPanel { margin-top: 12px; padding: 16px 20px; border: 1px solid var(--line-200); border-radius: var(--radius-control); background: var(--white); }
 .unsubHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .unsubHead h3 { font-size: 16px; font-weight: 720; }

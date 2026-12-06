@@ -208,7 +208,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
         createdAt: at(-1 * DAY + HOUR),
       },
     ],
-    // D: 전체 캠프 게시판 예시 (가상 글)
+    // D: 전체 크루 게시판 예시 (가상 글)
     globalPosts: [
       {
         id: 'global-post-1',
@@ -255,7 +255,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
         weeks: defaultWeeks('뷰티').map((w) => (w.n === 3 ? { ...w, goal: '바르기 전·후 변화를 한 화면에서 보여줘요.', criteria: ['같은 조명·같은 각도', '전후 비교 컷 2장 이상'] } : w)),
       },
     ],
-    // 2026-11-23: 캠프 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
+    // 2026-11-23: 크루 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
     materials: [
       { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', description: '수업에서 본 구도 7가지를 정리했어요. 2쪽 예시 사진을 꼭 보세요.', files: [{ name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, { name: '예시사진_모음.zip', size: 18_874_368, ext: 'zip' }], week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },
       {
@@ -265,7 +265,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       { id: 'material-3', crewId: 'crew-food', title: '조회수 10만 떡볶이 숏폼 분석', url: 'https://example.com/case/tteokbokki', week: 2, authorId: 'user-jihun', createdAt: at(-10 * DAY) },
       { id: 'material-4', crewId: 'crew-beauty', title: '전후 비교 촬영 가이드', files: [{ name: '전후비교_가이드.pdf', size: 1_887_436, ext: 'pdf' }], week: 3, authorId: 'user-yujin', createdAt: at(-2 * DAY) },
     ],
-    // 6-C: 관리자 공지 예시 (모든 담당 캠프)
+    // 6-C: 관리자 공지 예시 (모든 담당 크루)
     adminNotices: [
       {
         id: 'admin-notice-1',
@@ -291,7 +291,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
     ],
     recordRequests: [],
     nudges: [],
-    // 6-B 광고 제안 예시 (가상): 캠프원 2명에게 보낸 제안(응답 대기, 3일 전), 캠프장에게 보낸 공동구매 제안(1일 전)
+    // 6-B 광고 제안 예시 (가상): 크루원 2명에게 보낸 제안(응답 대기, 3일 전), 크루장에게 보낸 공동구매 제안(1일 전)
     offers: [
       {
         id: 'offer-1',
@@ -312,7 +312,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
         brand: '로컬 소스 (가상)',
         product: '고추장 소스 3종',
         category: '푸드',
-        description: '소스 3종 공동구매예요. 캠프에서 진행할 캠프원을 정해 주세요.',
+        description: '소스 3종 공동구매예요. 크루에서 진행할 크루원을 정해 주세요.',
         format: 'group_buy',
         price: 200000,
         uploadOn: todayKst(at(13 * DAY)),

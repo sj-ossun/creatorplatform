@@ -1,7 +1,7 @@
 /**
- * 캠프 소통 (F-10). 게시글·댓글은 같은 캠프에 공개한다.
+ * 크루 소통 (F-10). 게시글·댓글은 같은 크루에 공개한다.
  * 개인 제출·피드백은 글에 자동으로 노출하지 않는다.
- * 관련 미션은 미션 대상자 또는 담당 캠프장만 연다 (예시 접근 범위).
+ * 관련 미션은 미션 대상자 또는 담당 크루장만 연다 (예시 접근 범위).
  */
 import { canManageMission, canWorkOnMission } from './access';
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
@@ -10,8 +10,8 @@ import type { AppData, CommunityComment, CommunityKind, CommunityPost, ID, Insta
 
 export const COMMUNITY_ERR = {
   kind: '글 구분을 고르세요.',
-  noticeNotAllowed: '공지는 캠프장만 쓸 수 있어요.',
-  questionByMember: 'Q&A게시판은 캠프원이 캠프장에게 묻는 곳이에요.',
+  noticeNotAllowed: '공지는 크루장만 쓸 수 있어요.',
+  questionByMember: 'Q&A게시판은 크루원이 크루장에게 묻는 곳이에요.',
   notAuthor: '작성자만 고치거나 지울 수 있어요.',
   answered: '답변이 달린 질문은 고칠 수 없어요. 새 질문으로 올려 주세요.',
   deleted: '삭제된 글이에요.',
@@ -19,7 +19,7 @@ export const COMMUNITY_ERR = {
   body: '본문을 입력해 주세요.',
   mission: '연결할 수 없는 미션이에요. 다른 미션을 고르거나 연결하지 마세요.',
   comment: '댓글 내용을 입력해 주세요.',
-  notAllowed: '이 캠프의 글에 참여할 수 있는 예시 사용자가 아니에요.',
+  notAllowed: '이 크루의 글에 참여할 수 있는 예시 사용자가 아니에요.',
 } as const;
 
 export interface CommunityPostInput {
@@ -31,19 +31,19 @@ export interface CommunityPostInput {
   private?: boolean;
 }
 
-/** 게시판 (사용자 결정): 공지 = 캠프장 공지(+ 운영 공지는 따로 저장), 자유게시판 = 글, Q&A게시판 = 질문 */
+/** 게시판 (사용자 결정): 공지 = 크루장 공지(+ 운영 공지는 따로 저장), 자유게시판 = 글, Q&A게시판 = 질문 */
 export type Board = 'notice' | 'community' | 'qna';
 export function boardOf(kind: CommunityKind): Board {
   if (kind === 'question') return 'qna';
   return kind === 'notice' ? 'notice' : 'community';
 }
 
-/** 캠프 소통에 참여하는 사람: 그 캠프의 캠프장·캠프원 */
+/** 크루 소통에 참여하는 사람: 그 크루의 크루장·크루원 */
 export function isCrewParticipant(user: User | undefined, crewId: ID): user is User {
   return !!user && (user.role === 'leader' || user.role === 'member') && user.crewId === crewId;
 }
 
-/** 작성자 역할·게시판별로 고를 수 있는 글 구분 (공지: 캠프장 / 자유게시판: 캠프장·캠프원 글 / Q&A: 캠프원 질문) */
+/** 작성자 역할·게시판별로 고를 수 있는 글 구분 (공지: 크루장 / 자유게시판: 크루장·크루원 글 / Q&A: 크루원 질문) */
 export function kindsFor(user: User, board: Board = 'community'): CommunityKind[] {
   if (board === 'qna') return user.role === 'member' ? ['question'] : [];
   if (board === 'notice') return user.role === 'leader' ? ['notice'] : [];
@@ -51,8 +51,8 @@ export function kindsFor(user: User, board: Board = 'community'): CommunityKind[
 }
 
 /**
- * 글을 볼 수 있는지 (6-A): 같은 캠프 공개. 비공개 질문은 작성자·그 캠프 캠프장·담당 관리자만.
- * 관리자는 담당 캠프의 QnA 를 읽기만 한다.
+ * 글을 볼 수 있는지 (6-A): 같은 크루 공개. 비공개 질문은 작성자·그 크루 크루장·담당 관리자만.
+ * 관리자는 담당 크루의 QnA 를 읽기만 한다.
  */
 export function canViewPost(_data: AppData, user: User, post: CommunityPost): boolean {
   if (user.role === 'admin') return user.managedCrewIds.includes(post.crewId);
@@ -66,7 +66,7 @@ export function postsOfBoard(data: AppData, user: User, crewId: ID, board: Board
   return postsOfCrew(data, crewId).filter((p) => boardOf(p.kind) === board && canViewPost(data, user, p));
 }
 
-/** 질문에 캠프장 답변(댓글)이 있는지 */
+/** 질문에 크루장 답변(댓글)이 있는지 */
 export function isAnswered(data: AppData, post: CommunityPost): boolean {
   const crewLeader = data.crews.find((c) => c.id === post.crewId)?.leaderId;
   return data.comments.some((c) => c.postId === post.id && !c.deletedAt && c.authorId === crewLeader);
@@ -137,14 +137,14 @@ export function commentsOf(data: AppData, postId: ID): CommunityComment[] {
   return data.comments.filter((c) => c.postId === postId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-/** 작성자가 연결할 수 있는 미션: 자기에게 보이는 같은 캠프 미션 */
+/** 작성자가 연결할 수 있는 미션: 자기에게 보이는 같은 크루 미션 */
 export function linkableMissions(data: AppData, user: User): Mission[] {
   if (user.role === 'leader') return missionsOfCrew(data, user.crewId);
   if (user.role === 'member') return missionsAssignedTo(data, user.id).filter((m) => m.crewId === user.crewId);
   return [];
 }
 
-/** 연결 미션을 열 수 있는지: 미션 대상자 또는 담당 캠프장 */
+/** 연결 미션을 열 수 있는지: 미션 대상자 또는 담당 크루장 */
 export function canOpenLinkedMission(user: User, mission: Mission): boolean {
   return canWorkOnMission(user, mission) || canManageMission(user, mission);
 }

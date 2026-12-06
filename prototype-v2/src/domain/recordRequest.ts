@@ -1,7 +1,7 @@
 /**
- * 성과 기록 요청 (5단계, 사용자 결정). 캠프장은 캠프원 성과를 보고 기록을 요청만 한다 (대신 고치지 않는다).
+ * 성과 기록 요청 (5단계, 사용자 결정). 크루장은 크루원 성과를 보고 기록을 요청만 한다 (대신 고치지 않는다).
  * 요청 대상: 게시 후 7일 넘게 성과 기록이 없는 게시물. 같은 결과물에는 하루(한국 시간) 한 번.
- * 요청은 캠프원 알림함에 '성과 기록 요청'으로 보인다.
+ * 요청은 크루원 알림함에 '성과 기록 요청'으로 보인다.
  */
 import { FORM_ERROR, type CommandResult } from './commands';
 import { observationsOf } from './performance';
@@ -11,7 +11,7 @@ import { todayKst } from './time';
 import type { AppData, ID, Instant, RecordRequest } from './types';
 
 export const REQUEST_ERR = {
-  notAllowed: '이 캠프원에게 기록을 요청할 수 있는 계정이 아니에요.',
+  notAllowed: '이 크루원에게 기록을 요청할 수 있는 계정이 아니에요.',
   notNeeded: '게시 후 7일이 넘었는데 성과 기록이 없는 결과물만 요청할 수 있어요.',
   today: '오늘 이미 요청했어요. 같은 결과물에는 하루 한 번 요청할 수 있어요.',
 } as const;

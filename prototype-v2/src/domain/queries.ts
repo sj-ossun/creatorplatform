@@ -57,22 +57,22 @@ export function getFeedback(data: AppData, id: ID): Feedback | undefined {
   return data.feedbacks.find((f) => f.id === id);
 }
 
-/** 캠프장이 관리하는 미션: 자기 캠프 미션, 최근 등록순 */
+/** 크루장이 관리하는 미션: 자기 크루 미션, 최근 등록순 */
 export function missionsOfCrew(data: AppData, crewId: ID | null): Mission[] {
   return data.missions
     .filter((m) => m.crewId === crewId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** 캠프원에게 배정된 미션: 최근 등록순 */
+/** 크루원에게 배정된 미션: 최근 등록순 */
 export function missionsAssignedTo(data: AppData, memberId: ID, now: string = new Date().toISOString()): Mission[] {
-  // 2026-11-23: 시작일 전인 미션은 캠프원에게 아직 보이지 않는다
+  // 2026-11-23: 시작일 전인 미션은 크루원에게 아직 보이지 않는다
   return data.missions
     .filter((m) => m.targetIds.includes(memberId) && (!m.startsAt || m.startsAt <= now))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** 캠프 구성원 중 캠프원(캠프장 제외) */
+/** 크루 구성원 중 크루원(크루장 제외) */
 export function crewMembers(data: AppData, crewId: ID | null): User[] {
   const crew = getCrew(data, crewId);
   if (!crew) return [];

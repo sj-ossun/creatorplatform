@@ -36,7 +36,7 @@ export interface ProposalInput {
   internalMemo: string;
 }
 
-/** 관리자가 담당 캠프의 크리에이터를 맡는지 */
+/** 관리자가 담당 크루의 크리에이터를 맡는지 */
 export function managesCreator(data: AppData, actor: User | undefined, creatorId: ID): boolean {
   const creator = getUser(data, creatorId);
   return !!actor && actor.role === 'admin' && !!creator?.crewId && actor.managedCrewIds.includes(creator.crewId);
@@ -120,7 +120,7 @@ export function changeProposalStatus(
   };
 }
 
-/** 캠프원 본인이 보는 제안 (사용자 결정): '제안 전달' 이후 상태만, 읽기 전용. 내부 메모는 넘기지 않는다 */
+/** 크루원 본인이 보는 제안 (사용자 결정): '제안 전달' 이후 상태만, 읽기 전용. 내부 메모는 넘기지 않는다 */
 export const MEMBER_VISIBLE_STATUSES: ProposalStatus[] = ['delivered', 'negotiating', 'confirmed', 'on_hold', 'closed'];
 
 export interface MemberProposalView {

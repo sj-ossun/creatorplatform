@@ -251,7 +251,7 @@
 .statusHint { font-size: var(--fs-meta); color: var(--text-muted); }
 @media (max-width: 559px) { .statusCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .statusValue { font-size: 24px; } }
 
-/* 6-C 캠프 둘러보기 (공개) */
+/* 6-C 크루 둘러보기 (공개) */
 .crewCards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
 .crewCard { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--bg-surface); border: 1px solid var(--border-panel); border-radius: var(--radius-panel); min-width: 0; }
 .crewCardHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -264,7 +264,7 @@
 .crewFacts dt { font-size: var(--fs-meta); color: var(--text-muted); }
 .crewFacts dd { margin: 0; font-weight: var(--fw-bold); color: var(--text-strong); }
 
-/* D: 로그인 홈 — 공지사항(로고 주황 테두리), 전체 캠프 게시판 | 캠프 둘러보기 */
+/* D: 로그인 홈 — 공지사항(로고 주황 테두리), 전체 크루 게시판 | 크루 둘러보기 */
 .noticeBox { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 2px solid var(--logo-orange); border-radius: var(--radius-panel); background: var(--bg-surface); }
 .noticeRows, .boardRows, .miniCrews { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .noticeRowBtn { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--touch-min); padding: var(--space-1) 0; border: 0; background: transparent; color: var(--text-strong); font: inherit; text-align: left; cursor: pointer; }

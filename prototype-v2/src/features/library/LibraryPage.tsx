@@ -15,9 +15,9 @@ import styles from './Library.module.css';
 import { ListRow, RowList } from '../../components/ListRow/ListRow';
 
 /**
- * 캠프 자료실 (사용자 확정 견본 2026-11-23).
+ * 크루 자료실 (사용자 확정 견본 2026-11-23).
  *   목록: 제목 · 형식 · 크기 · 주차 · 올린 날·사람 → 누르면 자료 보기
- *   자료 보기: 설명 · 파일(PDF·이미지는 미리보기 자리) · 이전 판. 캠프장·담당 운영팀은 수정 · 삭제
+ *   자료 보기: 설명 · 파일(PDF·이미지는 미리보기 자리) · 이전 판. 크루장·담당 운영팀은 수정 · 삭제
  *   올리기·수정: 제목 · 설명 · 파일(최대 3개, 더 많으면 ZIP) 또는 링크. 파일이 바뀌면 새 판
  * 시연용: 파일은 이름·크기만 기록한다 (실제 파일·내려받기 없음).
  */
@@ -42,7 +42,7 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
   const list = materialsOf(data, crewId);
   return (
     <div className={ps.screen}>
-      <PageHeader title="자료실" help="캠프장과 담당 운영팀이 올린 자료예요. 우리 캠프 구성원과 담당 운영팀만 볼 수 있어요.">
+      <PageHeader title="자료실" help="크루장과 담당 운영팀이 올린 자료예요. 우리 크루 구성원과 담당 운영팀만 볼 수 있어요.">
         {manage && !writing && (
           <Button variant="action" onClick={() => void navigate({ screen: 'library', crewId, week, writing: true })}>
             자료 올리기
@@ -61,7 +61,7 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
 
       <section className={styles.panel} aria-label="자료 목록">
         {list.length === 0 ? (
-          <EmptyState title="아직 올린 자료가 없어요">{manage ? '‘자료 올리기’로 강의 자료나 양식을 올려 보세요.' : '캠프장이 자료를 올리면 여기에 보여요.'}</EmptyState>
+          <EmptyState title="아직 올린 자료가 없어요">{manage ? '‘자료 올리기’로 강의 자료나 양식을 올려 보세요.' : '크루장이 자료를 올리면 여기에 보여요.'}</EmptyState>
         ) : (
           // 2026-12-01 사용자 확정 견본(안 1): 게시판형 행 + 구분선. 날짜(시간 포함)는 제목 줄 오른쪽, 올린 사람은 둘째 줄 앞에 굵게
           <div className={styles.divided}>
@@ -106,7 +106,7 @@ function MaterialDetail({ material: m, manage }: { material: Material; manage: b
   const files = materialFiles(m);
   const [preview, setPreview] = useState<string | null>(null);
   async function remove() {
-    const ok = await confirm({ title: `‘${m.title}’을 삭제할까요?`, body: '캠프원 화면에서 바로 사라져요. 기록은 남아요.', stayLabel: '그대로 두기', goLabel: '삭제' });
+    const ok = await confirm({ title: `‘${m.title}’을 삭제할까요?`, body: '크루원 화면에서 바로 사라져요. 기록은 남아요.', stayLabel: '그대로 두기', goLabel: '삭제' });
     if (!ok) return;
     const out = await execute((d) => removeMaterial(d, user.id, m.id, new Date().toISOString()), () => '자료를 삭제했어요.');
     if (out.status === 'saved') await navigate({ screen: 'library', crewId: m.crewId });

@@ -17,7 +17,7 @@
   .main { padding: var(--space-5) 16px 48px; }
 }
 
-/* v0.7 캠프 공간: 왼쪽 메뉴 카드 196px + 내용 */
+/* v0.7 크루 공간: 왼쪽 메뉴 카드 196px + 내용 */
 .crewGrid { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 28px; align-items: start; }
 .crewContent { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 @media (max-width: 767px) {

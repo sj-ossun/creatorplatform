@@ -68,9 +68,9 @@ describe('제출 파일 최대 3개 · ZIP 안내 (2026-11-23)', () => {
   });
 });
 
-describe('캠프 자료실 (2026-11-23)', () => {
+describe('크루 자료실 (2026-11-23)', () => {
   // 2026-12-01 사용자 결정으로 자료실 파일 규칙이 미션 제출과 같아짐(최대 2개·50MB → 최대 3개·파일당 20MB). 기대값을 그 규칙에 맞춤.
-  it('캠프장·담당 관리자만 올리고, 파일은 최대 3개·파일당 20MB. 다른 캠프는 보지 못한다', () => {
+  it('크루장·담당 관리자만 올리고, 파일은 최대 3개·파일당 20MB. 다른 크루는 보지 못한다', () => {
     let d = createSeed(T0);
     const no = addMaterial(d, 'user-minji', { crewId: 'crew-food', title: '자료', week: 3, files: [F('x.pdf')] }, at(1));
     expect(!no.ok && no.errors[FORM_ERROR]).toBe(MATERIAL_ERR.notAllowed);
@@ -108,7 +108,7 @@ import { missionsAssignedTo } from './queries';
 import { updateWeek, WEEK_ERR, leaderWeekSummary } from './program';
 
 describe('미션 시작일 · 시작 전에만 내용 수정 (2026-11-23)', () => {
-  it('시작 전에는 고치고, 시작 뒤에는 마감 연장·대상자 더하기만. 캠프원에게는 시작 뒤에 보인다', () => {
+  it('시작 전에는 고치고, 시작 뒤에는 마감 연장·대상자 더하기만. 크루원에게는 시작 뒤에 보인다', () => {
     let d = createSeed(T0);
     const start = toKstLocal(at(2 * DAY));
     const due = toKstLocal(at(5 * DAY));
@@ -130,7 +130,7 @@ describe('미션 시작일 · 시작 전에만 내용 수정 (2026-11-23)', () =
 });
 
 describe('주차 내용 수정 (2026-11-23)', () => {
-  it('캠프장·담당 관리자만, 비운 항목은 빠지고 기준은 한 줄에 하나', () => {
+  it('크루장·담당 관리자만, 비운 항목은 빠지고 기준은 한 줄에 하나', () => {
     const d = createSeed(T0);
     const input = { topic: '편집 리듬', goal: '컷 길이로 리듬 만들기', how: '', criteria: '- 30초 이내\n- 컷 10개 이상\n', note: '' };
     expect(updateWeek(d, u(d, 'user-minji'), 'crew-food', 4, input).ok).toBe(false);

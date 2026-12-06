@@ -16,7 +16,7 @@ import { pageStyles as ps } from '../common/Page';
 const DIRTY_KEY = 'mission-edit';
 
 /**
- * E4 미션 고치기 (캠프장). 제목·목표·기준·마감 일시를 고치고 대상자를 더한다 (빼기는 없음).
+ * E4 미션 고치기 (크루장). 제목·목표·기준·마감 일시를 고치고 대상자를 더한다 (빼기는 없음).
  * 저장하면 미션 상세로 돌아가고, 대상자 알림함에 바뀐 내용이 간다. 이전 내용은 미션 상세의 '고친 이력'에 남는다.
  */
 export function MissionEditPage({ missionId }: { missionId: string }) {
@@ -98,7 +98,7 @@ export function MissionEditPage({ missionId }: { missionId: string }) {
             {(p) => <textarea {...p} data-field="criteria" rows={5} value={values.criteria} disabled={started} onChange={(e) => update({ criteria: e.target.value })} />}
           </Field>
           {!started && mission.startsAt && (
-            <Field label="시작일" error={errors.startsAt} help="이때부터 캠프원에게 보여요. 마감보다 앞이어야 해요.">
+            <Field label="시작일" error={errors.startsAt} help="이때부터 크루원에게 보여요. 마감보다 앞이어야 해요.">
               {(p) => <input {...p} data-field="startsAt" type="datetime-local" value={values.startLocal ?? ''} onChange={(e) => update({ startLocal: e.target.value })} />}
             </Field>
           )}
@@ -118,7 +118,7 @@ export function MissionEditPage({ missionId }: { missionId: string }) {
           <FieldGroup legend="대상자 더하기" help="이미 배정된 사람은 뺄 수 없어요. 더한 사람에게는 ‘새 미션 배정’ 알림이 가요.">
             {() =>
               others.length === 0 ? (
-                <p className={ps.muted}>캠프원이 모두 대상자예요.</p>
+                <p className={ps.muted}>크루원이 모두 대상자예요.</p>
               ) : (
                 <div className={choiceStyles.choices}>
                   {others.map((m) => (

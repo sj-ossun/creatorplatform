@@ -4,7 +4,7 @@ import styles from './InternalNote.module.css';
 
 /**
  * 관리자 전용 메모 (디자인 6.14).
- * 캠프장·캠프원 화면에서는 이 컴포넌트를 렌더링하지 않는다. 가리거나 흐리게 처리하지 않는다.
+ * 크루장·크루원 화면에서는 이 컴포넌트를 렌더링하지 않는다. 가리거나 흐리게 처리하지 않는다.
  */
 export function InternalNote({ children }: { children: ReactNode }) {
   return (

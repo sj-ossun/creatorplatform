@@ -5,7 +5,7 @@ import { useStore } from '../../state/AppStore';
 import { COMMUNITY_BOARDS, crewMenu, crewOfRoute, type Route } from '../../state/routes';
 import styles from './CrewNav.module.css';
 
-/** 캠프 공간 화면이면 그 캠프 (내 캠프만). 퀵 리뷰는 넓게 쓰려고 왼쪽 메뉴 없이 연다 */
+/** 크루 공간 화면이면 그 크루 (내 크루만). 퀵 리뷰는 넓게 쓰려고 왼쪽 메뉴 없이 연다 */
 export function crewSpaceOf(data: AppData, user: User, route: Route): Crew | null {
   if (route.screen === 'review') return null;
   const onBoard = (route.screen === 'board' || route.screen === 'board-policy') && (user.role === 'member' || user.role === 'leader');
@@ -45,8 +45,8 @@ const ICON: Record<string, ReactNode> = {
 };
 
 /**
- * 캠프 메뉴 카드 (v0.7 6.3, 사용자 확정 견본): 캠프 공간 화면의 왼쪽 흰 카드.
- * 캠프 이름 · 캠프방 · 미션 · 커뮤니티(· 성과: 캠프장). 커뮤니티에 있으면 아래에 게시판 4개를 들여 쓴다.
+ * 크루 메뉴 카드 (v0.7 6.3, 사용자 확정 견본): 크루 공간 화면의 왼쪽 흰 카드.
+ * 크루 이름 · 크루방 · 미션 · 커뮤니티(· 성과: 크루장). 커뮤니티에 있으면 아래에 게시판 4개를 들여 쓴다.
  * 아래에 이용 가이드 카드. 데스크톱에서는 스크롤해도 위에 붙어 있다.
  * 767px 이하: 위쪽 가로 탭(게시판·가이드 카드는 숨김. 게시판은 커뮤니티 화면 위 칩으로).
  */
@@ -56,9 +56,9 @@ export function CrewNav({ crew }: { crew: Crew }) {
   const inCommunity = ['community', 'notice', 'qna', 'board', 'board-policy'].includes(route.screen);
   const boardCurrent = (b: string) => (b === 'global' ? route.screen === 'board' || route.screen === 'board-policy' : route.screen === b);
   return (
-    <nav className={styles.card} aria-label="캠프 메뉴">
+    <nav className={styles.card} aria-label="크루 메뉴">
       <div>
-        <p className={styles.crewName}>{crew.name} 캠프</p>
+        <p className={styles.crewName}>{crew.name} 크루</p>
         <ul className={styles.list}>
           {items.map((m) => (
             <li key={m.key}>
@@ -68,7 +68,7 @@ export function CrewNav({ crew }: { crew: Crew }) {
               </button>
               {m.key === 'crew-community' && inCommunity && (
                 <ul className={styles.subs} aria-label="커뮤니티 게시판">
-                  {[...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 캠프 게시판' }].map((b) => (
+                  {[...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 크루 게시판' }].map((b) => (
                     <li key={b.key}>
                       <button
                         type="button"
@@ -104,10 +104,10 @@ export function CrewNav({ crew }: { crew: Crew }) {
   );
 }
 
-/** 휴대폰: 커뮤니티 화면 위 게시판 칩 (옆으로 밀기). 데스크톱에서는 왼쪽 캠프 메뉴 카드에 있어서 숨긴다 */
+/** 휴대폰: 커뮤니티 화면 위 게시판 칩 (옆으로 밀기). 데스크톱에서는 왼쪽 크루 메뉴 카드에 있어서 숨긴다 */
 export function BoardChips({ crewId }: { crewId: string }) {
   const { route, navigate } = useStore();
-  const boards = [...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 캠프 게시판' }];
+  const boards = [...COMMUNITY_BOARDS.map((b) => ({ key: b.board as string, label: b.label })), { key: 'global', label: '전체 크루 게시판' }];
   const current = (b: string) => (b === 'global' ? route.screen === 'board' || route.screen === 'board-policy' : route.screen === b);
   return (
     <nav className={styles.chips} aria-label="커뮤니티 게시판 고르기">

@@ -1,6 +1,6 @@
 /**
- * 캠프방과 로그인 홈 '내 현황' (6-C, 사용자 결정·테스터 피드백 2·9번).
- * 홈은 요약 숫자만, 캠프방은 카드 단위로 미션·공지·최근 게시물·Q&A를 모아 보여준다.
+ * 크루방과 로그인 홈 '내 현황' (6-C, 사용자 결정·테스터 피드백 2·9번).
+ * 홈은 요약 숫자만, 크루방은 카드 단위로 미션·공지·최근 게시물·Q&A를 모아 보여준다.
  * 모두 업무 기록에서 계산하고 따로 저장하지 않는다.
  */
 import { adminNoticesForCrew } from './adminNotices';
@@ -51,7 +51,7 @@ export function pendingOfferCount(data: AppData, user: User): number {
   return offersReceivedBy(data, user).filter(({ offer, recipient }) => !offer.cancelledAt && !recipient.respondedAt).length;
 }
 
-/** 마감 24시간 안에 아직 첫 제출이 없는 캠프원 수 (캠프장 자기 캠프) */
+/** 마감 24시간 안에 아직 첫 제출이 없는 크루원 수 (크루장 자기 크루) */
 export function dueSoonUnsubmitted(data: AppData, crewId: ID | null, now: Instant): number {
   let n = 0;
   for (const m of missionsOfCrew(data, crewId)) {
@@ -62,7 +62,7 @@ export function dueSoonUnsubmitted(data: AppData, crewId: ID | null, now: Instan
   return n;
 }
 
-/** 캠프장 답변을 기다리는 질문 */
+/** 크루장 답변을 기다리는 질문 */
 export function unansweredQuestions(data: AppData, crewId: ID | null): CommunityPost[] {
   if (!crewId) return [];
   return postsOfCrew(data, crewId).filter((p) => p.kind === 'question' && !p.deletedAt && !isAnswered(data, p));
@@ -110,12 +110,12 @@ export function homeStatus(data: AppData, user: User, now: Instant): StatusCard[
   const recs = data.offerRecommendations.filter((r) => visible.has(r.offerId) && !r.archivedAt && r.sentMemberIds.length < r.memberIds.length).length;
   return [
     { key: 'stale-offers', label: '응답 없는 제안', value: alerts.staleOffers, unit: '건', hint: '2일 넘게 응답 없음' },
-    { key: 'delayed', label: '검토 지연 캠프', value: alerts.delayed.crewIds.length, unit: '곳', hint: '2일 넘게 검토 대기' },
-    { key: 'recommend', label: '추천 도착', value: recs, unit: '건', hint: '캠프장이 추천한 캠프원' },
+    { key: 'delayed', label: '검토 지연 크루', value: alerts.delayed.crewIds.length, unit: '곳', hint: '2일 넘게 검토 대기' },
+    { key: 'recommend', label: '추천 도착', value: recs, unit: '건', hint: '크루장이 추천한 크루원' },
   ];
 }
 
-/** 검토 1번: 캠프장 홈 '미제출' 카드 펼침. 마감 지남(이미 늦음) / 마감 임박(24시간 안, 재촉 알림 대상) */
+/** 검토 1번: 크루장 홈 '미제출' 카드 펼침. 마감 지남(이미 늦음) / 마감 임박(24시간 안, 재촉 알림 대상) */
 export function urgentUnsubmitted(data: AppData, crewId: ID | null, now: Instant): { late: LeaderTodo['unsubmitted']; soon: LeaderTodo['unsubmitted'] } {
   if (!crewId) return { late: [], soon: [] };
   const rows = leaderTodo(data, crewId, now).unsubmitted;
@@ -129,23 +129,23 @@ export interface RoomNotice {
   body?: string;
   at: Instant;
   postId?: ID;
-  /** 작성자 표시: 캠프장 이름 또는 '운영팀' */
+  /** 작성자 표시: 크루장 이름 또는 '운영팀' */
   by: string;
 }
 
-/** 캠프방 공지 카드: 캠프장 공지와 운영(관리자) 공지를 최신순으로 */
+/** 크루방 공지 카드: 크루장 공지와 운영(관리자) 공지를 최신순으로 */
 export function roomNotices(data: AppData, crewId: ID, limit = 3): RoomNotice[] {
   const crew: RoomNotice[] = postsOfCrew(data, crewId)
     .filter((p) => p.kind === 'notice' && !p.deletedAt)
-    .map((p) => ({ id: p.id, source: 'crew', title: p.title, at: p.createdAt, postId: p.id, by: `${getUser(data, p.authorId)?.name ?? ''} 캠프장` }));
+    .map((p) => ({ id: p.id, source: 'crew', title: p.title, at: p.createdAt, postId: p.id, by: `${getUser(data, p.authorId)?.name ?? ''} 크루장` }));
   const admin: RoomNotice[] = adminNoticesForCrew(data, crewId).map((n) => ({ id: n.id, source: 'admin', title: n.title, body: n.body, at: n.createdAt, by: '운영팀' }));
   return [...crew, ...admin].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
 
-/** E3: 관리자 홈 공지사항. 담당 캠프 전체의 운영 공지 + 캠프장 공지 최신순 (어느 캠프인지 함께) */
+/** E3: 관리자 홈 공지사항. 담당 크루 전체의 운영 공지 + 크루장 공지 최신순 (어느 크루인지 함께) */
 export interface AdminHomeNotice extends RoomNotice {
   crewLabel: string;
-  /** 캠프가 보는 공지 화면으로 열 캠프 */
+  /** 크루가 보는 공지 화면으로 열 크루 */
   crewId: ID;
 }
 
@@ -154,7 +154,7 @@ export function adminHomeNotices(data: AppData, admin: User, limit = 2): AdminHo
   const crew: AdminHomeNotice[] = admin.managedCrewIds.flatMap((crewId) =>
     postsOfCrew(data, crewId)
       .filter((p) => p.kind === 'notice' && !p.deletedAt)
-      .map((p) => ({ id: p.id, source: 'crew' as const, title: p.title, at: p.createdAt, postId: p.id, by: `${getUser(data, p.authorId)?.name ?? ''} 캠프장`, crewId, crewLabel: crewName(crewId) })),
+      .map((p) => ({ id: p.id, source: 'crew' as const, title: p.title, at: p.createdAt, postId: p.id, by: `${getUser(data, p.authorId)?.name ?? ''} 크루장`, crewId, crewLabel: crewName(crewId) })),
   );
   const ops: AdminHomeNotice[] = data.adminNotices
     .filter((n) => !n.deletedAt && n.crewIds.some((id) => admin.managedCrewIds.includes(id)))
@@ -169,7 +169,7 @@ export interface RoomSummary {
   members: number;
   activeMissions: number;
   dueThisWeek: number;
-  /** 캠프 전체 미션 배정 상태 (단위: 건) */
+  /** 크루 전체 미션 배정 상태 (단위: 건) */
   counts: StatusCounts;
 }
 
@@ -192,7 +192,7 @@ export function recentPosts(data: AppData, user: User, crewId: ID, limit = 3): C
     .slice(0, limit);
 }
 
-/** Q&A 카드: 캠프원은 내 질문, 캠프장은 답변을 기다리는 질문 */
+/** Q&A 카드: 크루원은 내 질문, 크루장은 답변을 기다리는 질문 */
 export function roomQuestions(data: AppData, user: User, crewId: ID, limit = 3): { post: CommunityPost; answered: boolean }[] {
   const posts =
     user.role === 'leader'
@@ -217,8 +217,8 @@ export interface CrewBrowseItem {
 }
 
 /**
- * 공개 홈 '캠프 둘러보기' (6-C, 사용자 결정): 가입 버튼 없는 소개만. 캠프장 이름·캠프원 개인 정보는 넣지 않는다.
- * 소개·키워드는 관리자만 고치고, 숫자는 실제 기록에서 계산한다 (캠프원 수 공개는 사용자 결정).
+ * 공개 홈 '크루 둘러보기' (6-C, 사용자 결정): 가입 버튼 없는 소개만. 크루장 이름·크루원 개인 정보는 넣지 않는다.
+ * 소개·키워드는 관리자만 고치고, 숫자는 실제 기록에서 계산한다 (크루원 수 공개는 사용자 결정).
  */
 export function crewBrowse(data: AppData, now: Instant): CrewBrowseItem[] {
   const month = todayKst(now).slice(0, 7);
@@ -235,11 +235,11 @@ export function crewBrowse(data: AppData, now: Instant): CrewBrowseItem[] {
 }
 
 /**
- * 캠프장 '처리할 일' (UI 개선 B, 사용자 확정 · Linear 상태별 목록 참고).
+ * 크루장 '처리할 일' (UI 개선 B, 사용자 확정 · Linear 상태별 목록 참고).
  * 여러 미션을 한 목록에 모은다. 단위는 사람(미션 배정 한 건 = 한 줄).
  *   검토 대기: 오래 기다린 순. 2일 넘으면 '오래 기다림'
  *   미제출: 아직 첫 제출이 없는 사람 모두. 마감 지남 → 24시간 안 → 마감 전으로 묶는다
- *   답변 대기: 캠프장 댓글이 아직 없는 Q&A 질문 (답변 완료 = 캠프장 댓글 1개 이상, 사용자 확정)
+ *   답변 대기: 크루장 댓글이 아직 없는 Q&A 질문 (답변 완료 = 크루장 댓글 1개 이상, 사용자 확정)
  */
 export type DueGroup = 'overdue' | 'soon' | 'later';
 export const DUE_GROUP_LABEL: Record<DueGroup, string> = { overdue: '마감 지남', soon: '마감 24시간 안', later: '마감 전' };
@@ -248,7 +248,7 @@ export interface LeaderTodo {
   reviews: { mission: Mission; memberId: ID; versionNumber: number; submittedAt: Instant; waitingLong: boolean }[];
   unsubmitted: { mission: Mission; memberId: ID; group: DueGroup }[];
   questions: CommunityPost[];
-  /** E5 합침: 보완 요청을 받고 아직 다시 내지 않은 사람 (캠프원 차례, 현황으로 보여준다) */
+  /** E5 합침: 보완 요청을 받고 아직 다시 내지 않은 사람 (크루원 차례, 현황으로 보여준다) */
   revisions: { mission: Mission; memberId: ID }[];
   /** E5 합침: 완료 (우수 사례 소개로 이어진다) */
   completed: { mission: Mission; memberId: ID }[];
@@ -288,7 +288,7 @@ export function leaderTodo(data: AppData, crewId: ID, now: Instant): LeaderTodo 
 
 /**
  * 제출물 커버 카드 (1단계, 사용자 확정 견본 2026-11-18). 최근 제출 순.
- * 캠프원은 본인 것만(다른 캠프원의 검토용 제출물은 보지 않는다는 규칙 그대로), 캠프장은 캠프 전체.
+ * 크루원은 본인 것만(다른 크루원의 검토용 제출물은 보지 않는다는 규칙 그대로), 크루장은 크루 전체.
  */
 export interface RecentSubmission {
   deliverable: Deliverable;

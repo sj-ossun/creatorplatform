@@ -38,13 +38,13 @@ type BoardRoute = Extract<Route, { screen: 'board' }>;
 const REASONS = Object.keys(REPORT_REASON_LABEL) as ReportReason[];
 
 /**
- * 전체 캠프 게시판 (UI 개선 D, 사용자 확정). 캠프원·캠프장은 커뮤니티의 넷째 탭으로, 관리자는 상단 메뉴로 들어온다.
+ * 전체 크루 게시판 (UI 개선 D, 사용자 확정). 크루원·크루장은 커뮤니티의 넷째 탭으로, 관리자는 상단 메뉴로 들어온다.
  * 목록 → 글 상세·쓰기·고치기는 목록 자리에서 전환한다. 말머리 없이 '질문이에요' 표시만 둔다.
  */
 export function BoardScreen() {
   const { data, user, route, navigate } = useStore();
   const r = route as BoardRoute;
-  // 관리자: 다른 게시판으로 갈 때 열 캠프 (왼쪽 메뉴 맨 위에서 고른다)
+  // 관리자: 다른 게시판으로 갈 때 열 크루 (왼쪽 메뉴 맨 위에서 고른다)
   const [adminCrew, setAdminCrew] = useState(user.managedCrewIds[0] ?? '');
   const go = (patch: Partial<BoardRoute> = {}) => void navigate({ screen: 'board', ...patch });
   const posts = boardPosts(data, user, !!r.questionsOnly);
@@ -86,8 +86,8 @@ export function BoardScreen() {
         <div>
           <HelpTitle
             className={ps.title}
-            title={user.role === 'admin' && crewTabs ? '커뮤니티' : '전체 캠프 게시판'}
-            help="모든 캠프의 캠프원·캠프장과 운영팀이 함께 보는 게시판이에요. 캠프 안 글(공지·자유게시판·Q&A)은 여기에 섞이지 않아요."
+            title={user.role === 'admin' && crewTabs ? '커뮤니티' : '전체 크루 게시판'}
+            help="모든 크루의 크루원·크루장과 운영팀이 함께 보는 게시판이에요. 크루 안 글(공지·자유게시판·Q&A)은 여기에 섞이지 않아요."
           />
         </div>
         <Button variant="action" onClick={() => go({ writing: true })}>
@@ -135,12 +135,12 @@ function BoardList({ posts, questionsOnly }: { posts: GlobalPost[]; questionsOnl
               title={r.questionsOnly ? '아직 올라온 질문이 없어요' : '아직 올라온 글이 없어요'}
               action={<Button onClick={() => go({ writing: true })}>글쓰기</Button>}
             >
-              다른 캠프와 나누고 싶은 팁이나 궁금한 점을 올려 보세요.
+              다른 크루와 나누고 싶은 팁이나 궁금한 점을 올려 보세요.
             </EmptyState>
           </div>
         ) : (
           <div className={ps.panel}>
-            <RowList label="전체 캠프 게시판 글 목록">
+            <RowList label="전체 크루 게시판 글 목록">
               {posts.map((p) => {
                 const count = data.globalComments.filter((c) => c.postId === p.id && !c.deletedAt && !c.hidden).length;
                 return (
@@ -170,7 +170,7 @@ function BoardList({ posts, questionsOnly }: { posts: GlobalPost[]; questionsOnl
 
 function BoardCrumbs({ current }: { current: string }) {
   const { navigate } = useStore();
-  return <Breadcrumbs items={[{ label: '전체 캠프 게시판', onClick: () => void navigate({ screen: 'board' }) }, { label: current }]} />;
+  return <Breadcrumbs items={[{ label: '전체 크루 게시판', onClick: () => void navigate({ screen: 'board' }) }, { label: current }]} />;
 }
 
 function PostForm({ editing, onDone }: { editing?: GlobalPost; onDone: (id?: string) => void }) {
@@ -189,13 +189,13 @@ function PostForm({ editing, onDone }: { editing?: GlobalPost; onDone: (id?: str
     <form
       className={ps.form}
       noValidate
-      aria-label={editing ? '글 고치기' : '전체 캠프 게시판 글쓰기'}
+      aria-label={editing ? '글 고치기' : '전체 크루 게시판 글쓰기'}
       onSubmit={async (e) => {
         e.preventDefault();
         const now = new Date().toISOString();
         const out = await execute(
           (d) => (editing ? updateGlobalPost(d, user.id, editing.id, { title, body, question }, now) : createGlobalPost(d, user.id, { title, body, question, agree }, now)),
-          () => (editing ? '글을 고쳤어요.' : '글을 올렸어요. 모든 캠프가 볼 수 있어요.'),
+          () => (editing ? '글을 고쳤어요.' : '글을 올렸어요. 모든 크루가 볼 수 있어요.'),
         );
         if (out.status === 'invalid') setErrors(out.errors);
         else if (out.status === 'saved') {
@@ -219,7 +219,7 @@ function PostForm({ editing, onDone }: { editing?: GlobalPost; onDone: (id?: str
           {() => (
             <label className={choiceStyles.choice}>
               <input type="checkbox" data-field="agree" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-              전체 캠프 게시판 운영 정책을 읽었고 지킬게요
+              전체 크루 게시판 운영 정책을 읽었고 지킬게요
             </label>
           )}
         </FieldGroup>

@@ -93,7 +93,7 @@ function OffersList() {
                       </td>
                       <td>{PROPOSAL_KIND_LABEL[o.format]}</td>
                       <td>
-                        {o.recipientType === 'leader' ? '캠프장' : '캠프원'} {recs.length}명
+                        {o.recipientType === 'leader' ? '크루장' : '크루원'} {recs.length}명
                       </td>
                       <td>
                         수락 {acc} · 거절 {dec} · 대기 {wait}
@@ -263,13 +263,13 @@ function OfferForm({ editId, presetRecipientId }: { editId?: string; presetRecip
       ) : (
         <section className={styles.panel} aria-label="받는 사람">
           <h3 className={styles.panelTitle}>받는 사람</h3>
-          <FieldGroup legend="누구에게" help="캠프원과 캠프장을 한 제안에 섞지 않아요. 받는 사람마다 따로 수락·거절해요.">
+          <FieldGroup legend="누구에게" help="크루원과 크루장을 한 제안에 섞지 않아요. 받는 사람마다 따로 수락·거절해요.">
             {() => (
               <div className={choiceStyles.choicesRow}>
                 {(['member', 'leader'] as const).map((t) => (
                   <label key={t} className={choiceStyles.choice}>
                     <input type="radio" name="offer-recipient-type" checked={v.recipientType === t} onChange={() => set({ recipientType: t, recipientIds: [] })} />
-                    {t === 'member' ? '캠프원 (여러 명 가능)' : '캠프장 (여러 명 가능)'}
+                    {t === 'member' ? '크루원 (여러 명 가능)' : '크루장 (여러 명 가능)'}
                   </label>
                 ))}
               </div>
@@ -337,13 +337,13 @@ function OfferDetail({ offerId }: { offerId: string }) {
         ? [
             {
               at: r.respondedAt,
-              text: `${name(r.userId)} · ${r.respondedVersion && offer.revisions?.length ? `${r.respondedVersion}번째 조건에 ` : ''}${r.response === 'accepted' ? '수락' : `거절 (${DECLINE_REASON_LABEL[r.declineReason!]}${r.declineNote ? `: ${r.declineNote}` : ''})`}${r.proxyMemberIds?.length ? ` · 진행 캠프원 ${r.proxyMemberIds.map(name).join(', ')}` : ''}`,
+              text: `${name(r.userId)} · ${r.respondedVersion && offer.revisions?.length ? `${r.respondedVersion}번째 조건에 ` : ''}${r.response === 'accepted' ? '수락' : `거절 (${DECLINE_REASON_LABEL[r.declineReason!]}${r.declineNote ? `: ${r.declineNote}` : ''})`}${r.proxyMemberIds?.length ? ` · 진행 크루원 ${r.proxyMemberIds.map(name).join(', ')}` : ''}`,
             },
           ]
         : []),
     ]),
-    ...forwards.map((f) => ({ at: f.createdAt, text: `${name(f.leaderId)} 캠프장 · ${f.memberIds.map(name).join(', ')}에게 ${withRo(f.channel)} 전달${f.memo ? ` (${f.memo})` : ''}` })),
-    ...recommendations.map((r) => ({ at: r.createdAt, text: `${name(r.leaderId)} 캠프장 · ${r.memberIds.map(name).join(', ')} 추천` })),
+    ...forwards.map((f) => ({ at: f.createdAt, text: `${name(f.leaderId)} 크루장 · ${f.memberIds.map(name).join(', ')}에게 ${withRo(f.channel)} 전달${f.memo ? ` (${f.memo})` : ''}` })),
+    ...recommendations.map((r) => ({ at: r.createdAt, text: `${name(r.leaderId)} 크루장 · ${r.memberIds.map(name).join(', ')} 추천` })),
     ...(offer.cancelledAt ? [{ at: offer.cancelledAt, text: `${name(offer.cancelledBy!)} · 제안 취소` }] : []),
   ].sort((a, b) => a.at.localeCompare(b.at));
 
@@ -355,7 +355,7 @@ function OfferDetail({ offerId }: { offerId: string }) {
           {offer.brand} · {offer.product} {offer.cancelledAt && <span className={styles.pill} data-r="cancelled">취소됨</span>}
         </h2>
         <p className={styles.meta}>
-          <OfferTags offer={offer} /> 단가 {won(offer.price)} · {offer.recipientType === 'leader' ? '캠프장' : '캠프원'}에게 · {formatList(offer.createdAt)} 보냄
+          <OfferTags offer={offer} /> 단가 {won(offer.price)} · {offer.recipientType === 'leader' ? '크루장' : '크루원'}에게 · {formatList(offer.createdAt)} 보냄
         </p>
       </div>
       {stale.map((r) => (
@@ -466,7 +466,7 @@ function OfferDetail({ offerId }: { offerId: string }) {
       {recommendations.length > 0 && (
         <section className={styles.panel} aria-labelledby="offer-rec-title">
           <h3 className={styles.panelTitle} id="offer-rec-title">
-            캠프장 추천
+            크루장 추천
           </h3>
           {recommendations.map((rc) => (
             <RecommendationItem key={rc.id} offer={offer} rc={rc} />
@@ -485,18 +485,18 @@ function RecommendationItem({ offer, rc }: { offer: Offer; rc: OfferRecommendati
   const [err, setErr] = useState<string | undefined>();
   const name = (id: string) => getUser(data, id)?.name ?? '';
   return (
-    <div className={styles.card} data-dim={rc.archivedAt || open.length === 0 || undefined} aria-label={`${name(rc.leaderId)} 캠프장 추천`}>
+    <div className={styles.card} data-dim={rc.archivedAt || open.length === 0 || undefined} aria-label={`${name(rc.leaderId)} 크루장 추천`}>
       <p>
-        <strong>{name(rc.leaderId)} 캠프장</strong> → {rc.memberIds.map(name).join(', ')} 추천 · “{rc.reason}” · {formatList(rc.createdAt)}
+        <strong>{name(rc.leaderId)} 크루장</strong> → {rc.memberIds.map(name).join(', ')} 추천 · “{rc.reason}” · {formatList(rc.createdAt)}
       </p>
       {rc.sentMemberIds.length > 0 && <p className={styles.cap}>보냄: {rc.sentMemberIds.map(name).join(', ')}</p>}
       {rc.archivedAt ? (
         <p className={styles.cap}>보관한 추천이에요.</p>
       ) : open.length === 0 ? (
-        <p className={styles.cap}>추천받은 캠프원 모두에게 보냈어요.</p>
+        <p className={styles.cap}>추천받은 크루원 모두에게 보냈어요.</p>
       ) : (
         <>
-          <div className={styles.chips} role="group" aria-label="보낼 캠프원">
+          <div className={styles.chips} role="group" aria-label="보낼 크루원">
             {open.map((id) => (
               <label key={id} className={styles.chip}>
                 <input type="checkbox" checked={pick.includes(id)} onChange={(e) => setPick(e.target.checked ? [...pick, id] : pick.filter((x) => x !== id))} />
@@ -514,13 +514,13 @@ function RecommendationItem({ offer, rc }: { offer: Offer; rc: OfferRecommendati
                 if (out.status === 'invalid') setErr(Object.values(out.errors)[0]);
               }}
             >
-              고른 캠프원에게 이 제안 보내기 ({pick.length}명)
+              고른 크루원에게 이 제안 보내기 ({pick.length}명)
             </Button>
             <Button disabled={busy} onClick={() => void execute((d) => archiveRecommendation(d, user.id, rc.id, new Date().toISOString()), () => '추천을 보관했어요.')}>
               추천 보관
             </Button>
           </div>
-          <p className={styles.cap}>관리자가 확인한 뒤 보내요. 추천만으로는 캠프원에게 아무것도 가지 않아요.</p>
+          <p className={styles.cap}>관리자가 확인한 뒤 보내요. 추천만으로는 크루원에게 아무것도 가지 않아요.</p>
         </>
       )}
     </div>
@@ -528,8 +528,8 @@ function RecommendationItem({ offer, rc }: { offer: Offer; rc: OfferRecommendati
 }
 
 /**
- * 받는 사람 고르기 (사용자 확정): 캠프를 펼쳐 그 캠프의 캠프원을 고르고, 고른 사람은 아래에 모인다.
- * 캠프장에게 보낼 때는 캠프를 체크하면 그 캠프의 캠프장이 선택된다.
+ * 받는 사람 고르기 (사용자 확정): 크루를 펼쳐 그 크루의 크루원을 고르고, 고른 사람은 아래에 모인다.
+ * 크루장에게 보낼 때는 크루를 체크하면 그 크루의 크루장이 선택된다.
  */
 function RecipientPicker({
   type,
@@ -566,16 +566,16 @@ function RecipientPicker({
         {onToggleCategory && (
           <label className={choiceStyles.choice}>
             <input type="checkbox" checked={categoryOn} onChange={onToggleCategory} />
-            카테고리 ‘{categoryName}’ 캠프만 보기
+            카테고리 ‘{categoryName}’ 크루만 보기
           </label>
         )}
         <label className={styles.search}>
-          <span className="sr-only">캠프 검색</span>
-          <input type="search" placeholder="캠프 이름 검색" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="sr-only">크루 검색</span>
+          <input type="search" placeholder="크루 이름 검색" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
       </div>
-      {crews.length === 0 && <p className={ps.muted}>고를 수 있는 캠프가 없어요. 카테고리 거르기를 꺼 보세요.</p>}
-      <ul className={styles.crewList} aria-label={type === 'member' ? '캠프별 캠프원' : '캠프별 캠프장'}>
+      {crews.length === 0 && <p className={ps.muted}>고를 수 있는 크루가 없어요. 카테고리 거르기를 꺼 보세요.</p>}
+      <ul className={styles.crewList} aria-label={type === 'member' ? '크루별 크루원' : '크루별 크루장'}>
         {crews.map((c) => {
           if (type === 'leader') {
             const leader = getUser(data, c.leaderId);
@@ -585,7 +585,7 @@ function RecipientPicker({
                 <label className={styles.crewHead}>
                   <input type="checkbox" checked={value.includes(leader.id)} onChange={(e) => toggle(leader.id, e.target.checked)} />
                   <span>
-                    <strong>{c.name} 캠프</strong> · 캠프장 {leader.name}
+                    <strong>{c.name} 크루</strong> · 크루장 {leader.name}
                   </span>
                   {c.category && <span className={styles.cat}>{c.category}</span>}
                 </label>
@@ -605,21 +605,21 @@ function RecipientPicker({
                 onClick={() => setOpen(isOpen ? open.filter((x) => x !== c.id) : [...open, c.id])}
               >
                 <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
-                <strong>{c.name} 캠프</strong>
+                <strong>{c.name} 크루</strong>
                 <span className={ps.muted}>
-                  캠프원 {ms.length}명{chosen > 0 ? ` · ${chosen}명 고름` : ''}
+                  크루원 {ms.length}명{chosen > 0 ? ` · ${chosen}명 고름` : ''}
                 </span>
                 {c.category && <span className={styles.cat}>{c.category}</span>}
               </button>
               {isOpen && (
-                <div className={styles.crewBody} role="group" aria-label={`${c.name} 캠프원`}>
+                <div className={styles.crewBody} role="group" aria-label={`${c.name} 크루원`}>
                   <label className={styles.chip}>
                     <input
                       type="checkbox"
                       checked={all}
                       onChange={(e) => onChange(e.target.checked ? [...new Set([...value, ...ms.map((m) => m.id)])] : value.filter((x) => !ms.some((m) => m.id === x)))}
                     />
-                    이 캠프 전체 선택
+                    이 크루 전체 선택
                   </label>
                   {ms.map((m) => (
                     <label key={m.id} className={styles.chip}>

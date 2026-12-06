@@ -45,7 +45,7 @@ describe('검토 전 제출물 수정 (2026-11-18 확정)', () => {
     const r = editSubmission(d, 'user-minji', { missionId: mission.id, content: L2, description: '', changeNote: '' }, at(4 * DAY));
     expect(!r.ok && r.errors[FORM_ERROR]).toBe(EDIT_ERR.late);
   });
-  it('캠프장이 처리하면 고칠 수 없고, 다른 사람은 고칠 수 없다', () => {
+  it('크루장이 처리하면 고칠 수 없고, 다른 사람은 고칠 수 없다', () => {
     const { d, mission } = submitted();
     const v = versionsOf(d, deliverableOf(d, mission.id, 'user-minji')!.id)[0];
     const done = must(review(d, 'user-jihun', { deliverableId: v.deliverableId, versionId: v.id, result: 'completed', comment: '' }, at(40))).data;
@@ -54,7 +54,7 @@ describe('검토 전 제출물 수정 (2026-11-18 확정)', () => {
     expect(!r.ok && r.errors[FORM_ERROR]).toBe(EDIT_ERR.notPending);
     expect(editSubmission(d, 'user-junho', { missionId: mission.id, content: L2, description: '', changeNote: '' }, at(50)).ok).toBe(false);
   });
-  it('캠프장이 검토 칸을 연 뒤 캠프원이 고치면 저장을 막는다', () => {
+  it('크루장이 검토 칸을 연 뒤 크루원이 고치면 저장을 막는다', () => {
     const { d, mission } = submitted();
     const v = versionsOf(d, deliverableOf(d, mission.id, 'user-minji')!.id)[0];
     const edited = must(editSubmission(d, 'user-minji', { missionId: mission.id, content: L2, description: '', changeNote: '' }, at(30))).data;

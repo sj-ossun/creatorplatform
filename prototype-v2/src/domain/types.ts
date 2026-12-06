@@ -3,8 +3,8 @@ import type { ReviewResult, SubmissionStatus } from './status';
 export type Role = 'member' | 'leader' | 'admin';
 
 export const ROLE_LABEL: Record<Role, string> = {
-  member: '캠프원',
-  leader: '캠프장',
+  member: '크루원',
+  leader: '크루장',
   admin: '관리자',
 };
 
@@ -16,9 +16,9 @@ export interface User {
   id: ID;
   name: string;
   role: Role;
-  /** 캠프원·캠프장의 소속 캠프 */
+  /** 크루원·크루장의 소속 크루 */
   crewId: ID | null;
-  /** 관리자의 담당 캠프 */
+  /** 관리자의 담당 크루 */
   managedCrewIds: ID[];
 }
 
@@ -29,7 +29,7 @@ export interface Crew {
   memberIds: ID[];
   /** 대표 카테고리 1개 (v0.6, 선택 필드). 이전 저장값에는 없을 수 있어 crewProfile 로 읽는다 */
   category?: string;
-  /** 캠프 소개 (사전 등록, 선택 필드). 6-C: 공개 '캠프 둘러보기'에 보이며 관리자만 고친다 */
+  /** 크루 소개 (사전 등록, 선택 필드). 6-C: 공개 '크루 둘러보기'에 보이며 관리자만 고친다 */
   intro?: string;
   /** 6-C: 활동 키워드 (최대 3개, 관리자만 고친다) */
   keywords?: string[];
@@ -44,7 +44,7 @@ export interface Mission {
   criteria: string;
   format: SubmissionFormat;
   dueAt: Instant;
-  /** 2026-11-23: 시작일. 이때부터 캠프원에게 보이고, 캠프장은 이 전까지만 내용을 고칠 수 있다. 없으면(이전 기록) 바로 시작한 미션 */
+  /** 2026-11-23: 시작일. 이때부터 크루원에게 보이고, 크루장은 이 전까지만 내용을 고칠 수 있다. 없으면(이전 기록) 바로 시작한 미션 */
   startsAt?: Instant;
   /** 예시 데이터의 시연용 기한인지 */
   demoDue: boolean;
@@ -52,7 +52,7 @@ export interface Mission {
   createdAt: Instant;
   /** 대상자 (E4부터: 등록 뒤 더할 수만 있다) */
   targetIds: ID[];
-  /** E4: 캠프장이 고친 이력 (오래된 것부터) */
+  /** E4: 크루장이 고친 이력 (오래된 것부터) */
   revisions?: MissionRevision[];
 }
 
@@ -71,7 +71,7 @@ export interface MissionChange {
   after: string;
 }
 
-/** 미션 × 캠프원당 결과물 1개. 최초 제출 때 만든다. */
+/** 미션 × 크루원당 결과물 1개. 최초 제출 때 만든다. */
 export interface Deliverable {
   id: ID;
   missionId: ID;
@@ -115,7 +115,7 @@ export interface VersionEdit {
   files?: SubmittedFile[];
 }
 
-/** 캠프 프로그램 (2026-11-23): 8주. 주차는 한국 시간 월요일 0시에 시작한다 */
+/** 크루 프로그램 (2026-11-23): 8주. 주차는 한국 시간 월요일 0시에 시작한다 */
 export interface CrewProgram {
   crewId: ID;
   /** 예: 2026 겨울 1기 */
@@ -125,7 +125,7 @@ export interface CrewProgram {
   weeks: ProgramWeek[];
 }
 
-/** 주차 내용. 비운 항목은 캠프원 화면에 보이지 않는다 */
+/** 주차 내용. 비운 항목은 크루원 화면에 보이지 않는다 */
 export interface ProgramWeek {
   n: number;
   topic: string;
@@ -135,7 +135,7 @@ export interface ProgramWeek {
   note?: string;
 }
 
-/** 캠프 자료실 (2026-11-23): 캠프장·담당 운영팀이 올린다. 종류 구분 없이 제목·주차만 */
+/** 크루 자료실 (2026-11-23): 크루장·담당 운영팀이 올린다. 종류 구분 없이 제목·주차만 */
 export interface Material {
   id: ID;
   crewId: ID;
@@ -243,8 +243,8 @@ export interface Proposal {
 }
 
 /**
- * 광고 제안 (6-B, 사용자 결정). 관리자가 캠프원 여러 명 또는 캠프장 여러 명에게 보낸다 (한 제안에 섞지 않음).
- * 받는 사람별로 수락·거절한다. 실제 진행·계약·정산은 플랫폼 밖. 수락하면 받는 캠프원별 진행 기록(Proposal)이 생긴다.
+ * 광고 제안 (6-B, 사용자 결정). 관리자가 크루원 여러 명 또는 크루장 여러 명에게 보낸다 (한 제안에 섞지 않음).
+ * 받는 사람별로 수락·거절한다. 실제 진행·계약·정산은 플랫폼 밖. 수락하면 받는 크루원별 진행 기록(Proposal)이 생긴다.
  */
 export interface Offer {
   id: ID;
@@ -268,7 +268,7 @@ export interface Offer {
   revisions?: OfferRevision[];
   cancelledAt?: Instant;
   cancelledBy?: ID;
-  /** 캠프장 추천으로 보낸 제안이면 원래 제안 */
+  /** 크루장 추천으로 보낸 제안이면 원래 제안 */
   sourceOfferId?: ID;
 }
 
@@ -293,11 +293,11 @@ export interface OfferRecipient {
   userId: ID;
   response: OfferResponse;
   respondedAt?: Instant;
-  /** 캠프장 대리 응답이면 캠프장, 아니면 본인 */
+  /** 크루장 대리 응답이면 크루장, 아니면 본인 */
   respondedBy?: ID;
   declineReason?: DeclineReason;
   declineNote?: string;
-  /** 캠프장 대리 수락 때 진행할 캠프원 (0명 이상) */
+  /** 크루장 대리 수락 때 진행할 크루원 (0명 이상) */
   proxyMemberIds?: ID[];
   /** 관리자 다시 알림 시각들 */
   reminders: Instant[];
@@ -305,7 +305,7 @@ export interface OfferRecipient {
   respondedVersion?: number;
 }
 
-/** 캠프장 → 자기 캠프원 전달 기록 (실제 전달은 카톡 등 플랫폼 밖) */
+/** 크루장 → 자기 크루원 전달 기록 (실제 전달은 카톡 등 플랫폼 밖) */
 export interface OfferForward {
   id: ID;
   offerId: ID;
@@ -316,7 +316,7 @@ export interface OfferForward {
   createdAt: Instant;
 }
 
-/** 캠프장 → 관리자 추천 (자기 캠프원 여러 명). 관리자가 확인한 뒤 보낸다 */
+/** 크루장 → 관리자 추천 (자기 크루원 여러 명). 관리자가 확인한 뒤 보낸다 */
 export interface OfferRecommendation {
   id: ID;
   offerId: ID;
@@ -324,16 +324,16 @@ export interface OfferRecommendation {
   memberIds: ID[];
   reason: string;
   createdAt: Instant;
-  /** 관리자가 이 추천으로 제안을 보낸 캠프원 */
+  /** 관리자가 이 추천으로 제안을 보낸 크루원 */
   sentMemberIds: ID[];
   archivedAt?: Instant;
 }
 
-/** 글 구분 (사용자 결정): 캠프장 공지·글·질문, 캠프원 글·질문. 'post'(글)는 4단계에서 더한 값이다 */
+/** 글 구분 (사용자 결정): 크루장 공지·글·질문, 크루원 글·질문. 'post'(글)는 4단계에서 더한 값이다 */
 export type CommunityKind = 'notice' | 'post' | 'question';
 export const COMMUNITY_KIND_LABEL: Record<CommunityKind, string> = { notice: '공지', post: '글', question: '질문' };
 
-/** 캠프 소통 글 (F-10). 같은 캠프에 공개. 관련 미션은 대상자·담당 캠프장만 연다 */
+/** 크루 소통 글 (F-10). 같은 크루에 공개. 관련 미션은 대상자·담당 크루장만 연다 */
 export interface CommunityPost {
   id: ID;
   crewId: ID;
@@ -343,7 +343,7 @@ export interface CommunityPost {
   missionId: ID | null;
   authorId: ID;
   createdAt: Instant;
-  /** 6-A: QnA 비공개 질문 (작성자·그 캠프 캠프장·담당 관리자만) */
+  /** 6-A: QnA 비공개 질문 (작성자·그 크루 크루장·담당 관리자만) */
   private?: boolean;
   /** 6-A: 작성자가 고친 시각 */
   updatedAt?: Instant;
@@ -361,7 +361,7 @@ export interface CommunityComment {
   deletedAt?: Instant;
 }
 
-/** 6-A: 캠프장의 마감 임박 재촉 (같은 미션 하루 한 번). 받는 사람의 알림함에만 보인다 */
+/** 6-A: 크루장의 마감 임박 재촉 (같은 미션 하루 한 번). 받는 사람의 알림함에만 보인다 */
 export interface Nudge {
   id: ID;
   missionId: ID;
@@ -371,7 +371,7 @@ export interface Nudge {
   createdAt: Instant;
 }
 
-/** 우수 사례 (v0.6 4.5단계, 사용자 결정). 완료 + 게시 기록이 있는 결과물을 캠프장·관리자가 지정한다 */
+/** 우수 사례 (v0.6 4.5단계, 사용자 결정). 완료 + 게시 기록이 있는 결과물을 크루장·관리자가 지정한다 */
 /** 6-C: 우수 사례 공개 동의. 칸이 없는 이전 기록은 동의 대기로 본다 */
 export type ShowcaseConsent = 'pending' | 'agreed' | 'declined' | 'withdrawn';
 export const SHOWCASE_CONSENT_LABEL: Record<ShowcaseConsent, string> = {
@@ -384,7 +384,7 @@ export const SHOWCASE_CONSENT_LABEL: Record<ShowcaseConsent, string> = {
 export interface Showcase {
   id: ID;
   deliverableId: ID;
-  /** 학습 포인트: 왜 참고할 만한가 (6-C 이전 이름 '한 줄 평'). 캠프 로그인 후 우수 사례 페이지에만 보인다 */
+  /** 학습 포인트: 왜 참고할 만한가 (6-C 이전 이름 '한 줄 평'). 크루 로그인 후 우수 사례 페이지에만 보인다 */
   comment: string;
   /** 6-C: 성과 한 줄. 공개 홈 배너에 보이는 홍보용 요약 */
   headline?: string;
@@ -395,7 +395,7 @@ export interface Showcase {
   createdAt: Instant;
 }
 
-/** 6-C: 관리자 공지. 고른 담당 캠프의 캠프방과 알림함에 보인다 */
+/** 6-C: 관리자 공지. 고른 담당 크루의 크루방과 알림함에 보인다 */
 export interface AdminNotice {
   id: ID;
   authorId: ID;
@@ -403,7 +403,7 @@ export interface AdminNotice {
   body: string;
   crewIds: ID[];
   createdAt: Instant;
-  /** E3: 마지막으로 고친 시각 (고치면 받는 캠프 알림함에 '수정' 알림) */
+  /** E3: 마지막으로 고친 시각 (고치면 받는 크루 알림함에 '수정' 알림) */
   updatedAt?: Instant;
   deletedAt?: Instant;
 }
@@ -423,7 +423,7 @@ export interface RevenueRecord {
   updatedAt: Instant;
 }
 
-/** 성과 기록 요청 (5단계): 캠프장 → 캠프원 알림함. 같은 결과물에 하루 한 번 */
+/** 성과 기록 요청 (5단계): 크루장 → 크루원 알림함. 같은 결과물에 하루 한 번 */
 export interface RecordRequest {
   id: ID;
   deliverableId: ID;
@@ -434,7 +434,7 @@ export interface RecordRequest {
   createdAt: Instant;
 }
 
-/** D: 전체 캠프 게시판 (로그인한 캠프 구성원·관리자). 신고 사유 (운영 정책 2장 금지 행위) */
+/** D: 전체 크루 게시판 (로그인한 크루 구성원·관리자). 신고 사유 (운영 정책 2장 금지 행위) */
 export type ReportReason = 'abuse' | 'hate' | 'harmful' | 'spam' | 'privacy' | 'copyright' | 'other';
 export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
   abuse: '욕설·비방',
@@ -522,15 +522,15 @@ export interface AppData {
   offerRecommendations: OfferRecommendation[];
   /** 관리자 공지 (v8) */
   adminNotices: AdminNotice[];
-  /** 전체 캠프 게시판 (v9) */
+  /** 전체 크루 게시판 (v9) */
   globalPosts: GlobalPost[];
   globalComments: GlobalComment[];
   reports: Report[];
   /** 전체 게시판 운영 정책에 동의한 시각 (사용자별, 첫 글을 쓸 때) */
   boardConsents: Record<ID, Instant>;
-  /** 캠프 프로그램·주차 (2026-11-23, 선택 칸: 없으면 화면에서 기본값을 만든다) */
+  /** 크루 프로그램·주차 (2026-11-23, 선택 칸: 없으면 화면에서 기본값을 만든다) */
   programs?: CrewProgram[];
-  /** 캠프 자료실 (2026-11-23, 선택 칸) */
+  /** 크루 자료실 (2026-11-23, 선택 칸) */
   materials?: Material[];
   /** ID 생성용 증가 번호 */
   seq: number;

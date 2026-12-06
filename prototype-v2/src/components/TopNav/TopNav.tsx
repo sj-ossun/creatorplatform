@@ -12,14 +12,14 @@ import styles from './TopNav.module.css';
 function scopeOf(data: AppData, user: User) {
   if (user.role === 'admin') return `${user.managedCrewIds.map((id) => getCrew(data, id)?.name).join('·')} 담당`;
   const crew = getCrew(data, user.crewId);
-  return crew ? `${crew.name} 캠프` : '배정된 캠프 없음';
+  return crew ? `${crew.name} 크루` : '배정된 크루 없음';
 }
 
 /**
  * 헤더 (v0.7 5.1·5.2, 사용자 확정 견본 v3).
- *   로그인 후: [TH 심볼 CREW / by Treasure Hunter] [캠프 활동▾] [광고 제안] … [시연 도구] [알림] [계정]
- *     캠프원: 캠프 활동▾(캠프방·미션·커뮤니티) · 광고 제안 · 내 성과 · 우수 사례 · 이용 가이드
- *     캠프장: 캠프 활동▾(캠프방·미션·커뮤니티·성과) · 광고 제안 · 우수 사례 · 이용 가이드
+ *   로그인 후: [TH 심볼 CREW / by Treasure Hunter] [크루 활동▾] [광고 제안] … [시연 도구] [알림] [계정]
+ *     크루원: 크루 활동▾(크루방·미션·커뮤니티) · 광고 제안 · 내 성과 · 우수 사례 · 이용 가이드
+ *     크루장: 크루 활동▾(크루방·미션·커뮤니티·성과) · 광고 제안 · 우수 사례 · 이용 가이드
  *     관리자: 운영 관리 · 커뮤니티 · 우수 사례 · 이용 가이드
  *   비로그인(공개 홈): 이번 주 미션 · 이용 방법 · 우수 사례 → 홈 안 구역, 오른쪽 검정 '로그인'
  * 960px 이하: 메뉴가 두 번째 줄로 내려가고 넘치면 줄바꿈한다(메뉴 버튼 없이 그대로 보인다).
@@ -47,7 +47,7 @@ export function TopNav() {
   };
 
   const crewItems = menu.crewActivity && menu.crewId ? crewMenu(menu.crewId, session) : [];
-  // 캠프 공간(캠프방·미션·커뮤니티·성과)에 있으면 '캠프 활동'이 현재 위치
+  // 크루 공간(크루방·미션·커뮤니티·성과)에 있으면 '크루 활동'이 현재 위치
   const inCrew = CREW_SCREENS.includes(route.screen) || ((route.screen === 'board' || route.screen === 'board-policy') && (session?.role === 'member' || session?.role === 'leader'));
 
   const crewActivity = menu.crewActivity && (
@@ -61,7 +61,7 @@ export function TopNav() {
         aria-controls={crewOpen ? crewListId : undefined}
         onClick={() => setCrewOpen((o) => !o)}
       >
-        캠프 활동
+        크루 활동
         <svg className={styles.chev} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -69,7 +69,7 @@ export function TopNav() {
       {crewOpen && (
         <ul className={styles.dropdown} id={crewListId}>
           {crewItems.length === 0 ? (
-            <li className={styles.emptyItem}>배정된 캠프가 없어요</li>
+            <li className={styles.emptyItem}>배정된 크루가 없어요</li>
           ) : (
             crewItems.map((it: NavItem) => (
               <li key={it.key}>
@@ -111,10 +111,10 @@ export function TopNav() {
   return (
     <header className={styles.bar} data-public={!session || undefined}>
       <div className={styles.inner}>
-        <button type="button" className={styles.logo} onClick={() => void go({ screen: 'home' })} aria-label="CAMP 홈">
+        <button type="button" className={styles.logo} onClick={() => void go({ screen: 'home' })} aria-label="CREW 홈">
           <img src={emblem} alt="" className={styles.emblem} width={40} height={45} />
           <span className={styles.wordmark}>
-            <span className={styles.crew}>CAMP</span>
+            <span className={styles.crew}>CREW</span>
             <span className={styles.by}>by Treasure Hunter</span>
           </span>
         </button>

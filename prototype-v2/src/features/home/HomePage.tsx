@@ -25,9 +25,9 @@ import styles from './Home.module.css';
 
 /**
  * 홈 (v0.7 6.1·6.2, 사용자 확정 견본 v3). 로그인 전에는 공개 홈(Landing), 로그인 뒤에는 역할별 홈.
- * 로그인 홈은 '지금 확인해야 하는가?'만 담는다(자세한 것은 캠프방):
- *   환영 상자(인사 + 내 현황 숫자 + 캐릭터) → 2열: [가장 먼저 할 일 · 새 소식] | [캠프방 바로가기 · 전체 캠프 게시판]
- * 캠프장은 같은 뼈대에 '검토를 기다리는 미션', 관리자는 회색 환영 상자 + 공지사항 + 새 소식(사용자 확정: 통일).
+ * 로그인 홈은 '지금 확인해야 하는가?'만 담는다(자세한 것은 크루방):
+ *   환영 상자(인사 + 내 현황 숫자 + 캐릭터) → 2열: [가장 먼저 할 일 · 새 소식] | [크루방 바로가기 · 전체 크루 게시판]
+ * 크루장은 같은 뼈대에 '검토를 기다리는 미션', 관리자는 회색 환영 상자 + 공지사항 + 새 소식(사용자 확정: 통일).
  */
 export function HomePage() {
   const { session } = useStore();
@@ -68,7 +68,7 @@ function MemberHome({ user }: { user: User }) {
           <News user={user} />
           <ShowcaseTiles />
         </div>
-        <aside className={styles.asideCol} aria-label={user.role === 'admin' ? '커뮤니티' : '내 캠프와 게시판'}>
+        <aside className={styles.asideCol} aria-label={user.role === 'admin' ? '커뮤니티' : '내 크루와 게시판'}>
           {user.role !== 'admin' && <RoomLink user={user} />}
           <BoardLatest admin={user.role === 'admin'} />
         </aside>
@@ -87,7 +87,7 @@ function Welcome({ user }: { user: User }) {
       : user.role === 'leader'
         ? pendingReviews > 0
           ? `${user.name}님, 오늘 검토할 제출물이 있어요`
-          : `${user.name}님, 캠프 활동을 확인해 볼까요?`
+          : `${user.name}님, 크루 활동을 확인해 볼까요?`
         : `${user.name}님, 이번 주 콘텐츠를 만들어볼까요?`;
   return (
     <section className={styles.welcome} data-admin={user.role === 'admin' || undefined} aria-labelledby="personal-title">
@@ -95,7 +95,7 @@ function Welcome({ user }: { user: User }) {
         <h1 className={styles.welcomeTitle} id="personal-title">
           {title}
         </h1>
-        {user.role !== 'admin' && !user.crewId && <p className={styles.muted}>아직 배정된 캠프가 없어요. 이용 가이드에서 사용 방법을 볼 수 있어요.</p>}
+        {user.role !== 'admin' && !user.crewId && <p className={styles.muted}>아직 배정된 크루가 없어요. 이용 가이드에서 사용 방법을 볼 수 있어요.</p>}
         <StatusStrip user={user} />
       </div>
       {user.role === 'admin' ? (
@@ -109,7 +109,7 @@ function Welcome({ user }: { user: User }) {
   );
 }
 
-/** 내 현황 숫자 줄 (v0.7 5.5): 칸 전체가 링크. 캠프장 '미제출'은 누르면 마감 지남/임박 목록이 펼쳐진다 */
+/** 내 현황 숫자 줄 (v0.7 5.5): 칸 전체가 링크. 크루장 '미제출'은 누르면 마감 지남/임박 목록이 펼쳐진다 */
 function StatusStrip({ user }: { user: User }) {
   const { data, navigate, setListFilter } = useStore();
   const [now] = useState(() => new Date().toISOString());
@@ -119,7 +119,7 @@ function StatusStrip({ user }: { user: User }) {
     switch (card.key) {
       case 'rate':
       case 'week':
-        // v0.7: 달성률·이번 주 할 일은 캠프방으로
+        // v0.7: 달성률·이번 주 할 일은 크루방으로
         return crewId ? void navigate({ screen: 'crew', crewId }) : undefined;
       case 'review': {
         if (!crewId) return;
@@ -175,7 +175,7 @@ function StatusStrip({ user }: { user: User }) {
   );
 }
 
-/** 캠프장 '미제출' 펼침: 마감 지남(이미 늦음) / 마감 임박(24시간 안, 재촉 알림 대상) */
+/** 크루장 '미제출' 펼침: 마감 지남(이미 늦음) / 마감 임박(24시간 안, 재촉 알림 대상) */
 function UnsubmittedPanel({ crewId, now, onClose }: { crewId: string; now: string; onClose: () => void }) {
   const { data, navigate } = useStore();
   const { late, soon } = urgentUnsubmitted(data, crewId, now);
@@ -223,7 +223,7 @@ function UnsubmittedPanel({ crewId, now, onClose }: { crewId: string; now: strin
   );
 }
 
-/** 캠프원 '가장 먼저 할 일' (v0.7 5.6): 마감이 가장 가까운 미제출·보완 요청 하나 + 남은 할 일 한 줄 목록 */
+/** 크루원 '가장 먼저 할 일' (v0.7 5.6): 마감이 가장 가까운 미제출·보완 요청 하나 + 남은 할 일 한 줄 목록 */
 function FirstTask({ user }: { user: User }) {
   const { data, navigate } = useStore();
   const [now] = useState(() => new Date().toISOString());
@@ -247,10 +247,10 @@ function FirstTask({ user }: { user: User }) {
               <p className={styles.metaRow}>
                 <StatusChip status={first.status} />
                 <DueBadge state={dueState(first.mission, first.status, now)} />
-                {crew && <span>{crew.name} 캠프</span>}
+                {crew && <span>{crew.name} 크루</span>}
               </p>
               <h3 id="first-task">{first.mission.title}</h3>
-              <p className={styles.muted}>{first.status === 'revision_requested' ? `캠프장 ${getUser(data, crew?.leaderId ?? '')?.name ?? ''}이 보완할 점을 남겼어요.` : '아직 제출하지 않았어요.'}</p>
+              <p className={styles.muted}>{first.status === 'revision_requested' ? `크루장 ${getUser(data, crew?.leaderId ?? '')?.name ?? ''}이 보완할 점을 남겼어요.` : '아직 제출하지 않았어요.'}</p>
               <p className={styles.urgent}>{formatDueLong(first.mission.dueAt, now)}</p>
             </div>
             <Button variant="action" onClick={() => void navigate({ screen: 'mission', missionId: first.mission.id })}>
@@ -276,7 +276,7 @@ function FirstTask({ user }: { user: User }) {
   );
 }
 
-/** 캠프장 '검토를 기다리는 미션': 가장 먼저 검토할 미션 하나(주황 '검토하기') + 나머지 한 줄 */
+/** 크루장 '검토를 기다리는 미션': 가장 먼저 검토할 미션 하나(주황 '검토하기') + 나머지 한 줄 */
 function ReviewFirst({ user }: { user: User }) {
   const { data, navigate } = useStore();
   const todo = leaderReviewTodo(data, user);
@@ -290,7 +290,7 @@ function ReviewFirst({ user }: { user: User }) {
         <span className={styles.muted}>마감이 가까운 순서</span>
       </div>
       {!first ? (
-        <p className={styles.emptyCard}>지금 검토할 제출물이 없어요. 캠프원이 제출하면 여기에 보여요.</p>
+        <p className={styles.emptyCard}>지금 검토할 제출물이 없어요. 크루원이 제출하면 여기에 보여요.</p>
       ) : (
         <>
           <article className={styles.firstCard} aria-labelledby="first-task">
@@ -332,7 +332,7 @@ function ReviewFirst({ user }: { user: User }) {
   );
 }
 
-/** 관리자 공지사항 (E3): 담당 캠프 전체의 운영 공지 + 캠프장 공지 최신 2건. v0.7: 주황 테두리 대신 흰 띠 */
+/** 관리자 공지사항 (E3): 담당 크루 전체의 운영 공지 + 크루장 공지 최신 2건. v0.7: 주황 테두리 대신 흰 띠 */
 function AdminNotices({ user }: { user: User }) {
   const { data, navigate } = useStore();
   const notices = adminHomeNotices(data, user, 2);
@@ -371,7 +371,7 @@ function AdminNotices({ user }: { user: User }) {
   );
 }
 
-/** 새 소식 (v0.7 5.7): 캠프를 가리지 않는 확인 사항. 피드백 도착은 '가장 먼저 할 일'에 있어 넣지 않는다 */
+/** 새 소식 (v0.7 5.7): 크루를 가리지 않는 확인 사항. 피드백 도착은 '가장 먼저 할 일'에 있어 넣지 않는다 */
 const NEWS_KINDS: Record<User['role'], InboxItem['kind'][]> = {
   member: ['offer', 'offer-update', 'offer-remind', 'notice', 'admin-notice', 'answer'],
   leader: ['offer', 'offer-update', 'offer-remind', 'question', 'notice', 'admin-notice', 'stale'],
@@ -438,7 +438,7 @@ const BUBBLE = (
 );
 const NEWS_ICON: Record<string, JSX.Element> = { notice: MEGAPHONE, 'admin-notice': MEGAPHONE, answer: BUBBLE, question: BUBBLE, default: GIFT };
 
-/** 내 캠프 바로가기 (v0.7 6.2 오른쪽): 테두리 `캠프방으로` */
+/** 내 크루 바로가기 (v0.7 6.2 오른쪽): 테두리 `크루방으로` */
 function RoomLink({ user }: { user: User }) {
   const { data, navigate } = useStore();
   const crew = getCrew(data, user.crewId);
@@ -447,22 +447,22 @@ function RoomLink({ user }: { user: User }) {
   const done = user.role === 'member' ? memberProgress(data, user).completed : 0;
   return (
     <section className={styles.panel} aria-labelledby="myroom-title">
-      <p className={styles.muted}>내 캠프</p>
+      <p className={styles.muted}>내 크루</p>
       <h2 className={styles.roomName} id="myroom-title">
-        {crew.name} 캠프방
+        {crew.name} 크루방
       </h2>
       <p className={styles.roomSub}>
-        진행 중 미션 <span className="num">{summary.activeMissions}</span>개 · {user.role === 'member' ? <>완료한 콘텐츠 <span className="num">{done}</span>개</> : <>캠프원 <span className="num">{summary.members}</span>명</>}
+        진행 중 미션 <span className="num">{summary.activeMissions}</span>개 · {user.role === 'member' ? <>완료한 콘텐츠 <span className="num">{done}</span>개</> : <>크루원 <span className="num">{summary.members}</span>명</>}
       </p>
       <Button className={styles.block} onClick={() => void navigate({ screen: 'crew', crewId: crew.id })}>
-        캠프방으로
+        크루방으로
       </Button>
-      <p className={styles.hint}>{user.role === 'member' ? '미션 전체, 피드백, 완성한 콘텐츠는 캠프방에서 볼 수 있어요.' : '미션 등록·수정, 캠프 성과는 캠프방에서 할 수 있어요.'}</p>
+      <p className={styles.hint}>{user.role === 'member' ? '미션 전체, 피드백, 완성한 콘텐츠는 크루방에서 볼 수 있어요.' : '미션 등록·수정, 크루 성과는 크루방에서 할 수 있어요.'}</p>
     </section>
   );
 }
 
-/** 전체 캠프 게시판 최신 3개: [질문] 표시, '작성자 | 날짜 | 댓글 n' */
+/** 전체 크루 게시판 최신 3개: [질문] 표시, '작성자 | 날짜 | 댓글 n' */
 function BoardLatest({ admin }: { admin: boolean }) {
   const { data, user, navigate } = useStore();
   const posts = boardPosts(data, user).filter((p) => !p.hidden).slice(0, 3);
@@ -470,17 +470,17 @@ function BoardLatest({ admin }: { admin: boolean }) {
     <section className={styles.panel} aria-labelledby="home-board-title">
       <div className={styles.panelHead}>
         <h2 className={styles.panelTitle} id="home-board-title">
-          {admin ? '커뮤니티' : '전체 캠프 게시판'}
+          {admin ? '커뮤니티' : '전체 크루 게시판'}
         </h2>
         <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'board' })}>
           전체보기
         </button>
       </div>
-      {admin && <p className={styles.hint}>담당 캠프의 공지·자유게시판·Q&amp;A(읽기 전용)와 전체 캠프 게시판</p>}
+      {admin && <p className={styles.hint}>담당 크루의 공지·자유게시판·Q&amp;A(읽기 전용)와 전체 크루 게시판</p>}
       {posts.length === 0 ? (
         <p className={styles.muted}>아직 올라온 글이 없어요.</p>
       ) : (
-        <ul className={styles.boardList} aria-label="전체 캠프 게시판 최신 글">
+        <ul className={styles.boardList} aria-label="전체 크루 게시판 최신 글">
           {posts.map((p) => (
             <li key={p.id}>
               <button type="button" className={styles.boardLink} onClick={() => void navigate({ screen: 'board', postId: p.id })}>

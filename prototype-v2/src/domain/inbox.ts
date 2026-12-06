@@ -1,9 +1,9 @@
 /**
  * 알림함 (v0.6 4.5단계, 사용자 결정). 앱 안에서만 보는 알림이며 외부로 보내지 않는다.
  * 알림은 저장하지 않고 기존 기록에서 계산한다. 저장하는 것은 사용자별 '마지막으로 연 시각'뿐이다.
- *   캠프원: 새 미션 배정, 피드백 도착, 공지 등록, 성과 기록 요청(5단계)
- *   캠프장: 새 제출, 수정본 제출, 질문 등록
- *   관리자: 검토 대기 쌓임(담당 캠프, 2일 넘게 기다린 제출), 제안 상태 변경
+ *   크루원: 새 미션 배정, 피드백 도착, 공지 등록, 성과 기록 요청(5단계)
+ *   크루장: 새 제출, 수정본 제출, 질문 등록
+ *   관리자: 검토 대기 쌓임(담당 크루, 2일 넘게 기다린 제출), 제안 상태 변경
  * 자기가 한 일은 알리지 않는다.
  */
 import { aggregateStatuses } from './aggregate';
@@ -43,7 +43,7 @@ export interface InboxItem {
 export const INBOX_KIND_LABEL: Record<InboxItem['kind'], string> = {
   mission: '새 미션',
   feedback: '피드백',
-  notice: '캠프장 공지',
+  notice: '크루장 공지',
   'admin-notice': '운영 공지',
   'board-hidden': '게시물 숨김',
   'showcase-consent': '사례 공개 동의 요청',
@@ -58,7 +58,7 @@ export const INBOX_KIND_LABEL: Record<InboxItem['kind'], string> = {
   'offer-update': '제안 조건 변경',
   'offer-response': '제안 응답',
   'offer-stale': '제안 응답 없음',
-  'offer-recommend': '캠프원 추천',
+  'offer-recommend': '크루원 추천',
   submission: '새 제출',
   resubmission: '수정본',
   question: '질문',
@@ -78,7 +78,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
       // E4: 나중에 더해진 대상자는 더해진 시각에 '새 미션 배정'
       const since = m.startsAt && m.startsAt > assignedAt(m, user.id) ? m.startsAt : assignedAt(m, user.id);
       push({ id: `mission-${m.id}`, kind: 'mission', text: `새 미션 ‘${m.title}’이 배정됐어요.`, at: since, target: { screen: 'mission', missionId: m.id } });
-      // E4: 배정된 뒤에 캠프장이 내용을 고치면 알린다
+      // E4: 배정된 뒤에 크루장이 내용을 고치면 알린다
       for (const r of m.revisions ?? []) {
         if (r.changes.length === 0 || r.at <= since) continue;
         push({ id: `mission-edit-${m.id}-${r.at}`, kind: 'mission', text: `미션 ‘${m.title}’ 내용이 바뀌었어요 (${revisionSummary(r, now)}).`, at: r.at, target: { screen: 'mission', missionId: m.id } });
@@ -107,22 +107,22 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
       if (now < start || now >= m.dueAt) continue;
       push({ id: `due-${m.id}`, kind: 'due-soon', text: `‘${m.title}’ 마감이 24시간도 남지 않았어요. 아직 제출 전이에요.`, at: start, target: { screen: 'mission', missionId: m.id } });
     }
-    // 6-A: 캠프장의 재촉 알림
+    // 6-A: 크루장의 재촉 알림
     for (const n of data.nudges) {
       if (!n.memberIds.includes(user.id)) continue;
       const m = getMission(data, n.missionId);
       if (!m) continue;
-      push({ id: `nudge-${n.id}`, kind: 'nudge', text: `${getUser(data, n.sentBy)?.name} 캠프장이 ‘${m.title}’ 제출을 기다리고 있어요.`, at: n.createdAt, target: { screen: 'mission', missionId: m.id } });
+      push({ id: `nudge-${n.id}`, kind: 'nudge', text: `${getUser(data, n.sentBy)?.name} 크루장이 ‘${m.title}’ 제출을 기다리고 있어요.`, at: n.createdAt, target: { screen: 'mission', missionId: m.id } });
     }
-    // 6-A: 내 QnA 질문에 캠프장 답변
+    // 6-A: 내 QnA 질문에 크루장 답변
     const leaderId = data.crews.find((c) => c.id === user.crewId)?.leaderId;
     for (const c of data.comments) {
       if (c.deletedAt || c.authorId !== leaderId) continue;
       const p = data.communityPosts.find((x) => x.id === c.postId);
       if (!p || p.kind !== 'question' || p.authorId !== user.id || p.deletedAt) continue;
-      push({ id: `answer-${c.id}`, kind: 'answer', text: `내 질문 ‘${p.title}’에 캠프장 답변이 달렸어요.`, at: c.createdAt, target: { screen: 'qna', crewId: p.crewId, postId: p.id } });
+      push({ id: `answer-${c.id}`, kind: 'answer', text: `내 질문 ‘${p.title}’에 크루장 답변이 달렸어요.`, at: c.createdAt, target: { screen: 'qna', crewId: p.crewId, postId: p.id } });
     }
-    // 5단계: 캠프장의 성과 기록 요청
+    // 5단계: 크루장의 성과 기록 요청
     for (const r of data.recordRequests) {
       if (r.memberId !== user.id) continue;
       const d = getDeliverable(data, r.deliverableId);
@@ -131,14 +131,14 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
       push({
         id: `record-request-${r.id}`,
         kind: 'record-request',
-        text: `${getUser(data, r.requestedBy)?.name} 캠프장이 ‘${m.title}’ 게시물의 성과 기록을 요청했어요.`,
+        text: `${getUser(data, r.requestedBy)?.name} 크루장이 ‘${m.title}’ 게시물의 성과 기록을 요청했어요.`,
         at: r.createdAt,
         target: { screen: 'record', missionId: m.id },
       });
     }
   }
 
-  // 6-B: 받은 광고 제안 (캠프원·캠프장)
+  // 6-B: 받은 광고 제안 (크루원·크루장)
   if (user.role === 'member' || user.role === 'leader') {
     for (const r of data.offerRecipients) {
       if (r.userId !== user.id) continue;
@@ -157,7 +157,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
     for (const p of data.communityPosts) {
       if (p.crewId !== user.crewId || p.authorId === user.id || p.deletedAt) continue;
       if (user.role === 'member' && p.kind === 'notice') {
-        push({ id: `post-${p.id}`, kind: 'notice', text: `새 캠프장 공지 ‘${p.title}’이 올라왔어요.`, at: p.createdAt, target: { screen: 'notice', crewId: p.crewId, postId: p.id } });
+        push({ id: `post-${p.id}`, kind: 'notice', text: `새 크루장 공지 ‘${p.title}’이 올라왔어요.`, at: p.createdAt, target: { screen: 'notice', crewId: p.crewId, postId: p.id } });
       }
       if (user.role === 'leader' && p.kind === 'question') {
         push({
@@ -187,7 +187,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
     }
   }
 
-  // D: 전체 캠프 게시판 — 내 글·댓글이 숨김 처리되면 작성자에게 사유
+  // D: 전체 크루 게시판 — 내 글·댓글이 숨김 처리되면 작성자에게 사유
   for (const p of data.globalPosts) {
     if (p.authorId !== user.id || !p.hidden || p.deletedAt) continue;
     push({ id: `board-hidden-${p.id}-${p.hidden.at}`, kind: 'board-hidden', text: `운영 정책에 따라 내 글 ‘${p.title}’을 숨겼어요 (${REPORT_REASON_LABEL[p.hidden.reason]}${p.hidden.note ? `: ${p.hidden.note}` : ''}).`, at: p.hidden.at, target: { screen: 'board', postId: p.id } });
@@ -196,7 +196,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
     if (c.authorId !== user.id || !c.hidden || c.deletedAt) continue;
     push({ id: `board-hidden-${c.id}-${c.hidden.at}`, kind: 'board-hidden', text: `운영 정책에 따라 내 댓글을 숨겼어요 (${REPORT_REASON_LABEL[c.hidden.reason]}${c.hidden.note ? `: ${c.hidden.note}` : ''}).`, at: c.hidden.at, target: { screen: 'board', postId: c.postId } });
   }
-  // 6-C: 관리자 공지 (그 캠프 구성원)
+  // 6-C: 관리자 공지 (그 크루 구성원)
   if (user.role === 'member' || user.role === 'leader') {
     for (const n of adminNoticesForCrew(data, user.crewId)) {
       push({ id: `admin-notice-${n.id}`, kind: 'admin-notice', text: `운영 공지 ‘${n.title}’이 올라왔어요.`, at: n.createdAt, target: { screen: 'notice', crewId: user.crewId!, adminNoticeId: n.id } });
@@ -239,7 +239,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
   }
 
   if (user.role === 'admin') {
-    // 6-B: 제안 응답·무응답·추천 (담당 캠프 범위)
+    // 6-B: 제안 응답·무응답·추천 (담당 크루 범위)
     for (const o of data.offers) {
       const recs = data.offerRecipients.filter((r) => r.offerId === o.id);
       const visible = recs.every((r) => {
@@ -264,13 +264,13 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
         push({
           id: `offer-rec-${rc.id}`,
           kind: 'offer-recommend',
-          text: `${getUser(data, rc.leaderId)?.name} 캠프장이 ‘${name}’에 ${rc.memberIds.map((id) => getUser(data, id)?.name).join(', ')}님을 추천했어요.`,
+          text: `${getUser(data, rc.leaderId)?.name} 크루장이 ‘${name}’에 ${rc.memberIds.map((id) => getUser(data, id)?.name).join(', ')}님을 추천했어요.`,
           at: rc.createdAt,
           target,
         });
       }
     }
-    // 검토 대기 쌓임: 캠프별로 2일 넘게 기다린 최신 제출이 있으면 하나
+    // 검토 대기 쌓임: 크루별로 2일 넘게 기다린 최신 제출이 있으면 하나
     for (const crewId of user.managedCrewIds) {
       const stale = data.deliverables
         .filter((d) => d.status === 'pending_review' && getMission(data, d.missionId)?.crewId === crewId)
@@ -283,7 +283,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
       push({
         id: `stale-${crewId}-${stale[0].id}`,
         kind: 'stale',
-        text: `${getCrew(data, crewId)?.name} 캠프에 2일 넘게 기다린 제출이 있어요 (검토 대기 ${pending}건).`,
+        text: `${getCrew(data, crewId)?.name} 크루에 2일 넘게 기다린 제출이 있어요 (검토 대기 ${pending}건).`,
         at: since,
         target: { screen: 'overview', crewId },
       });

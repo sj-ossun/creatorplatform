@@ -87,7 +87,7 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
       <h1 className={ps.detailTitle}>미션 등록</h1>
       {crewName && (
         <p className={ps.note}>
-          캠프: <strong>{crewName}</strong> (고정)
+          크루: <strong>{crewName}</strong> (고정)
         </p>
       )}
       <Field label="제목" error={errors.title}>
@@ -95,7 +95,7 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
           <input {...p} data-field="title" value={values.title} onChange={(e) => update({ title: e.target.value })} />
         )}
       </Field>
-      <Field label="목표·제출 기준" error={errors.criteria} multiline help="캠프원이 제출 전에 확인할 목표와 기준을 적어 주세요.">
+      <Field label="목표·제출 기준" error={errors.criteria} multiline help="크루원이 제출 전에 확인할 목표와 기준을 적어 주세요.">
         {(p) => (
           <textarea
             {...p}
@@ -152,7 +152,7 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
         label="시작일"
         optional
         error={errors.startsAt}
-        help="이때부터 캠프원에게 보이고 제출을 받아요. 시작 전까지만 내용을 고칠 수 있어요(시작 뒤에는 마감 연장만). 비우면 바로 시작해요."
+        help="이때부터 크루원에게 보이고 제출을 받아요. 시작 전까지만 내용을 고칠 수 있어요(시작 뒤에는 마감 연장만). 비우면 바로 시작해요."
       >
         {(p) => (
           <input

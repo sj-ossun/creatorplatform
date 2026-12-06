@@ -1,11 +1,11 @@
 /**
- * 전체 캠프 게시판 1차 (UI 개선 D, 사용자 확정).
- * - 보고 쓰는 사람: 로그인한 캠프 구성원(캠프원·캠프장)과 관리자. 비로그인에게는 보이지 않는다.
+ * 전체 크루 게시판 1차 (UI 개선 D, 사용자 확정).
+ * - 보고 쓰는 사람: 로그인한 크루 구성원(크루원·크루장)과 관리자. 비로그인에게는 보이지 않는다.
  * - 첫 글을 쓸 때 운영 정책에 한 번 동의한다.
  * - 말머리 대신 '질문이에요' 표시 하나 (목록에 [질문], 질문만 보기).
  * - 신고 기능은 없다 (E1, 사용자 결정). 문제 글·댓글은 관리자가 글 화면에서 직접 숨긴다.
  * - 숨김: 관리자만. 숨기면 작성자 알림함에 사유가 간다. 숨김 해제도 관리자만.
- * 캠프 안 글(공지·자유·Q&A)과 비공개 질문·피드백은 섞지 않는다.
+ * 크루 안 글(공지·자유·Q&A)과 비공개 질문·피드백은 섞지 않는다.
  */
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
 import { getUser } from './queries';
@@ -17,7 +17,7 @@ export const BOARD_COMMENT_MAX = 500;
 export const PREVIEW_CHARS = 40;
 
 export const BOARD_ERR = {
-  notAllowed: '로그인한 캠프 구성원과 관리자만 쓸 수 있어요.',
+  notAllowed: '로그인한 크루 구성원과 관리자만 쓸 수 있어요.',
   title: '제목을 입력해 주세요.',
   titleLong: `제목은 ${BOARD_TITLE_MAX}자 이내로 써 주세요.`,
   body: '본문을 입력해 주세요.',
@@ -182,11 +182,11 @@ export function canViewBoardPost(data: AppData, user: User, postId: ID): boolean
   return boardPosts(data, user).some((p) => p.id === postId);
 }
 
-/** 작성자 표시: 이름 · 캠프(관리자는 '운영팀') */
+/** 작성자 표시: 이름 · 크루(관리자는 '운영팀') */
 export function authorLabel(data: AppData, userId: ID): string {
   const u = getUser(data, userId);
   if (!u) return '';
   if (u.role === 'admin') return `${u.name} · 운영팀`;
   const crew = data.crews.find((c) => c.id === u.crewId);
-  return `${u.name} · ${crew ? `${crew.name}` : ''}${u.role === 'leader' ? ' 캠프장' : ''}`;
+  return `${u.name} · ${crew ? `${crew.name}` : ''}${u.role === 'leader' ? ' 크루장' : ''}`;
 }

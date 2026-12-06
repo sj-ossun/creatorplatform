@@ -1,6 +1,6 @@
 /**
- * 운영 관리 › 캠프 현황 '확인할 것' (6-B 후속, 사용자 확정 견본).
- * 같은 필터(캠프·기간·미션) 범위의 업무 기록에서 계산한다. 단위는 '미션 배정 건'(캠프원 1명 × 미션 1개 = 1건).
+ * 운영 관리 › 크루 현황 '확인할 것' (6-B 후속, 사용자 확정 견본).
+ * 같은 필터(크루·기간·미션) 범위의 업무 기록에서 계산한다. 단위는 '미션 배정 건'(크루원 1명 × 미션 1개 = 1건).
  */
 import { selectMissions, type AggregateFilter } from './aggregate';
 import { isStale } from './offers';
@@ -23,7 +23,7 @@ export interface OpsAlerts {
   revision: OpsAlert;
   /** 2일 넘게 응답이 없는 광고 제안 (받는 사람 수) */
   staleOffers: number;
-  /** 캠프별 2일 넘게 기다린 검토 대기 수 (표 강조용) */
+  /** 크루별 2일 넘게 기다린 검토 대기 수 (표 강조용) */
   delayedByCrew: Record<ID, number>;
 }
 
@@ -59,7 +59,7 @@ export function opsAlerts(data: AppData, admin: User, filter: AggregateFilter, n
   return { delayed: toAlert(delayed), overdue: toAlert(overdue), revision: toAlert(revision), staleOffers, delayedByCrew: Object.fromEntries(delayed) };
 }
 
-/** 범위 설명용: 캠프 수·캠프원 수(서로 다른 대상자)·미션 수 */
+/** 범위 설명용: 크루 수·크루원 수(서로 다른 대상자)·미션 수 */
 export function scopeSize(data: AppData, filter: AggregateFilter): { crews: number; members: number; missions: number } {
   const missions = selectMissions(data, filter);
   const members = new Set<ID>();
