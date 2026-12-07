@@ -285,7 +285,23 @@ export function staleSince(rec: OfferRecipient, offer: Offer): Instant {
   const last = rec.reminders.at(-1) ?? offer.createdAt;
   return new Date(new Date(last).getTime() + NO_RESPONSE_DAYS * DAY_MS).toISOString();
 }
-export function isStale(rec: OfferRecipient, offer: Offer, now: Instant): boolean {
+/**
+ * 크루장에게 간 제안의 처리 상태 (2026-12-07 견본 14: '대신 응답'을 없앰).
+ * 크루장 제안은 수락·거절 대신 '전달 기록'이나 '크루원 추천'이 남으면 처리된 것으로 본다.
+ */
+export function leaderHandling(data: AppData, rec: OfferRecipient): 'recommended' | 'forwarded' | 'none' | null {
+  if (getUser(data, rec.userId)?.role !== 'leader') return null;
+  if (data.offerRecommendations.some((r) => r.offerId === rec.offerId && r.leaderId === rec.userId)) return 'recommended';
+  if (data.offerForwards.some((f) => f.offerId === rec.offerId && f.leaderId === rec.userId)) return 'forwarded';
+  return 'none';
+}
+
+/** 응답 없음: 크루원은 수락·거절이 없을 때, 크루장은 전달·추천 기록이 없을 때 (data를 주면 크루장 처리를 반영) */
+export function isStale(rec: OfferRecipient, offer: Offer, now: Instant, data?: AppData): boolean {
+  if (data) {
+    const h = leaderHandling(data, rec);
+    if (h === 'recommended' || h === 'forwarded') return false;
+  }
   return rec.response === 'pending' && !offer.cancelledAt && now >= staleSince(rec, offer);
 }
 export function remindedToday(rec: OfferRecipient, now: Instant): boolean {

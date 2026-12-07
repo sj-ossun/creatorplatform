@@ -39,11 +39,16 @@ describe('검토 전 제출물 수정 (2026-11-18 확정)', () => {
     const bad = editSubmission(d, 'user-minji', { missionId: mission.id, content: '링크 아님', description: '', changeNote: '' }, at(30));
     expect(!bad.ok && bad.errors.content).toBeTruthy();
   });
-  it('마감이 지나면 고칠 수 없다 (사용자 결정 (나))', () => {
+  it('마감이 지나도 크루장 검토 전이면 고칠 수 있다 (2026-12-07 견본 14, 예전 결정 (나)를 바꿈)', () => {
     const { d, mission } = submitted();
-    expect(canEditSubmission(d, 'user-minji', mission.id, at(4 * DAY))).toBe(false);
+    expect(canEditSubmission(d, 'user-minji', mission.id, at(4 * DAY))).toBe(true);
     const r = editSubmission(d, 'user-minji', { missionId: mission.id, content: L2, description: '', changeNote: '' }, at(4 * DAY));
-    expect(!r.ok && r.errors[FORM_ERROR]).toBe(EDIT_ERR.late);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.content).toBe(L2);
+      expect(r.value.edits?.length).toBe(1);
+      expect(r.value.number).toBe(1);
+    }
   });
   it('크루장이 처리하면 고칠 수 없고, 다른 사람은 고칠 수 없다', () => {
     const { d, mission } = submitted();

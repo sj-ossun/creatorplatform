@@ -9,7 +9,7 @@ import { isAnswered, postsOfBoard, postsOfCrew } from './community';
 import { unreadCount } from './inbox';
 import { DUE_SOON_MS } from './nudge';
 import { dueState } from './due';
-import { offersForAdmin, offersReceivedBy } from './offers';
+import { offersForAdmin, offersReceivedBy, leaderHandling } from './offers';
 import { opsAlerts } from './ops';
 import { crewMembers, getUser, missionsAssignedTo, missionsOfCrew, statusOf } from './queries';
 import { crewProfile } from './crewProfile';
@@ -48,7 +48,12 @@ export function memberProgress(data: AppData, user: User): MemberProgress {
 
 /** 응답을 기다리는 받은 제안 (취소된 제안 제외) */
 export function pendingOfferCount(data: AppData, user: User): number {
-  return offersReceivedBy(data, user).filter(({ offer, recipient }) => !offer.cancelledAt && !recipient.respondedAt).length;
+  // 2026-12-07 견본 14: 크루장은 대신 응답이 없으니, 전달 기록·크루원 추천을 남기면 처리한 것으로 센다
+  return offersReceivedBy(data, user).filter(({ offer, recipient }) => {
+    if (offer.cancelledAt || recipient.respondedAt) return false;
+    const h = leaderHandling(data, recipient);
+    return h !== 'recommended' && h !== 'forwarded';
+  }).length;
 }
 
 /** 마감 24시간 안에 아직 첫 제출이 없는 크루원 수 (크루장 자기 크루) */
@@ -101,7 +106,7 @@ export function homeStatus(data: AppData, user: User, now: Instant): StatusCard[
       { key: 'review', label: '검토 대기', value: pending, unit: '건', hint: '퀵 리뷰에서 처리해요' },
       // 검토 1번 (사용자 확정): '미제출' 카드 하나. 급한 사람(마감 지남·임박)만 세고, 누르면 둘로 나눠 보여준다
       { key: 'unsubmitted', label: '미제출', value: urgent.late.length + urgent.soon.length, unit: '명', hint: `마감 지남 ${urgent.late.length} · 임박 ${urgent.soon.length}` },
-      { key: 'offers', label: '응답 대기 제안', value: pendingOfferCount(data, user), unit: '건', hint: '받은 제안' },
+      { key: 'offers', label: '처리 전 제안', value: pendingOfferCount(data, user), unit: '건', hint: '전달·추천 전인 받은 제안' },
       { key: 'questions', label: '새 질문', value: unansweredQuestions(data, user.crewId).length, unit: '건', hint: '답변을 기다리는 Q&A' },
     ];
   }

@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../../domain/features';
 import { Button } from '../../components/Button/Button';
 import { useEffect, useRef, useState } from 'react';
 import { opsAlerts, scopeSize } from '../../domain/ops';
@@ -116,12 +117,12 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
         onSelect={(k) => void navigate({ screen: 'overview', view: k })}
         items={[
           { key: 'status' as const, label: '크루 현황' },
-          { key: 'dashboard' as const, label: '대시보드' },
+          ...(SHOW_PERFORMANCE ? [{ key: 'dashboard' as const, label: '대시보드' }] : []),
           { key: 'offers' as const, label: '광고 제안' },
           { key: 'notices' as const, label: '공지' },
         ]}
       >
-      {route.view === 'dashboard' ? (
+      {route.view === 'dashboard' && SHOW_PERFORMANCE ? (
         <AdminDashboard />
       ) : route.view === 'notices' ? (
         <AdminNotices />

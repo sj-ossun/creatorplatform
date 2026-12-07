@@ -60,8 +60,9 @@ describe('5단계 기록 요청', () => {
     d = must(requestRecord(d, 'user-jihun', 'deliverable-junho', now)).data;
     expect(requestRecord(d, 'user-jihun', 'deliverable-junho', new Date(new Date(now).getTime() + 3600_000).toISOString()).ok).toBe(false);
     expect(requestRecord(d, 'user-jihun', 'deliverable-junho', at(7.5)).ok).toBe(true); // 다음 날
+    // 2026-12-07 성과 기능 보류(SHOW_PERFORMANCE=false): 기록은 남지만 알림함에는 보이지 않는다
     const inbox = inboxFor(d, u(d, 'user-junho'), at(7)).map((i) => i.kind);
-    expect(inbox).toContain('record-request');
+    expect(inbox).not.toContain('record-request');
   });
 });
 
@@ -85,17 +86,17 @@ describe('5단계 수익 기록', () => {
 });
 
 describe('5단계 화면 접근', () => {
-  it('내 성과는 크루원, 크루 성과는 그 크루의 크루장, 크루장 메뉴에만 성과', () => {
+  it('2026-12-07 성과 기능 보류: 내 성과·크루 성과·게시 기록 화면은 아무도 열 수 없고 메뉴에도 없다', () => {
     const d = createSeed(T0);
-    expect(canOpen(d, u(d, 'user-minji'), { screen: 'my-performance' })).toBe(true);
+    expect(canOpen(d, u(d, 'user-minji'), { screen: 'my-performance' })).toBe(false);
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'my-performance' })).toBe(false);
-    expect(canOpen(d, u(d, 'user-jihun'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(true);
+    expect(canOpen(d, u(d, 'user-jihun'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(false);
     expect(canOpen(d, u(d, 'user-jihun'), { screen: 'crew-performance', crewId: 'crew-food', memberId: 'user-sora' })).toBe(false);
     expect(canOpen(d, u(d, 'user-yujin'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(false);
     expect(canOpen(d, u(d, 'user-minji'), { screen: 'crew-performance', crewId: 'crew-food' })).toBe(false);
-    expect(crewMenu('crew-food', u(d, 'user-jihun')).map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티', '성과']);
+    expect(crewMenu('crew-food', u(d, 'user-jihun')).map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티']);
     expect(crewMenu('crew-food', u(d, 'user-minji')).map((m) => m.label)).toEqual(['크루방', '미션', '자료실', '커뮤니티']);
-    expect(globalMenu(u(d, 'user-minji')).items.map((i) => i.label)).toContain('내 성과');
+    expect(globalMenu(u(d, 'user-minji')).items.map((i) => i.label)).not.toContain('내 성과');
   });
 
   it('v4 저장값은 수익·기록 요청만 더해 읽고 처음 저장 직전 backup-v4', () => {

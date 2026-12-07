@@ -323,13 +323,13 @@ function LeaderActions({ offer, rec, canRespond }: { offer: Offer; rec: OfferRec
   const actions: { key: LeaderAction; label: string }[] = [
     { key: 'fwd', label: '전달 기록' },
     { key: 'rec', label: '크루원 추천' },
-    ...(canRespond ? [{ key: 'proxy' as const, label: '대신 응답' }] : []),
+    // 2026-12-07 견본 14: '대신 응답' 버튼을 없앰. 크루원 응답은 운영자가 추천받은 크루원에게 직접 보내 받는다
   ];
   const panelId = (k: LeaderAction) => `leader-${k}-${offer.id}`;
   return (
     <div className={offerStyles.leaderBox}>
       <p className={offerStyles.openHint}>
-        아래 버튼은 <b>입력 칸을 여는 버튼</b>이에요. 눌러도 바로 저장·응답되지 않아요. 열린 칸에서 저장 버튼을 눌러야 남아요.
+        아래 버튼은 <b>입력 칸을 여는 버튼</b>이에요. 눌러도 바로 저장되지 않아요. 열린 칸에서 저장 버튼을 눌러야 남아요.
       </p>
       <div className={offerStyles.leaderButtons} role="group" aria-label="크루장이 할 일">
         {actions.map((a) => (

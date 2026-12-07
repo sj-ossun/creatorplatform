@@ -113,3 +113,6 @@
 /* 2026-11-23 제출 파일 */
 .files { max-width: var(--measure); padding: 4px 16px 6px; border: 1px solid var(--border-panel); border-radius: var(--radius-control); background: var(--bg-surface); }
 .filesHead { padding-top: 8px; font-size: var(--fs-meta); font-weight: 700; color: var(--text-strong); }
+
+/* 2026-12-07 견본 14: 수정한 제출은 연한 글자 '(수정됨)' */
+.editedNote { font-size: 13px; font-weight: 400; color: var(--text-muted, #8a8f99); white-space: nowrap; }

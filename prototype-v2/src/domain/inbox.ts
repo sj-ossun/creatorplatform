@@ -6,6 +6,7 @@
  *   관리자: 검토 대기 쌓임(담당 크루, 2일 넘게 기다린 제출), 제안 상태 변경
  * 자기가 한 일은 알리지 않는다.
  */
+import { SHOW_PERFORMANCE } from './features';
 import { aggregateStatuses } from './aggregate';
 import { DUE_SOON_MS } from './nudge';
 import { assignedAt, revisionSummary } from './missionEdit';
@@ -123,7 +124,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
       push({ id: `answer-${c.id}`, kind: 'answer', text: `내 질문 ‘${p.title}’에 크루장 답변이 달렸어요.`, at: c.createdAt, target: { screen: 'qna', crewId: p.crewId, postId: p.id } });
     }
     // 5단계: 크루장의 성과 기록 요청
-    for (const r of data.recordRequests) {
+    for (const r of SHOW_PERFORMANCE ? data.recordRequests : []) {
       if (r.memberId !== user.id) continue;
       const d = getDeliverable(data, r.deliverableId);
       const m = d && getMission(data, d.missionId);
@@ -255,7 +256,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
           const proxy = r.proxyMemberIds?.length ? ` (진행: ${r.proxyMemberIds.map((id) => getUser(data, id)?.name).join(', ')})` : '';
           push({ id: `offer-resp-${r.id}`, kind: 'offer-response', text: `${who}님이 ‘${name}’ 제안을 ${r.response === 'accepted' ? '수락' : '거절'}했어요${proxy}.`, at: r.respondedAt, target });
         }
-        if (isStale(r, o, now)) {
+        if (isStale(r, o, now, data)) {
           push({ id: `offer-stale-${r.id}-${r.reminders.length}`, kind: 'offer-stale', text: `${who}님이 ‘${name}’ 제안에 ${NO_RESPONSE_DAYS}일간 답이 없었어요. 다시 알릴까요?`, at: staleSince(r, o), target });
         }
       }

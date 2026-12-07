@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../../domain/features';
 import { Breadcrumbs, type Crumb } from '../../components/Breadcrumbs/Breadcrumbs';
 import { StatusCountList } from '../../components/Distribution/Distribution';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -23,7 +24,7 @@ type OverviewRoute = Extract<Route, { screen: 'overview' }>;
 
 const TABS: { key: DetailTab; label: string }[] = [
   { key: 'activity', label: '활동' },
-  { key: 'performance', label: '콘텐츠 성과' },
+  ...(SHOW_PERFORMANCE ? [{ key: 'performance' as DetailTab, label: '콘텐츠 성과' }] : []),
   { key: 'proposals', label: '광고·커머스 제안' },
 ];
 
@@ -116,7 +117,7 @@ export function MemberDetailPage({ route }: { route: OverviewRoute }) {
       />
       <div role="tabpanel" id="member-panel" aria-labelledby={`member-tab-${tab}`} className={`${ps.section} ${ps.reading}`}>
         {tab === 'activity' && <ActivityTab member={member} />}
-        {tab === 'performance' && <PerformanceTab member={member} />}
+        {tab === 'performance' && SHOW_PERFORMANCE && <PerformanceTab member={member} />}
         {tab === 'proposals' && <ProposalsTab key={member.id} member={member} />}
       </div>
     </div>

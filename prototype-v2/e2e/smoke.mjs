@@ -61,7 +61,7 @@ for (const width of [1280, 390]) {
 
   // 크루원 홈
   await login(page, '크루원', 'user-minji');
-  check(`${w} 크루원 상단 메뉴`, (await topMenu(page)).map((t) => t.trim()).join('|') === '크루 활동|광고 제안|내 성과|우수 사례|이용 가이드');
+  check(`${w} 크루원 상단 메뉴`, (await topMenu(page)).map((t) => t.trim()).join('|') === '크루 활동|광고 제안|우수 사례|이용 가이드'); // 2026-12-07 성과 보류
   check(`${w} 크루원 홈 인사`, (await page.getByRole('heading', { name: '민지님, 이번 주 콘텐츠를 만들어볼까요?' }).count()) === 1);
   check(`${w} 가장 먼저 할 일 + 주황 버튼 1개`, (await page.getByRole('heading', { name: '가장 먼저 할 일' }).count()) === 1 && (await orangeButtons(page)) === 1);
   check(`${w} 새 소식·크루방 바로가기`, (await page.getByRole('heading', { name: '새 소식' }).count()) === 1 && (await page.getByRole('button', { name: '크루방으로' }).count()) === 1);
@@ -111,8 +111,8 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: '제출하기' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
     check(`${w} 크루원 제출 → 검토 대기`, true);
-    // 예시 미션은 이미 마감이 지나서 고칠 수 없다 (사용자 결정 (나))
-    check(`${w} 마감 지난 검토 대기: 고치기 버튼 없음 + 안내`, (await page.getByRole('button', { name: '수정하기' }).count()) === 0 && (await page.getByText('마감이 지나 수정할 수 없어요').count()) === 1);
+    // 2026-12-07: 마감이 지나도 크루장 검토 전이면 고칠 수 있다 (예전 결정 (나)를 바꿈)
+    check(`${w} 마감 지난 검토 대기: 고치기 버튼이 보임 + 안내`, (await page.getByRole('button', { name: '수정하기' }).count()) === 1 && (await page.getByText('크루장이 검토하기 전까지 수정할 수 있어요.').count()) === 1 && (await page.getByText('마감이 지나 수정할 수 없어요').count()) === 0);
     // 시연용: 이 미션 마감을 3일 뒤로 옮겨 검토 전 수정을 확인한다
     await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('crew-prototype-v2/data'));
@@ -131,7 +131,7 @@ for (const width of [1280, 390]) {
     await page.getByLabel('영상 링크').fill('https://youtube.com/shorts/fRQSKnSIRcY');
     await page.getByRole('button', { name: '수정 내용 저장' }).click();
     await page.getByText('검토를 기다리고 있어요').first().waitFor();
-    check(`${w} 고친 뒤 '수정함' 표시 · 차수 그대로`, (await page.getByText(/수정함$/).count()) >= 1 && (await page.getByText('2차 제출').count()) === 0);
+    check(`${w} 고친 뒤 '(수정됨)' 표시 · 차수 그대로`, (await page.getByText(/\(수정됨/).count()) >= 1 && (await page.getByText('2차 제출').count()) === 0);
     check(`${w} 제출 기록에 커버`, (await page.locator('[data-kind]').count()) >= 1);
     check(`${w} 제출 기록에 파일 3개`, (await page.getByText('제출 파일 3개').count()) === 1 && (await page.getByRole('list', { name: '1차 제출 파일' }).getByRole('listitem').count()) === 3);
     await crewNav(page).getByRole('button', { name: '크루방' }).click();
@@ -147,7 +147,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: '하늘 · 동네 맛집 첫 장면 숏폼' }).click();
     check(`${w} 최근 제출물 제목 → 그 사람 퀵 리뷰`, (await page.getByRole('heading', { name: '하늘' }).count()) >= 1);
     check(`${w} 퀵 리뷰 큰 커버`, (await page.getByRole('link', { name: '하늘 1차 제출 영상 유튜브에서 열기 (새 창)' }).count()) === 1);
-    check(`${w} 퀵 리뷰: 제출 후 수정함 + 고치기 전 내용`, (await page.getByText(/^제출 후 수정함/).count()) === 1 && (await page.getByText(/고치기 전 내용 보기 \(1번 고침\)/).count()) === 1);
+    check(`${w} 퀵 리뷰: (수정됨) + 고치기 전 내용`, (await page.getByText(/^\(수정됨 · /).count()) === 1 && (await page.getByText(/고치기 전 내용 보기 \(1번 고침\)/).count()) === 1);
     await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
     await page.getByRole('button', { name: /검토하기$/ }).first().click();
     await page.locator('label[data-result="revision_requested"]').first().click();

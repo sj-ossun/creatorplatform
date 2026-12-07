@@ -63,10 +63,8 @@ export function VersionTimeline({ data, deliverable, format, highlightFeedbackId
                 </time>
                 {v.late && <Tag>기한 후 제출</Tag>}
                 {v.edits && v.edits.length > 0 && (
-                  <span className={styles.editedTag}>
-                    {showEditHistory ? '제출 후 수정함 · ' : ''}
-                    <time dateTime={v.edits.at(-1)!.at}>{editedAtLabel(v.edits.at(-1)!.at, v.submittedAt)}</time>
-                    {showEditHistory ? '' : ' 수정함'}
+                  <span className={styles.editedNote}>
+                    (수정됨{showEditHistory ? <> · <time dateTime={v.edits.at(-1)!.at}>{editedAtLabel(v.edits.at(-1)!.at, v.submittedAt)}</time></> : ''})
                   </span>
                 )}
                 {latest && <span className="sr-only">(최신)</span>}

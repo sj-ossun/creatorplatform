@@ -233,11 +233,12 @@ export const EDIT_ERR = {
   conflict: '크루원이 방금 제출 내용을 수정했어요. 수정한 내용을 확인한 뒤 저장하세요.',
 } as const;
 
-/** 크루원이 지금 이 미션의 제출을 고칠 수 있는가: 본인 제출이 검토 대기이고 마감 전 */
+/** 크루원이 지금 이 미션의 제출을 고칠 수 있는가: 본인 제출이 검토 대기 (2026-12-07 견본 14: 마감이 지나도 크루장 검토 전이면 고칠 수 있음) */
 export function canEditSubmission(data: AppData, actorId: ID, missionId: ID, now: Instant): boolean {
   const mission = getMission(data, missionId);
   const d = mission && deliverableOf(data, mission.id, actorId);
-  return !!mission && !!d && d.status === 'pending_review' && !isAfter(now, mission.dueAt);
+  void now;
+  return !!mission && !!d && d.status === 'pending_review';
 }
 
 /**
@@ -251,7 +252,6 @@ export function editSubmission(data: AppData, actorId: ID, input: SubmitInput, n
   const deliverable = deliverableOf(data, mission.id, actor.id);
   const version = deliverable && data.versions.find((v) => v.id === deliverable.latestVersionId);
   if (!deliverable || !version || deliverable.status !== 'pending_review') return fail({ [FORM_ERROR]: EDIT_ERR.notPending });
-  if (isAfter(now, mission.dueAt)) return fail({ [FORM_ERROR]: EDIT_ERR.late });
   const resubmit = version.number > 1;
   const errors = validateSubmission(mission, input, resubmit);
   if (Object.keys(errors).length) return fail(errors);

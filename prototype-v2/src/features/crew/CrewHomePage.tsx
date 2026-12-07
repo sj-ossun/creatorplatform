@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../../domain/features';
 import { filesSummary } from '../../domain/files';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
@@ -54,7 +55,7 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
       <aside className={styles.side} aria-label={isLeader ? '크루 진행 상황' : '내 진행 상황'}>
         {!isLeader && <ProfileCard />}
         <ProgressCard crewId={crew.id} now={now} />
-        {isLeader ? <CrewPerformanceLink crewId={crew.id} /> : <MyQuestions crewId={crew.id} />}
+        {isLeader ? SHOW_PERFORMANCE && <CrewPerformanceLink crewId={crew.id} /> : <MyQuestions crewId={crew.id} />}
       </aside>
     </div>
   );
@@ -358,9 +359,11 @@ function ProfileCard() {
         {user.name}
       </h2>
       <p className={styles.meta}>크루원 · {getCrew(data, user.crewId)?.name} 크루</p>
-      <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'my-performance' })}>
-        내 성과 보기
-      </button>
+      {SHOW_PERFORMANCE && (
+        <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'my-performance' })}>
+          내 성과 보기
+        </button>
+      )}
     </section>
   );
 }
@@ -559,6 +562,20 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
   // 처음 고르는 칸: 크루장이 할 일이 있는 칸부터
   const [kind, setKind] = useState<TodoKind>(() => (['review', 'unsubmitted', 'questions', 'revision'] as TodoKind[]).find((k) => counts[k] > 0) ?? 'review');
   const urgent = todo.unsubmitted.filter((u) => u.group !== 'later');
+  // 2026-12-07 견본 14: 목록은 5명까지만, 나머지는 [N명 더 보기]. 완료는 숫자만
+  const LIMIT = 5;
+  const [more, setMore] = useState(false);
+  const pick = (k: TodoKind) => {
+    setKind(k);
+    setMore(false);
+  };
+  const cut = <T,>(rows: T[]) => (more ? rows : rows.slice(0, LIMIT));
+  const moreBtn = (total: number) =>
+    !more && total > LIMIT ? (
+      <button type="button" className={styles.moreRows} onClick={() => setMore(true)}>
+        나머지 {total - LIMIT}명 더 보기
+      </button>
+    ) : null;
   const name = (id: string) => getUser(data, id)?.name ?? '';
   const chips: { key: TodoKind; label: string; sub?: string }[] = [
     { key: 'review', label: '검토 대기' },
@@ -571,7 +588,8 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
     { key: 'questions', label: '답변 대기' },
     { key: 'completed', label: '완료' },
   ];
-  const groups = (['overdue', 'soon', 'later'] as DueGroup[]).map((g) => [g, todo.unsubmitted.filter((u) => u.group === g)] as const).filter(([, rows]) => rows.length);
+  const laterCount = todo.unsubmitted.filter((u) => u.group === 'later').length;
+  const groups = (['overdue', 'soon'] as DueGroup[]).map((g) => [g, todo.unsubmitted.filter((u) => u.group === g)] as const).filter(([, rows]) => rows.length);
   return (
     <section className={styles.todo} aria-labelledby="leader-todo-title">
       <div className={styles.todoHead}>
@@ -593,7 +611,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
             className={styles.chip}
             aria-pressed={kind === c.key}
             aria-label={`${c.label} ${counts[c.key]}${c.sub ? `, ${c.sub}` : ''}`}
-            onClick={() => setKind(c.key)}
+            onClick={() => pick(c.key)}
           >
             <span className={styles.chipLabel}>{c.label}</span>
             <span className={styles.chipNum}>{counts[c.key]}</span>
@@ -605,8 +623,9 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
         (todo.reviews.length === 0 ? (
           <p className={styles.empty}>지금 검토할 제출물이 없어요.</p>
         ) : (
+          <>
           <ul className={styles.todoList} aria-label="검토 대기 목록">
-            {todo.reviews.map((r) => (
+            {cut(todo.reviews).map((r) => (
               <li key={`${r.mission.id}-${r.memberId}`} className={styles.todoRow}>
                 <div className={styles.todoMain}>
                   <b>
@@ -623,11 +642,15 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
               </li>
             ))}
           </ul>
+          {moreBtn(todo.reviews.length)}
+          </>
         ))}
       {kind === 'unsubmitted' &&
         (todo.unsubmitted.length === 0 ? (
           <p className={styles.empty}>모두 제출했어요.</p>
         ) : (
+          <>
+          {groups.length === 0 && <p className={styles.empty}>마감이 지났거나 24시간 안에 마감되는 미제출은 없어요.</p>}
           <ul className={styles.todoList} aria-label="미제출 목록">
             {groups.map(([g, rows]) => (
               <li key={g} className={styles.todoGroup}>
@@ -635,7 +658,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
                   {DUE_GROUP_LABEL[g]} <span>{rows.length}명</span>
                 </p>
                 <ul className={styles.todoSub}>
-                  {rows.map((u) => (
+                  {cut(rows).map((u) => (
                     <li key={`${u.mission.id}-${u.memberId}`} className={styles.todoRow}>
                       <div className={styles.todoMain}>
                         <b>
@@ -653,16 +676,30 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
                     </li>
                   ))}
                 </ul>
+                {moreBtn(rows.length)}
               </li>
             ))}
           </ul>
+          {laterCount > 0 && <p className={styles.todoNote}>마감까지 여유 있는 미제출 {laterCount}명은 미션 목록에서 볼 수 있어요.</p>}
+          </>
         ))}
-      {(kind === 'revision' || kind === 'completed') &&
-        ((kind === 'revision' ? todo.revisions : todo.completed).length === 0 ? (
+      {kind === 'completed' && (
+        <div className={styles.todoNoteBox}>
+          <p className={styles.todoNote}>
+            완료 <b className="num">{todo.completed.length}</b>건 · 할 일이 없어 숫자만 보여 드려요. 누가 완료했는지는 미션별 상세에서 볼 수 있어요.
+          </p>
+          <Button size="sm" variant="quiet" onClick={onAll}>
+            미션 전체 보기
+          </Button>
+        </div>
+      )}
+      {kind === 'revision' &&
+        (todo.revisions.length === 0 ? (
           <p className={styles.empty}>{kind === 'revision' ? '피드백이 도착한 사람이 없어요.' : '아직 완료한 사람이 없어요.'}</p>
         ) : (
-          <ul className={styles.todoList} aria-label={kind === 'revision' ? '피드백 목록' : '완료 목록'}>
-            {(kind === 'revision' ? todo.revisions : todo.completed).map((r) => (
+          <>
+          <ul className={styles.todoList} aria-label="피드백 목록">
+            {cut(todo.revisions).map((r) => (
               <li key={`${r.mission.id}-${r.memberId}`} className={styles.todoRow}>
                 <div className={styles.todoMain}>
                   <b>
@@ -676,13 +713,16 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
               </li>
             ))}
           </ul>
+          {moreBtn(todo.revisions.length)}
+          </>
         ))}
       {kind === 'questions' &&
         (todo.questions.length === 0 ? (
           <p className={styles.empty}>답변을 기다리는 질문이 없어요.</p>
         ) : (
+          <>
           <ul className={styles.todoList} aria-label="답변 대기 목록">
-            {todo.questions.map((q) => (
+            {cut(todo.questions).map((q) => (
               <li key={q.id} className={styles.todoRow}>
                 <div className={styles.todoMain}>
                   <b>
@@ -699,6 +739,8 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
               </li>
             ))}
           </ul>
+          {moreBtn(todo.questions.length)}
+          </>
         ))}
     </section>
   );

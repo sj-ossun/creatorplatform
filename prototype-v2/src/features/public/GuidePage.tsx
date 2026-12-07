@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../../domain/features';
 import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { Button } from '../../components/Button/Button';
 import { useStore } from '../../state/AppStore';
@@ -101,6 +102,8 @@ export function GuidePage() {
         <Button onClick={toMissions('todo')}>검토할 미션 보기</Button>
       ) : undefined,
     },
+    // 2026-12-07 성과 보류: 게시·성과 기록 안내를 숨김
+    ...(SHOW_PERFORMANCE ? [
     {
       id: 'guide-record',
       label: '활동 기록',
@@ -114,10 +117,11 @@ export function GuidePage() {
       ),
       action: isMember && crewId ? <Button onClick={toMissions('done')}>완료한 미션 보기</Button> : undefined,
     },
+    ] : []),
     {
       id: 'guide-faq',
       label: 'FAQ',
-      title: '06 자주 묻는 질문',
+      title: `${SHOW_PERFORMANCE ? '06' : '05'} 자주 묻는 질문`,
       body: (
         <dl className={styles.faq}>
           <dt>검토 완료면 게시된 건가요?</dt>

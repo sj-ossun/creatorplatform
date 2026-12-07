@@ -106,7 +106,16 @@ export function MissionForm({ onCancel, crewName }: { onCancel: () => void; crew
           />
         )}
       </Field>
-      <FieldGroup legend="제출 형식" error={errors.format}>
+      <FieldGroup legend="제출 형식" error={errors.format} help={
+          <>
+            영상 공유 링크: 만든 영상의 링크로 제출해요.
+            <br />
+            텍스트: 링크 외에 다른 형태로 제출하는 미션이에요(기획안·대본·아이디어 글 등).
+            <br />
+            두 형식 모두 파일을 함께 올릴 수 있어요.
+          </>
+        }
+      >
         {() => (
           <div className={choiceStyles.choicesRow}>
             {(

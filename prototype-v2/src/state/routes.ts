@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../domain/features';
 import { canManageMaterials, canSeeMaterials, getMaterial } from '../domain/materials';
 import { adminNoticesForCrew } from '../domain/adminNotices';
 import { canUseBoard, canViewBoardPost } from '../domain/board';
@@ -149,7 +150,7 @@ export function globalMenu(user: User | null): GlobalMenu {
     return {
       crewActivity: true,
       crewId: user.crewId,
-      items: [offers, { key: 'my-performance', label: '내 성과', route: { screen: 'my-performance' }, activeOn: ['my-performance'] }, showcases, guide],
+      items: [offers, ...(SHOW_PERFORMANCE ? [{ key: 'my-performance', label: '내 성과', route: { screen: 'my-performance' }, activeOn: ['my-performance'] } as NavItem] : []), showcases, guide],
     };
   }
   if (user?.role === 'leader') {
@@ -183,7 +184,7 @@ export function crewMenu(crewId: ID, user?: User | null): NavItem[] {
     { key: 'crew-community', label: '커뮤니티', route: { screen: 'community', crewId }, activeOn: ['community', 'notice', 'qna', 'board', 'board-policy'] },
   ];
   // 5단계: 크루장의 크루 성과 관리 (크루원은 상단 '내 성과')
-  if (user?.role === 'leader' && user.crewId === crewId) {
+  if (SHOW_PERFORMANCE && user?.role === 'leader' && user.crewId === crewId) {
     items.push({ key: 'crew-performance', label: '성과', route: { screen: 'crew-performance', crewId }, activeOn: ['crew-performance'] });
   }
   return items;
@@ -250,13 +251,14 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
     case 'inbox':
       return true;
     case 'my-performance':
-      return user.role === 'member';
+      return SHOW_PERFORMANCE && user.role === 'member';
     case 'my-proposals': {
       if (user.role !== 'member' && user.role !== 'leader') return false;
       if (!route.offerId) return true;
       return data.offerRecipients.some((r) => r.offerId === route.offerId && r.userId === user.id);
     }
     case 'crew-performance': {
+      if (!SHOW_PERFORMANCE) return false;
       if (user.role !== 'leader' || user.crewId !== route.crewId) return false;
       if (!route.memberId) return true;
       const member = data.users.find((x) => x.id === route.memberId);
@@ -294,7 +296,8 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
       return true;
     }
     case 'record': {
-      // 본인 결과물이 검토 완료일 때만 (F-07)
+      // 본인 결과물이 검토 완료일 때만 (F-07). 2026-12-07 성과 보류 중에는 열지 않음
+      if (!SHOW_PERFORMANCE) return false;
       const mission = getMission(data, route.missionId);
       if (!mission || user.role !== 'member' || !canWorkOnMission(user, mission)) return false;
       return data.deliverables.some((d) => d.missionId === mission.id && d.memberId === user.id && d.status === 'completed');

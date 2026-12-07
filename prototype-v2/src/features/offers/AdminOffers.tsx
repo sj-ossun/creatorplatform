@@ -81,7 +81,7 @@ function OffersList() {
                   const acc = recs.filter((r) => r.response === 'accepted').length;
                   const dec = recs.filter((r) => r.response === 'declined').length;
                   const wait = recs.length - acc - dec;
-                  const stale = recs.filter((r) => isStale(r, o, now)).length;
+                  const stale = recs.filter((r) => isStale(r, o, now, data)).length;
                   const recCount = data.offerRecommendations.filter((x) => x.offerId === o.id && !x.archivedAt).length;
                   return (
                     <tr key={o.id}>
@@ -317,7 +317,7 @@ function OfferDetail({ offerId }: { offerId: string }) {
   const now = new Date().toISOString();
   const recs = recipientsOf(data, offer.id);
   const locked = isLocked(data, offer.id);
-  const stale = recs.filter((r) => isStale(r, offer, now) && !remindedToday(r, now));
+  const stale = recs.filter((r) => isStale(r, offer, now, data) && !remindedToday(r, now));
   const forwards = data.offerForwards.filter((f) => f.offerId === offer.id);
   const recommendations = data.offerRecommendations.filter((r) => r.offerId === offer.id);
   const name = (id: string) => getUser(data, id)?.name ?? '';
@@ -402,7 +402,7 @@ function OfferDetail({ offerId }: { offerId: string }) {
                       <strong>{u?.name}</strong> · {getCrew(data, u?.crewId ?? null)?.name}
                     </td>
                     <td>
-                      <ResponsePill offer={offer} rec={r} now={now} admin />
+                      <ResponsePill offer={offer} rec={r} now={now} admin data={data} />
                     </td>
                     <td>{r.respondedAt ? formatDetail(r.respondedAt) : '-'}</td>
                     <td>{memo}</td>

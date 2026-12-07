@@ -54,7 +54,7 @@ export function opsAlerts(data: AppData, admin: User, filter: AggregateFilter, n
   );
   const staleOffers = data.offerRecipients.filter((r) => {
     const o = visibleOffers.find((x) => x.id === r.offerId);
-    return !!o && isStale(r, o, now);
+    return !!o && isStale(r, o, now, data);
   }).length;
   return { delayed: toAlert(delayed), overdue: toAlert(overdue), revision: toAlert(revision), staleOffers, delayedByCrew: Object.fromEntries(delayed) };
 }

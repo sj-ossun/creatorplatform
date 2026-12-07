@@ -168,3 +168,6 @@
 
 .weekSub { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
 .weekSub .oneLine { max-width: 22ch; }
+
+/* 2026-12-07 견본 14: 수정한 제출은 연한 글자 '(수정됨)' */
+.editedNote { font-size: 13px; font-weight: 400; color: var(--text-muted, #8a8f99); white-space: nowrap; }

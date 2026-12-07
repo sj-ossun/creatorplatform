@@ -1,3 +1,4 @@
+import { SHOW_PERFORMANCE } from '../../domain/features';
 import { Tag } from '../../components/Tag/Tag';
 import { missionWeekLabel } from '../../domain/program';
 import { filesSummary } from '../../domain/files';
@@ -21,7 +22,6 @@ import {
 } from '../../domain/queries';
 import { STATUS_LABEL } from '../../domain/status';
 import { canEditSubmission } from '../../domain/commands';
-import { isAfter } from '../../domain/time';
 import { editedAtLabel, formatDetail, formatList } from '../../domain/time';
 import type { Mission } from '../../domain/types';
 import { assignedAt, revisionSummary } from '../../domain/missionEdit';
@@ -127,8 +127,8 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
                 {lastEdit && (
                   <>
                     {' '}
-                    <span className={ps.editedTag}>
-                      <time dateTime={lastEdit.at}>{editedAtLabel(lastEdit.at, latest.submittedAt)}</time> 수정함
+                    <span className={ps.editedNote} title={`${editedAtLabel(lastEdit.at, latest.submittedAt)}에 수정`}>
+                      (수정됨)
                     </span>
                   </>
                 )}
@@ -139,10 +139,8 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
             editable ? (
               <div className={ps.actions}>
                 <Button onClick={() => setEditing(true)}>수정하기</Button>
-                <span className={ps.muted}>마감 전, 크루장이 검토하기 전까지 수정할 수 있어요.</span>
+                <span className={ps.muted}>크루장이 검토하기 전까지 수정할 수 있어요.</span>
               </div>
-            ) : isAfter(nowIso, mission.dueAt) ? (
-              <p className={ps.muted}>마감이 지나 수정할 수 없어요. 크루장 피드백을 기다려 주세요.</p>
             ) : undefined
           }
         >
@@ -168,8 +166,8 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
           title="검토가 끝났어요"
           meta={authorLine}
           action={
-            // 게시·성과 기록은 선택 작업이라 주 버튼이 아니다. 하위 페이지 P-07 로 이동
-            <Button onClick={() => void navigate({ screen: 'record', missionId: mission.id })}>
+            // 게시·성과 기록은 선택 작업이라 주 버튼이 아니다. 하위 페이지 P-07 로 이동 (2026-12-07 성과 보류로 숨김)
+            SHOW_PERFORMANCE && <Button onClick={() => void navigate({ screen: 'record', missionId: mission.id })}>
               {posted ? '게시·성과 기록' : '게시 기록 남기기'}
             </Button>
           }
@@ -231,7 +229,7 @@ function MissionDetail({ mission, feedbackId }: { mission: Mission; feedbackId?:
       {/* v2 견본: 목표·기준(접힘)은 제출 칸 아래 */}
       {criteria}
       {deliverable && <ShowcaseConsent deliverable={deliverable} />}
-      {status === 'completed' && deliverable && postOf(data, deliverable.id) && (
+      {SHOW_PERFORMANCE && status === 'completed' && deliverable && postOf(data, deliverable.id) && (
         <section className={`${ps.section} ${ps.card}`} aria-labelledby="post-summary-title">
           <h2 className={ps.sectionTitle} id="post-summary-title">
             게시·성과 요약

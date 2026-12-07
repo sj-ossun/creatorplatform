@@ -12,7 +12,7 @@
  *   B-12 저장에 실패하면 안내가 나오고 입력이 남는다 → 다시 저장 → 새로고침 뒤에도 남는다
  *   B-23 운영 관리 숫자 = 합계 = 구성원 목록 합 = 실제로 한 일, '확인할 사항' 카드 숫자·'해당 크루만 보기'
  *   B-18 크루장 공지 · B-10 비공개 질문(다른 크루원 안 보임, 크루장 봄) · 크루장 답변 뒤 질문 수정 잠금
- *   B-21 크루장 전달 기록·크루원 추천·대신 응답 → B-20 운영자가 추천받은 크루원에게 보냄
+ *   B-21 크루장 전달 기록·크루원 추천(2026-12-07 대신 응답 없앰) → B-20 운영자 화면 '추천함', 추천받은 크루원에게 보냄
  *   B-06 파일로 자료 올리기(4개 고르면 3개)
  *   B-13 390px에서 위 화면들 가로 넘침 없음, 크루 메뉴 탭 한 줄(390·320px)
  *   B-06 자료 목록 게시판형(최신순·날짜 오른쪽·올린 사람·구분선), '하나를 삭제하거나' 안내
@@ -338,7 +338,7 @@ try {
   );
   await logout(page);
 
-  // ── B-21 크루장 전달 기록 · 크루원 추천 · 대신 응답 → B-20 운영자 화면 ──
+  // ── B-21 크루장 전달 기록 · 크루원 추천 (대신 응답 없음) → B-20 운영자 화면 ──
   const OFFER2 = '로컬 소스 (가상) 고추장 소스 3종 제안';
   await login(page, '크루장', 'user-jihun');
   await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '광고 제안' }).click();
@@ -355,13 +355,7 @@ try {
   await lcard.getByRole('button', { name: '추천 보내기' }).click();
   await lcard.getByRole('list', { name: '추천 이력' }).waitFor();
   check('B-21 크루장 추천이 이력에 남음', (await lcard.getByRole('list', { name: '추천 이력' }).getByText(/하늘/).count()) >= 1);
-  await lcard.getByRole('button', { name: /^대신 응답/ }).click();
-  await lcard.getByRole('radio', { name: '수락', exact: true }).check();
-  await lcard.getByRole('group', { name: /진행할 크루원/ }).getByRole('checkbox', { name: '준호' }).check();
-  await lcard.getByRole('button', { name: '대신 응답 보내기' }).click();
-  await confirmDialog(page, '수락하기');
-  await page.waitForTimeout(400);
-  check('B-21 크루장 대신 응답(수락) 뒤 대신 응답 버튼이 사라짐', (await lcard.getByRole('button', { name: /^대신 응답/ }).count()) === 0);
+  check('견본14 크루장 받은 제안에 대신 응답 버튼이 없음(전달 기록·크루원 추천만)', (await lcard.getByRole('button', { name: /^대신 응답/ }).count()) === 0 && (await lcard.getByRole('group', { name: '크루장이 할 일' }).getByRole('button').count()) === 2);
   await page.waitForTimeout(600);
   await logout(page);
 
@@ -369,6 +363,7 @@ try {
   await page.getByRole('button', { name: '운영 관리로' }).click();
   await page.getByRole('tab', { name: '광고 제안' }).click();
   await page.getByRole('button', { name: '로컬 소스 (가상) · 고추장 소스 3종' }).click();
+  check('견본14 운영자 받는 사람별 응답: 크루장 추천 뒤 상태가 추천함', (await page.getByRole('table', { name: '받는 사람별 응답' }).getByRole('row').filter({ hasText: '지훈' }).getByText('추천함', { exact: true }).count()) === 1);
   const recCard = page.getByLabel('지훈 크루장 추천');
   await recCard.waitFor();
   check('B-20 운영자 화면에 크루장 추천이 보임', (await recCard.getByText(/회귀검사 추천/).count()) >= 1);
@@ -528,7 +523,7 @@ try {
   await page.getByRole('button', { name: '취소' }).last().click().catch(() => {});
   await logout(page);
   for (const [name, px] of at390) check(`B-13 [390] ${name} 가로 넘침 없음`, px <= 0, `${px}px`);
-  // 2026-12-01: 휴대폰 폭에서 크루 메뉴 탭 글자가 두 줄로 나뉘지 않음(크루장 5칸 기준, 390·320px)
+  // 2026-12-01: 휴대폰 폭에서 크루 메뉴 탭 글자가 두 줄로 나뉘지 않음(크루장 기준, 2026-12-07 성과 보류로 4칸, 390·320px)
   await login(page, '크루장', 'user-jihun');
   await page.getByRole('button', { name: '크루방으로' }).click();
   for (const w of [390, 320]) {
@@ -543,7 +538,7 @@ try {
         return { t: e.innerText.trim(), h: e.getBoundingClientRect().height, lines: tops.size };
       }),
     );
-    check(`B-13 [${w}] 크루 메뉴 탭 글자가 한 줄(커뮤니티 포함)`, tabs.length === 5 && tabs.every((x) => x.lines === 1 && x.h <= 48) && (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(tabs.map((x) => `${x.t}:${x.lines}줄`)));
+    check(`B-13 [${w}] 크루 메뉴 탭 글자가 한 줄(커뮤니티 포함)`, tabs.length === 4 && tabs.every((x) => x.lines === 1 && x.h <= 48) && (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(tabs.map((x) => `${x.t}:${x.lines}줄`)));
   }
   await page.waitForTimeout(600);
   await logout(page);
@@ -646,6 +641,24 @@ try {
   await page.waitForTimeout(400);
   check('견본13 운영 관리 320px 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, String(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)));
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(300);
+  await logout(page);
+  // 견본14: 성과 보류 · 처리할 일 완료는 숫자만 · 제출 형식 설명
+  await login(page, '관리자', 'user-seoyeon');
+  await page.getByRole('button', { name: '운영 관리로' }).click();
+  check('견본14 운영 관리에 대시보드 탭 없음, 광고 제안 탭은 있음', (await page.getByRole('tab', { name: '대시보드' }).count()) === 0 && (await page.getByRole('tab', { name: '광고 제안' }).count()) === 1);
+  await logout(page);
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  check('견본14 크루장 크루 메뉴·크루방에 성과 없음', (await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '성과' }).count()) === 0 && (await page.getByRole('heading', { name: '크루 성과' }).count()) === 0);
+  const todo14 = page.locator('section[aria-labelledby="leader-todo-title"]');
+  await todo14.getByRole('button', { name: /^완료/ }).click();
+  check('견본14 처리할 일: 완료는 숫자만(사람 목록 없음)', (await todo14.getByRole('list', { name: '완료 목록' }).count()) === 0 && (await todo14.getByText(/할 일이 없어 숫자만/).count()) === 1);
+  await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '미션' }).click();
+  await page.getByRole('button', { name: '미션 등록' }).first().click();
+  check('견본14 미션 등록: 텍스트 형식 설명', (await page.getByText(/링크 외에 다른 형태로 제출하는 미션/).count()) === 1);
+  await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+  const dlg14 = page.getByRole('alertdialog'); if (await dlg14.count()) await dlg14.getByRole('button').last().click();
   await page.waitForTimeout(300);
   await logout(page);
 } catch (e) {
