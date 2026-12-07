@@ -31,7 +31,7 @@ function describe(data: AppData, n: NotificationExample) {
 }
 
 /** SC-08 알림 미리보기 (F-11A). 실제 발송 없음. */
-/** SC-08 알림 미리보기. 피드백 도착(F-11A)과 미제출 안내(F-11B). 실제 발송 없음. */
+/** SC-08 알림 미리보기. 피드백(F-11A)과 미제출 안내(F-11B). 실제 발송 없음. */
 export function NotificationsScreen() {
   const { route, navigate, user } = useStore();
   // 크루원은 본인이 받은 피드백 알림 예시만 본다 (미제출 안내는 크루장·관리자)
@@ -50,7 +50,7 @@ export function NotificationsScreen() {
         selected={tab}
         onSelect={(k) => void navigate({ screen: 'notifications', tab: k })}
         items={[
-          { key: 'feedback', label: '피드백 도착' },
+          { key: 'feedback', label: '피드백' },
           { key: 'unsubmitted', label: '미제출 안내' },
         ]}
       />
@@ -71,7 +71,7 @@ function FeedbackNotifications() {
 
   const list = (
     <div ref={listRef}>
-      <PanelHead title="피드백 도착 알림" aside="최근 만든 순서" />
+      <PanelHead title="피드백 알림" aside="최근 만든 순서" />
       {items.length === 0 ? (
         <EmptyState title="아직 만든 알림 예시가 없어요">
           피드백을 저장하면 받는 크루원에게 보낼 알림 예시가 여기에 생겨요.

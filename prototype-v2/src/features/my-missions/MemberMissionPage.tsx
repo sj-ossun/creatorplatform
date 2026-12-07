@@ -1,3 +1,5 @@
+import { Tag } from '../../components/Tag/Tag';
+import { missionWeekLabel } from '../../domain/program';
 import { filesSummary } from '../../domain/files';
 import { useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
@@ -48,6 +50,7 @@ export function MemberMissionPage({ missionId, feedbackId }: { missionId: string
       <h1 className={ps.title}>{mission.title}</h1>
       {/* v2 견본: 상태·마감 표시·마감·형식을 제목 아래 한 줄로 (크루 이름은 왼쪽 크루 메뉴에 있다) */}
       <p className={ps.metaLine}>
+        {missionWeekLabel(data, mission) && <Tag>{missionWeekLabel(data, mission)}</Tag>}
         <StatusChip status={status} />
         <DueBadge state={dueState(mission, status, new Date().toISOString())} />
         <DueLine mission={mission} />

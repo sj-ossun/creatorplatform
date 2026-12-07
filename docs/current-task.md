@@ -1,6 +1,6 @@
 # 현재 작업
 
-최종 갱신: 2026-12-01
+최종 갱신: 2026-12-07
 
 ## 지금 단계
 개발 계획 1주 차(11/26~12/2)예요. 베타 전 피드백(12/1 회의)을 반영해 프로토타입을 고치는 중이에요. 1기는 플랫폼 없이 운영하는 것이 기본이고, 이번 주 배포·DB 연결을 시도해요.
@@ -61,6 +61,16 @@
   - smoke: 안내 문구 1개
   - 크루 메뉴 검사는 예전 스타일로 되돌리면 실패하는 것을 확인했어요. 처음 만든 검사가 두 줄을 못 잡아서 줄 수를 세는 방식으로 고쳤어요.
 - **보류(다음 스텝):** 견본 2의 나머지 변경을 그대로 둘지 결정
+
+## 견본 13 ① 적용 (2026-12-07, 사용자 승인)
+- 운영 관리 320px 가로 넘침(검색칸 17px) 고침
+- 제출 상태 '피드백 도착' → '피드백'(크루장 버튼 '피드백 보내기' 그대로, 운영 관리 카드 '피드백 후 대기', 정렬 '피드백 많은 순'). 저장 값 `revision_requested` 그대로
+- 미션 목록·상세(크루장·크루원)에 'N주차' 표. 마감일이 속한 주(`domain/program.ts` `missionWeekLabel`)
+- 휴대폰 홈(900px 이하 한 줄): 첫 할 일 → 크루방으로 → 새 소식 → 게시판 → 우수 사례. PC 두 칸은 그대로
+- 바꾼 파일: `domain/status.ts`·`program.ts`·`crewRoom.ts`·`inbox.ts`, 문구(`notifications`·`overview`·`performance`·`public/GuidePage`·`review`·`crew`), `missions/MissionListPage.tsx`·`LeaderMissionPage.tsx`, `my-missions/MemberMissionPage.tsx`, `common/Page.module.css`, `home/HomePage.tsx`·`Home.module.css`, `overview/Overview.module.css`, 테스트 `preservation.test.ts`, `e2e/regression.mjs`(+6, 문구 4곳)
+- 그대로: 상태 순서·기호·색, 권한, 저장 형식 v9(새 칸 없음), PC 홈 배치
+- 검사: 타입 검사 통과, 단위 143/143, 빌드 통과, smoke 74/74, 회귀 85/85(+6)
+- 수동 확인 필요: 실제 휴대폰에서 홈 순서 보기
 
 ## 견본 12 적용 (2026-12-07, 사용자 승인)
 - 크루방 소개 상자: [카테고리] 크루장 OO 한 줄, 현황 알약 3개

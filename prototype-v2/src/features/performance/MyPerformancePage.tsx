@@ -43,7 +43,7 @@ export function StatTiles({ s }: { s: MemberStats }) {
           {s.onTimeRate !== null && <small>%</small>}
         </p>
         <p className={styles.tileM}>
-          기한 내 {s.onTime} / 제출 {s.submitted} · 피드백 도착 {s.revisionRequests}회
+          기한 내 {s.onTime} / 제출 {s.submitted} · 피드백 {s.revisionRequests}회
         </p>
       </div>
       <div className={styles.tile}>

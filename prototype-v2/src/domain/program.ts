@@ -51,6 +51,11 @@ export function currentWeek(program: CrewProgram, now: Instant): number {
 export function missionWeek(program: CrewProgram, m: Mission): number {
   return clampWeek(weekOf(program, m.dueAt));
 }
+/** 미션에 붙이는 'N주차' 표시 (2026-12-07 피드백: 주차 띠 없이 미션마다 몇 주차인지만). 프로그램이 없으면 null */
+export function missionWeekLabel(data: AppData, m: Mission): string | null {
+  const program = programOf(data, m.crewId);
+  return program ? `${missionWeek(program, m)}주차` : null;
+}
 export function weekRange(program: CrewProgram, n: number): { start: Instant; end: Instant } {
   const s = new Date(program.startsAt).getTime() + (n - 1) * WEEK;
   return { start: new Date(s).toISOString(), end: new Date(s + WEEK - 1).toISOString() };

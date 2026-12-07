@@ -1,3 +1,5 @@
+import { Tag } from '../../components/Tag/Tag';
+import { missionWeekLabel } from '../../domain/program';
 import { missionStarted } from '../../domain/missionEdit';
 import { Button } from '../../components/Button/Button';
 import { StatusNumbers } from '../../components/Distribution/Distribution';
@@ -33,6 +35,7 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
       <div className={ps.detailHeader}>
         <h1 className={ps.title}>{mission.title}</h1>
         <p className={ps.metaLine}>
+          {missionWeekLabel(data, mission) && <Tag>{missionWeekLabel(data, mission)}</Tag>}
           <DueLine mission={mission} />
           <span>제출 형식 {FORMAT_LABEL[mission.format]}</span>
           <span>

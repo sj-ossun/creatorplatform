@@ -9,7 +9,7 @@ export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 
 export const STATUS_LABEL: Record<SubmissionStatus, string> = {
   pending_review: '검토 대기',
-  revision_requested: '피드백 도착',
+  revision_requested: '피드백',
   completed: '완료',
   not_submitted: '미제출',
 };

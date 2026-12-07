@@ -86,7 +86,7 @@ export function homeStatus(data: AppData, user: User, now: Instant): StatusCard[
     const week = thisWeekTodo(data, user, now);
     const late = week.filter((w) => dueState(w.mission, w.status, now) === 'late').length;
     const soon = week.filter((w) => dueState(w.mission, w.status, now) === 'soon').length;
-    const weekHint = late || soon ? [late && `마감 지남 ${late}`, soon && `임박 ${soon}`].filter(Boolean).join(' · ') + ' 포함' : '마감 7일 안 · 피드백 도착 포함';
+    const weekHint = late || soon ? [late && `마감 지남 ${late}`, soon && `임박 ${soon}`].filter(Boolean).join(' · ') + ' 포함' : '마감 7일 안 · 피드백 포함';
     return [
       { key: 'rate', label: '내 미션 달성률', value: p.rate, unit: '%', hint: p.assigned ? `배정 ${p.assigned}개 중 완료 ${p.completed}개` : '아직 배정된 미션이 없어요' },
       { key: 'week', label: '이번 주 할 일', value: week.length, unit: '건', hint: weekHint },

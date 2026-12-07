@@ -23,7 +23,7 @@ import { useDetailScroll } from '../common/useDetailScroll';
 
 const EMPTY_FILTER: Record<SubmissionStatus, string> = {
   pending_review: '검토 대기인 제출물이 없어요',
-  revision_requested: '피드백 도착인 제출물이 없어요',
+  revision_requested: '피드백 상태인 제출물이 없어요',
   completed: '완료인 제출물이 없어요',
   not_submitted: '미제출인 대상자가 없어요',
 };

@@ -152,3 +152,19 @@
   .caseTiles::-webkit-scrollbar { display: none; }
   .caseTile { flex: 0 0 70%; scroll-snap-align: start; }
 }
+
+/* 2026-12-07 피드백: 한 줄 화면에서 주요 기능(크루방으로)을 위로, 우수 사례는 맨 아래 */
+.oFirst, .oNews, .oShowcase, .oRoom, .oBoard { display: flex; flex-direction: column; min-width: 0; }
+.oFirst:empty, .oRoom:empty { display: none; }
+@media (max-width: 900px) {
+  .layout { display: flex; flex-direction: column; align-items: stretch; gap: 32px; }
+  .mainCol, .asideCol { display: contents; }
+  .oFirst { order: 1; }
+  .oRoom { order: 2; }
+  .oNews { order: 3; }
+  .oBoard { order: 4; }
+  .oShowcase { order: 5; }
+}
+@media (max-width: 767px) {
+  .layout { gap: 24px; }
+}

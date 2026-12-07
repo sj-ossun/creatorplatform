@@ -61,16 +61,29 @@ function MemberHome({ user }: { user: User }) {
         </div>
       )}
       <div className={styles.layout}>
+        {/* 2026-12-07 피드백: 휴대폰(한 줄 화면)에서는 첫 할 일 → 크루방으로 → 새 소식 → 게시판 → 우수 사례 순서 */}
         <div className={styles.mainCol}>
-          {user.role === 'member' && <FirstTask user={user} />}
-          {user.role === 'leader' && <ReviewFirst user={user} />}
-          {user.role === 'admin' && <AdminNotices user={user} />}
-          <News user={user} />
-          <ShowcaseTiles />
+          <div className={styles.oFirst}>
+            {user.role === 'member' && <FirstTask user={user} />}
+            {user.role === 'leader' && <ReviewFirst user={user} />}
+            {user.role === 'admin' && <AdminNotices user={user} />}
+          </div>
+          <div className={styles.oNews}>
+            <News user={user} />
+          </div>
+          <div className={styles.oShowcase}>
+            <ShowcaseTiles />
+          </div>
         </div>
         <aside className={styles.asideCol} aria-label={user.role === 'admin' ? '커뮤니티' : '내 크루와 게시판'}>
-          {user.role !== 'admin' && <RoomLink user={user} />}
-          <BoardLatest admin={user.role === 'admin'} />
+          {user.role !== 'admin' && (
+            <div className={styles.oRoom}>
+              <RoomLink user={user} />
+            </div>
+          )}
+          <div className={styles.oBoard}>
+            <BoardLatest admin={user.role === 'admin'} />
+          </div>
         </aside>
       </div>
     </div>
@@ -371,7 +384,7 @@ function AdminNotices({ user }: { user: User }) {
   );
 }
 
-/** 새 소식 (v0.7 5.7): 크루를 가리지 않는 확인 사항. 피드백 도착은 '가장 먼저 할 일'에 있어 넣지 않는다 */
+/** 새 소식 (v0.7 5.7): 크루를 가리지 않는 확인 사항. 피드백은 '가장 먼저 할 일'에 있어 넣지 않는다 */
 const NEWS_KINDS: Record<User['role'], InboxItem['kind'][]> = {
   member: ['offer', 'offer-update', 'offer-remind', 'notice', 'admin-notice', 'answer'],
   leader: ['offer', 'offer-update', 'offer-remind', 'question', 'notice', 'admin-notice', 'stale'],

@@ -165,3 +165,6 @@
 
 /* 검토 전 수정 표시 */
 .editedTag { display: inline-block; line-height: 20px; padding: 0 7px; border: 1px solid var(--line-200); border-radius: 4px; font-size: 12px; font-weight: 700; color: var(--text-strong); white-space: nowrap; vertical-align: middle; }
+
+.weekSub { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
+.weekSub .oneLine { max-width: 22ch; }

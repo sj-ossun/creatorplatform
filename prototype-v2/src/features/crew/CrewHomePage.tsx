@@ -567,7 +567,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
       label: '미제출',
       sub: urgent.length ? `마감 지남 ${todo.unsubmitted.filter((u) => u.group === 'overdue').length} · 24시간 안 ${todo.unsubmitted.filter((u) => u.group === 'soon').length}` : undefined,
     },
-    { key: 'revision', label: '피드백 도착' },
+    { key: 'revision', label: '피드백' },
     { key: 'questions', label: '답변 대기' },
     { key: 'completed', label: '완료' },
   ];
@@ -661,7 +661,7 @@ function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { c
         ((kind === 'revision' ? todo.revisions : todo.completed).length === 0 ? (
           <p className={styles.empty}>{kind === 'revision' ? '피드백이 도착한 사람이 없어요.' : '아직 완료한 사람이 없어요.'}</p>
         ) : (
-          <ul className={styles.todoList} aria-label={kind === 'revision' ? '피드백 도착 목록' : '완료 목록'}>
+          <ul className={styles.todoList} aria-label={kind === 'revision' ? '피드백 목록' : '완료 목록'}>
             {(kind === 'revision' ? todo.revisions : todo.completed).map((r) => (
               <li key={`${r.mission.id}-${r.memberId}`} className={styles.todoRow}>
                 <div className={styles.todoMain}>

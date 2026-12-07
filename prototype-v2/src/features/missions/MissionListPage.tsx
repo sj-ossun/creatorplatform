@@ -9,6 +9,7 @@ import { dueState } from '../../domain/due';
 import { Tag } from '../../components/Tag/Tag';
 import { StatusTable } from '../../components/StatusTable/StatusTable';
 import { getCrew } from '../../domain/queries';
+import { missionWeekLabel } from '../../domain/program';
 import { formatList } from '../../domain/time';
 import { filterMissions, FORMAT_LABEL, memberStatus, missionCounts, missionGoal, visibleMissions, type ListFilter } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
@@ -108,8 +109,11 @@ export function MissionListPage({ crewId }: { crewId: string }) {
                   onOpen: () => void navigate({ screen: 'mission', missionId: m.id }),
                   onCount: (s) => void navigate({ screen: 'review', missionId: m.id, filter: s }),
                   sub: (
-                    <span className={ps.oneLine} title={missionGoal(m)}>
-                      {missionGoal(m)}
+                    <span className={ps.weekSub}>
+                      {missionWeekLabel(data, m) && <Tag>{missionWeekLabel(data, m)}</Tag>}
+                      <span className={ps.oneLine} title={missionGoal(m)}>
+                        {missionGoal(m)}
+                      </span>
                     </span>
                   ),
                   cells: [
@@ -135,6 +139,7 @@ export function MissionListPage({ crewId }: { crewId: string }) {
                   summary={missionGoal(m)}
                   status={
                     <>
+                      {missionWeekLabel(data, m) && <Tag>{missionWeekLabel(data, m)}</Tag>}
                       <StatusChip status={memberStatus(data, m, user)} />
                       <DueBadge state={dueState(m, memberStatus(data, m, user), new Date().toISOString())} />
                     </>

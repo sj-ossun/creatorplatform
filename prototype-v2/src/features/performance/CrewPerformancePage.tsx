@@ -299,10 +299,10 @@ function FeedbackEffectPanel({ crewId }: { crewId: string }) {
           </span>
         </li>
         <li className={styles.effect}>
-          <span className={styles.effectLabel}>피드백 도착 뒤 다시 제출</span>
+          <span className={styles.effectLabel}>피드백 뒤 다시 제출</span>
           <span className={styles.effectValue}>{pct(e.resubmitted.done, e.resubmitted.requested)}</span>
           <span className={styles.subLine}>
-            {e.resubmitted.done}건 / 피드백 도착 {e.resubmitted.requested}건
+            {e.resubmitted.done}건 / 피드백 {e.resubmitted.requested}건
           </span>
         </li>
         <li className={styles.effect}>

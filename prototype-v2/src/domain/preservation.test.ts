@@ -77,8 +77,8 @@ describe('B-10 비공개 질문은 작성자·그 크루 크루장·담당 운�
 
 describe('상태 이름·문구 기준 (docs/product-rules.md, 2026-12-01 확정)', () => {
   it('제출 상태 4종의 이름과 순서', () => {
-    // 2026-12-01 사용자 결정: '보완 요청' → 행동 '피드백 보내기', 상태 '피드백 도착' (내부 값 revision_requested는 그대로)
-    expect(SUBMISSION_STATUSES.map((s) => STATUS_LABEL[s])).toEqual(['검토 대기', '피드백 도착', '완료', '미제출']);
+    // 2026-12-01 사용자 결정: '보완 요청' → 행동 '피드백 보내기', 상태 '피드백 도착' → 2026-12-07 '피드백' (내부 값 revision_requested는 그대로)
+    expect(SUBMISSION_STATUSES.map((s) => STATUS_LABEL[s])).toEqual(['검토 대기', '피드백', '완료', '미제출']);
     expect(REVIEW_LABEL).toEqual({ completed: '완료', revision_requested: '피드백 보내기' });
   });
   it('제안 진행 상태 6종의 이름과 순서', () => {

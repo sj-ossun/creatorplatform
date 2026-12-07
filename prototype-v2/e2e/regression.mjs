@@ -107,8 +107,8 @@ try {
   await logout(page);
 
   await login(page, '크루원', 'user-haneul');
-  // 2026-12-01 문구: 크루원 상태는 '피드백 도착'
-  check('문구: 크루원 화면 상태가 \'피드백 도착\'(보완 요청 아님)', (await page.getByText('피드백 도착', { exact: true }).count()) >= 1 && (await page.getByText('보완 요청', { exact: true }).count()) === 0);
+  // 2026-12-01 문구 '피드백 도착' → 2026-12-07 '피드백'
+  check('문구: 크루원 화면 상태가 \'피드백\'(보완 요청·피드백 도착 아님)', (await page.getByText('피드백 도착', { exact: true }).count()) === 0 && (await page.getByText('피드백', { exact: true }).count()) >= 1 && (await page.getByText('보완 요청', { exact: true }).count()) === 0);
   await page.getByRole('button', { name: '수정본 제출하기' }).click();
   check('B-02 도착한 피드백이 재제출 전 화면에 보임', (await page.getByText(FB1).count()) >= 1);
   await page.getByLabel('수정한 내용').fill('첫 3초에 메뉴를 넣었어요.');
@@ -440,7 +440,7 @@ try {
   // 이 시점 푸드 A(대상 3명): 준호 완료(예시) · 하늘 완료(위 B-15) · 민지 검토 대기(위 B-12)
   await login(page, '관리자', 'user-seoyeon');
   await page.getByRole('button', { name: '운영 관리로' }).click();
-  const LABELS = ['검토 대기', '피드백 도착', '완료', '미제출']; // 2026-12-01 상태 이름 변경
+  const LABELS = ['검토 대기', '피드백', '완료', '미제출']; // 2026-12-01 상태 이름 변경
   const countsOf = async (row) => {
     const out = {};
     for (const l of LABELS) out[l] = parseInt((await row.locator(`td[data-label="${l}"]`).first().innerText()).trim(), 10);
@@ -453,7 +453,7 @@ try {
   const totalRow = crewTable.locator('tr', { hasText: '합계' }).last();
   const total = await countsOf(totalRow);
   check('B-23 합계 줄 = 크루별 줄의 합', LABELS.every((l) => total[l] === food[l] + beauty[l]), JSON.stringify({ food, beauty, total }));
-  check('B-23 푸드 A 숫자가 실제로 한 일과 같음 (검토 대기 1 · 피드백 도착 0 · 완료 2 · 미제출 0)', food['검토 대기'] === 1 && food['피드백 도착'] === 0 && food['완료'] === 2 && food['미제출'] === 0, JSON.stringify(food));
+  check('B-23 푸드 A 숫자가 실제로 한 일과 같음 (검토 대기 1 · 피드백 0 · 완료 2 · 미제출 0)', food['검토 대기'] === 1 && food['피드백'] === 0 && food['완료'] === 2 && food['미제출'] === 0, JSON.stringify(food));
   // '확인할 사항' 카드: 예시 미션은 모두 마감이 지났으므로 '마감 지난 미제출' = 합계 미제출
   const alertCount = async (label) => {
     const v = await page.locator(`[aria-label^="${label} "][aria-label$="건"]`).first().getAttribute('aria-label');
@@ -465,7 +465,7 @@ try {
     return box.missions.every((m) => m.dueAt < new Date().toISOString());
   });
   check('B-23 확인할 사항: 마감 지난 미제출 = 합계 미제출', allOverdue && (await alertCount('마감 지난 미제출')) === total['미제출'], `${await alertCount('마감 지난 미제출')} vs ${total['미제출']}`);
-  check('B-23 확인할 사항: 피드백 도착 후 대기 ≤ 합계 피드백 도착', (await alertCount('피드백 도착 후 대기')) <= total['피드백 도착']);
+  check('B-23 확인할 사항: 피드백 후 대기 ≤ 합계 피드백', (await alertCount('피드백 후 대기')) <= total['피드백']);
   const delayedTexts = await crewTable.getByText(/2일 넘게 기다린 제출 \d+건 포함/).allInnerTexts();
   const delayedSum = delayedTexts.reduce((a, t) => a + parseInt(t.match(/(\d+)건/)[1], 10), 0);
   check('B-23 확인할 사항: 검토 지연 = 크루 줄의 "2일 넘게 기다린 제출" 합', (await alertCount('검토 지연')) === delayedSum, `${await alertCount('검토 지연')} vs ${delayedSum}`);
@@ -617,6 +617,36 @@ try {
   await page.getByRole('button', { name: '크루방으로' }).click();
   check('견본12 저장하면 크루방 큰 제목·카테고리에 반영', (await page.getByRole('heading', { level: 1, name: `${NEWNAME} 크루방` }).count()) === 1 && (await page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: `${NEWNAME} 크루방` }) }).getByText(/생활/).count()) >= 1);
   await page.waitForTimeout(600);
+  await logout(page);
+  // 견본13 ①: 미션 'N주차' 표 · 휴대폰 홈 순서 · 운영 관리 320px
+  await login(page, '크루원', 'user-minji');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const homeOrder = await page.evaluate(() => {
+    const y = (re) => { const el = [...(document.querySelector('main') ?? document).querySelectorAll('h2,h3,button')].find((e) => re.test(e.textContent || '')); return el ? el.getBoundingClientRect().top + scrollY : -1; };
+    return { room: y(/^크루방으로$/), showcase: y(/우수 사례/) };
+  });
+  check('견본13 휴대폰 홈: 크루방으로가 우수 사례보다 위', homeOrder.room >= 0 && homeOrder.showcase >= 0 && homeOrder.room < homeOrder.showcase, JSON.stringify(homeOrder));
+  check('견본13 휴대폰 홈: 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '미션' }).click();
+  check('견본13 크루원 미션 목록에 N주차 표', (await page.getByText(/^\d+주차$/).count()) >= 1);
+  await page.getByRole('button', { name: /미션 보기/ }).first().click();
+  check('견본13 크루원 미션 상세에 N주차 표', (await page.getByText(/^\d+주차$/).count()) >= 1);
+  await logout(page);
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '미션' }).click();
+  check('견본13 크루장 미션 목록에 N주차 표', (await page.getByText(/^\d+주차$/).count()) >= 1);
+  await logout(page);
+  await login(page, '관리자', 'user-seoyeon');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByRole('button', { name: '운영 관리로' }).click();
+  await page.waitForTimeout(400);
+  check('견본13 운영 관리 320px 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, String(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(300);
   await logout(page);
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));

@@ -181,7 +181,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
             }}
           />
           <AlertCard
-            label="피드백 도착 후 대기"
+            label="피드백 후 대기"
             count={alerts.revision.count}
             action="많은 크루 순으로"
             onAction={() => {
@@ -227,7 +227,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
                 <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="정렬">
                   <option value="pending">검토 대기 많은 순</option>
                   <option value="not_submitted">미제출 많은 순</option>
-                  <option value="revision">피드백 도착 많은 순</option>
+                  <option value="revision">피드백 많은 순</option>
                   <option value="name">이름순</option>
                 </select>
               </label>

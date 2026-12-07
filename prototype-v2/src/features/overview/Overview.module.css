@@ -94,7 +94,9 @@
 .alertV small { font-size: var(--fs-meta); font-weight: var(--fw-semibold); margin-left: 3px; }
 .alertGo { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--text-strong); font-size: 13px; font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tableBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
-.tableCtrl { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tableCtrl { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; max-width: 100%; }
+.ctrl { display: flex; min-width: 0; flex: 1 1 170px; }
+.ctrl input, .ctrl select { width: 100%; min-width: 0; }
 .ctrl input, .ctrl select { min-height: 38px; padding: 0 var(--space-3); border: 1px solid var(--border-input); border-radius: var(--radius-control); background: var(--bg-surface); color: var(--text-strong); font-size: var(--fs-meta); }
 .filterNote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-meta); color: var(--text-strong); font-weight: var(--fw-semibold); }
 @media (max-width: 959px) { .alerts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
