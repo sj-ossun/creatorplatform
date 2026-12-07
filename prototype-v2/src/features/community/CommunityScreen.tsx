@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HelpTitle } from '../../components/HelpTitle/HelpTitle';
 import { Breadcrumbs } from '../../components/Breadcrumbs/Breadcrumbs';
 import { SideTabs } from '../../components/SideTabs/SideTabs';
@@ -360,31 +360,22 @@ function PostDetail({ post, board }: { post: CommunityPost; board: Board }) {
         <h1 className={ps.detailTitle} id="post-detail-title">
           {post.title}
         </h1>
-        <p className={ps.muted}>
-          <PostMeta
-            name={`${author?.name ?? ''} ${author ? ROLE_LABEL[author.role] : ''}`.trim()}
-            at={post.createdAt}
-            edited={post.updatedAt}
-            comments={comments.filter((c) => !c.deletedAt).length}
-          />
-        </p>
-      </div>
-      <p className={ps.prose}>{post.body}</p>
-      <MissionLink post={post} />
-      {mine && (
-        <div className={ps.actions}>
-          <Button
-            size="sm"
-            disabled={busy || locked}
-            onClick={() => void navigate({ screen: board, crewId: post.crewId, postId: post.id, editing: true } as Route)}
-          >
-            수정
-          </Button>
-          <Button
-            size="sm"
-            variant="quiet"
+        <div className={styles.metaRow}>
+          <p className={ps.muted}>
+            <PostMeta
+              name={`${author?.name ?? ''} ${author ? ROLE_LABEL[author.role] : ''}`.trim()}
+              at={post.createdAt}
+              edited={post.updatedAt}
+              comments={comments.filter((c) => !c.deletedAt).length}
+            />
+          </p>
+        {mine && (
+          <ItemActions
+            what="글"
             disabled={busy}
-            onClick={async () => {
+            editDisabled={locked}
+            onEdit={() => void navigate({ screen: board, crewId: post.crewId, postId: post.id, editing: true } as Route)}
+            onDelete={async () => {
               const go = await confirm({
                 title: '이 글을 삭제할까요?',
                 body: comments.some((c) => !c.deletedAt) ? '댓글이 있어 ‘삭제된 글’로 남고, 제목과 본문은 지워져요.' : '삭제하면 되돌릴 수 없어요.',
@@ -395,12 +386,13 @@ function PostDetail({ post, board }: { post: CommunityPost; board: Board }) {
               const out = await execute((d) => deleteCommunityPost(d, user.id, post.id, new Date().toISOString()), () => '글을 삭제했어요.');
               if (out.status === 'saved' && !out.value.soft) await navigate({ screen: board, crewId: post.crewId } as Route);
             }}
-          >
-            삭제
-          </Button>
-          {locked && <span className={ps.muted}>답변이 달린 질문은 고칠 수 없어요.</span>}
+          />
+        )}
         </div>
-      )}
+        {mine && locked && <p className={ps.muted}>답변이 달린 질문은 고칠 수 없어요.</p>}
+      </div>
+      <p className={ps.prose}>{post.body}</p>
+      <MissionLink post={post} />
       <Comments post={post} comments={comments} board={board} canComment={!isAdminView} />
     </article>
   );
@@ -443,21 +435,34 @@ function CommentItem({ comment, isLeaderAnswer }: { comment: CommunityComment; i
   }
   return (
     <li className={styles.comment} data-answer={isLeaderAnswer || undefined}>
-      <p className={styles.commentHead}>
-        <MetaParts
-          items={[
-            <span key="n">
-              <strong>{a?.name}</strong>&nbsp;{a && ROLE_LABEL[a.role]}
-              {isLeaderAnswer && <span className={styles.answerMark}>크루장 답변</span>}
-            </span>,
-            <time key="d" dateTime={comment.createdAt}>
-              {formatDateOnly(comment.createdAt)}
-            </time>,
-            <span key="t">{formatTimeOnly(comment.createdAt)}</span>,
-            ...(comment.updatedAt ? [<span key="e">수정됨</span>] : []),
-          ]}
-        />
-      </p>
+      <div className={styles.commentTop}>
+        <p className={styles.commentHead}>
+          <MetaParts
+            items={[
+              <span key="n">
+                <strong>{a?.name}</strong>&nbsp;{a && ROLE_LABEL[a.role]}
+                {isLeaderAnswer && <span className={styles.answerMark}>크루장 답변</span>}
+              </span>,
+              <time key="d" dateTime={comment.createdAt}>
+                {formatDateOnly(comment.createdAt)}
+              </time>,
+              <span key="t">{formatTimeOnly(comment.createdAt)}</span>,
+              ...(comment.updatedAt ? [<span key="e">수정됨</span>] : []),
+            ]}
+          />
+        </p>
+        {mine && !editing && (
+          <ItemActions
+            what="댓글"
+            disabled={busy}
+            onEdit={() => setEditing(true)}
+            onDelete={async () => {
+              const go = await confirm({ title: '이 댓글을 삭제할까요?', body: '‘삭제된 댓글’로 남고 내용은 지워져요.', stayLabel: '그대로 두기', goLabel: '삭제하기' });
+              if (go) await execute((d) => deleteComment(d, user.id, comment.id, new Date().toISOString()), () => '댓글을 삭제했어요.');
+            }}
+          />
+        )}
+      </div>
       {editing ? (
         <form
           className={ps.form}
@@ -491,24 +496,6 @@ function CommentItem({ comment, isLeaderAnswer }: { comment: CommunityComment; i
         </form>
       ) : (
         <p className={ps.prose}>{comment.body}</p>
-      )}
-      {mine && !editing && (
-        <div className={styles.commentActions}>
-          <button type="button" className={styles.textBtn} disabled={busy} onClick={() => setEditing(true)}>
-            수정
-          </button>
-          <button
-            type="button"
-            className={styles.textBtn}
-            disabled={busy}
-            onClick={async () => {
-              const go = await confirm({ title: '이 댓글을 삭제할까요?', body: '‘삭제된 댓글’로 남고 내용은 지워져요.', stayLabel: '그대로 두기', goLabel: '삭제하기' });
-              if (go) await execute((d) => deleteComment(d, user.id, comment.id, new Date().toISOString()), () => '댓글을 삭제했어요.');
-            }}
-          >
-            삭제
-          </button>
-        </div>
       )}
     </li>
   );
@@ -731,5 +718,57 @@ function PostForm({ board, editing, onCancel }: { board: Board; editing?: Commun
         </Button>
       </div>
     </form>
+  );
+}
+
+/** 내 글·댓글의 수정·삭제. 넓은 화면은 글자 버튼, 좁은 화면(767px 이하)은 ⋮ 메뉴 안에 숨긴다 (2026-12-07 사용자 결정) */
+function ItemActions({ what, disabled, editDisabled, onEdit, onDelete }: { what: string; disabled: boolean; editDisabled?: boolean; onEdit: () => void; onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <>
+      <div className={styles.actionsWide}>
+        <button type="button" className={styles.textBtn} disabled={disabled || editDisabled} onClick={onEdit}>
+          수정
+        </button>
+        <button type="button" className={styles.textBtn} disabled={disabled} onClick={onDelete}>
+          삭제
+        </button>
+      </div>
+      <div className={styles.actionsNarrow} ref={boxRef}>
+        <button type="button" className={styles.moreBtn} aria-label={`${what} 메뉴`} aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen((v) => !v)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="3.5" r="1.6" fill="currentColor" />
+            <circle cx="9" cy="9" r="1.6" fill="currentColor" />
+            <circle cx="9" cy="14.5" r="1.6" fill="currentColor" />
+          </svg>
+        </button>
+        {open && (
+          <div className={styles.menu} role="menu">
+            <button type="button" role="menuitem" disabled={editDisabled} onClick={() => { setOpen(false); onEdit(); }}>
+              수정
+            </button>
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onDelete(); }}>
+              삭제
+            </button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

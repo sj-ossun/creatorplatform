@@ -148,6 +148,26 @@ describe('6-C 크루 둘러보기', () => {
     d = must(updateCrewProfile(d, 'user-seoyeon', 'crew-food', { intro: '새 소개', keywords: '숏폼, 맛집, 숏폼' })).data;
     expect(crewProfile(d.crews.find((c) => c.id === 'crew-food')!)).toMatchObject({ intro: '새 소개', keywords: ['숏폼', '맛집'] });
   });
+
+  it('크루 이름(크루방 큰 제목)·카테고리도 담당 관리자가 고친다 (2026-12-07, 이름 20자·카테고리 목록)', () => {
+    let d = createSeed(T0);
+    const base = { intro: '새 소개', keywords: '' };
+    // 크루장·담당이 아닌 관리자는 못 고친다
+    expect(updateCrewProfile(d, 'user-jihun', 'crew-food', { ...base, name: '바꾼 이름' }).ok).toBe(false);
+    const blank = updateCrewProfile(d, 'user-seoyeon', 'crew-food', { ...base, name: '  ' });
+    expect(!blank.ok && blank.errors.name).toBeTruthy();
+    const long = updateCrewProfile(d, 'user-seoyeon', 'crew-food', { ...base, name: '가'.repeat(21) });
+    expect(!long.ok && long.errors.name).toBeTruthy();
+    const badCat = updateCrewProfile(d, 'user-seoyeon', 'crew-food', { ...base, category: '없는 카테고리' });
+    expect(!badCat.ok && badCat.errors.category).toBeTruthy();
+    d = must(updateCrewProfile(d, 'user-seoyeon', 'crew-food', { ...base, name: ' 푸드 A 시즌2 ', category: '생활' })).data;
+    const crew = d.crews.find((c) => c.id === 'crew-food')!;
+    expect(crew.name).toBe('푸드 A 시즌2');
+    expect(crewProfile(crew).category).toBe('생활');
+    // 이름·카테고리를 보내지 않으면 그대로 둔다 (예전 호출 방식)
+    d = must(updateCrewProfile(d, 'user-seoyeon', 'crew-food', base)).data;
+    expect(d.crews.find((c) => c.id === 'crew-food')).toMatchObject({ name: '푸드 A 시즌2', category: '생활' });
+  });
 });
 
 describe('저장 형식 v8', () => {

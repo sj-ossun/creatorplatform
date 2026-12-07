@@ -207,3 +207,7 @@
   .weekHead, .weekFiles, .weekEmpty, .weekDetail > summary, .weekDetail dl { padding-left: 16px; padding-right: 16px; }
   .weekDetail dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+
+.leaderTag { white-space: nowrap; }
+.leaderTag b { color: var(--text-strong); }
+.bannerTags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 14px; color: #6B4A36; }

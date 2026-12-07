@@ -60,33 +60,61 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
   );
 }
 
-/** 환영 배너: 날짜 · 카테고리 → 크루방 이름 → 소개 → 현황 알약 4개 + 캐릭터 */
+/** 환영 배너: 날짜 → 카테고리·크루장 → 크루방 이름 → 소개 → 현황 알약 3개 + 캐릭터 */
 function Banner({ crewId, now }: { crewId: string; now: string }) {
   const { data } = useStore();
   const crew = getCrew(data, crewId)!;
   const { category, intro } = crewProfile(crew);
   const summary = roomSummary(data, crewId, now);
   return (
-    <header className={styles.banner}>
+    <BannerView
+      date={formatDateOnly(now, now)}
+      category={category}
+      leaderName={getUser(data, crew.leaderId)?.name ?? ''}
+      name={crew.name}
+      intro={intro}
+      summary={summary}
+    />
+  );
+}
+
+/** 배너 모양만 그린다. 크루방과 운영 관리 '크루 정보' 미리보기가 함께 쓴다 */
+export function BannerView({
+  date,
+  category,
+  leaderName,
+  name,
+  intro,
+  summary,
+  preview,
+}: {
+  date: string;
+  category: string | null;
+  leaderName: string;
+  name: string;
+  intro: string | null;
+  summary: { members: number; activeMissions: number; dueThisWeek: number };
+  preview?: boolean;
+}) {
+  const Title = preview ? 'p' : 'h1';
+  return (
+    <header className={styles.banner} data-preview={preview || undefined}>
       <div className={styles.bannerText}>
-        <p className={styles.bannerDate}>
-          {formatDateOnly(now, now)}
+        <p className={styles.bannerDate}>{date}</p>
+        <p className={styles.bannerTags}>
           {category && (
-            <>
-              {' · '}
-              <span className={styles.category}>
-                <span className="sr-only">카테고리 </span>
-                {category}
-              </span>
-            </>
+            <span className={styles.category}>
+              <span className="sr-only">카테고리 </span>
+              {category}
+            </span>
           )}
+          <span className={styles.leaderTag}>
+            크루장 <b>{leaderName}</b>
+          </span>
         </p>
-        <h1 className={styles.bannerTitle}>{crew.name} 크루방</h1>
+        <Title className={styles.bannerTitle}>{name} 크루방</Title>
         {intro && <p className={styles.bannerIntro}>{intro}</p>}
         <ul className={styles.facts} aria-label="크루 현재 상황">
-          <li>
-            크루장 <b>{getUser(data, crew.leaderId)?.name}</b>
-          </li>
           <li>
             크루원 <b className="num">{summary.members}</b>명
           </li>

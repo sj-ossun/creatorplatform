@@ -548,6 +548,76 @@ try {
   await page.waitForTimeout(600);
   await logout(page);
   await page.setViewportSize({ width: 1280, height: 900 });
+
+  // ── 2026-12-07 견본 12: 크루방 소개 상자 · 글·댓글 수정·삭제(휴대폰 ⋮ 메뉴) · 운영자 크루 정보 ──
+  await login(page, '크루원', 'user-minji');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  const bannerHead = page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: /크루방$/ }) }).first();
+  const tagsText = await bannerHead.locator('p').nth(1).innerText();
+  check('견본12 크루방 소개 상자: 카테고리 옆에 크루장 이름', /푸드/.test(tagsText) && /크루장\s*지훈/.test(tagsText), tagsText);
+  check('견본12 크루방 현황 알약에서 크루장이 빠지고 3개만', (await bannerHead.getByRole('list', { name: '크루 현재 상황' }).getByRole('listitem').count()) === 3);
+
+  const KPOST = '회귀검사 메뉴 글';
+  const KCMT = '회귀검사 메뉴 댓글';
+  await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
+  await page.getByRole('button', { name: '글쓰기', exact: true }).first().click();
+  await page.getByLabel('제목').fill(KPOST);
+  await page.getByLabel('본문').fill('휴대폰 메뉴 확인용 글이에요.');
+  await page.getByRole('button', { name: '올리기', exact: true }).click();
+  await page.getByText(KPOST).first().waitFor();
+  if (await page.getByLabel('댓글 쓰기').count() === 0) await page.getByRole('button', { name: new RegExp(KPOST) }).first().click();
+  await page.getByLabel('댓글 쓰기').fill(KCMT);
+  await page.getByRole('button', { name: '댓글 달기', exact: true }).click();
+  await page.getByText(KCMT).first().waitFor();
+  await page.waitForTimeout(700); // 저장이 끝나 버튼이 다시 눌릴 수 있을 때까지
+  const art = page.locator('article').first();
+  check('견본12 PC: 글·댓글에 수정·삭제 글자 버튼이 보이고 ⋮ 메뉴는 숨김',
+    (await art.getByRole('button', { name: '수정', exact: true }).count()) === 2 && (await art.getByRole('button', { name: '삭제', exact: true }).count()) === 2 && !(await art.getByRole('button', { name: '글 메뉴', exact: true }).isVisible()));
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.waitForTimeout(250);
+  check('견본12 휴대폰(390): 수정·삭제 글자 버튼은 숨고 ⋮ 버튼만 보임',
+    (await art.getByRole('button', { name: '수정', exact: true }).count()) === 0 && (await art.getByRole('button', { name: '글 메뉴', exact: true }).isVisible()) && (await art.getByRole('button', { name: '댓글 메뉴', exact: true }).isVisible()));
+  await art.getByRole('button', { name: '글 메뉴', exact: true }).click();
+  const menu = page.getByRole('menu');
+  check('견본12 휴대폰: ⋮를 누르면 수정·삭제 메뉴가 열림', (await menu.getByRole('menuitem', { name: '수정' }).isVisible()) && (await menu.getByRole('menuitem', { name: '삭제' }).isVisible()));
+  check('견본12 휴대폰: 메뉴가 열려도 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await page.mouse.click(5, 300);
+  check('견본12 휴대폰: 메뉴 밖을 누르면 닫힘', (await page.getByRole('menu').count()) === 0);
+  await art.getByRole('button', { name: '댓글 메뉴', exact: true }).click();
+  await page.getByRole('menu').getByRole('menuitem', { name: '삭제' }).click();
+  await confirmDialog(page, '삭제하기');
+  await page.getByText('삭제된 댓글이에요.').first().waitFor();
+  check('견본12 휴대폰: 댓글 메뉴의 삭제로 댓글이 지워짐(확인 창 거침)', (await page.getByText(KCMT).count()) === 0 && (await page.getByText('삭제된 댓글이에요.').count()) >= 1);
+  await page.waitForTimeout(700);
+  await art.getByRole('button', { name: '글 메뉴', exact: true }).click();
+  await page.getByRole('menu').getByRole('menuitem', { name: '수정' }).click();
+  await page.getByLabel('제목').waitFor();
+  check('견본12 휴대폰: 글 메뉴의 수정으로 수정 화면이 열림', (await page.getByLabel('제목').inputValue()) === KPOST);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(600);
+  await logout(page);
+
+  // 운영자: 크루 이름(큰 제목)·카테고리를 고치면 미리보기가 바로 바뀌고, 저장하면 크루방에 반영
+  const NEWNAME = '푸드 A 회귀';
+  await login(page, '관리자', 'user-seoyeon');
+  await page.getByRole('button', { name: '운영 관리로' }).click();
+  await page.locator('article, li, tr').filter({ hasText: '푸드 A' }).getByRole('button', { name: '구성원 보기' }).first().click();
+  const info = page.locator('section').filter({ has: page.getByRole('heading', { name: '크루 정보', exact: true }) }).last();
+  check('견본12 운영자 크루 정보에 지금 크루방 모습(소개 상자) 미리보기', (await info.getByText('푸드 A 크루방', { exact: true }).count()) === 1);
+  await info.getByRole('button', { name: '정보 고치기' }).click();
+  const form = page.locator('form').filter({ hasText: '크루 정보 고치기' });
+  await form.getByRole('textbox', { name: '크루 이름', exact: true }).fill(NEWNAME);
+  await form.getByRole('combobox', { name: '카테고리' }).selectOption('생활');
+  check('견본12 입력하는 대로 미리보기 제목·카테고리가 바뀜', (await form.getByText(`${NEWNAME} 크루방`, { exact: true }).count()) === 1 && (await form.getByText('생활', { exact: true }).count()) >= 1);
+  await form.getByRole('button', { name: '저장', exact: true }).click();
+  await page.getByRole('button', { name: '정보 고치기' }).waitFor();
+  await page.waitForTimeout(600);
+  await logout(page);
+  await login(page, '크루원', 'user-minji');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  check('견본12 저장하면 크루방 큰 제목·카테고리에 반영', (await page.getByRole('heading', { level: 1, name: `${NEWNAME} 크루방` }).count()) === 1 && (await page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: `${NEWNAME} 크루방` }) }).getByText(/생활/).count()) >= 1);
+  await page.waitForTimeout(600);
+  await logout(page);
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));
   await page.screenshot({ path: `${SHOTS}/regression-error.png`, fullPage: true }).catch(() => {});
