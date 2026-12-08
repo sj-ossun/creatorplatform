@@ -47,12 +47,13 @@ describe('구글 로그인 갈래', () => {
     const d = createSeed(T0);
     expect(googleSignIn(d, 'MINJI.creator@gmail.com ').kind).toBe('login');
     expect(googleSignIn(d, 'hayun.vlog@gmail.com').kind).toBe('login'); // 승인 대기도 로그인은 된다(흐린 홈)
-    const fin = googleSignIn(d, 'dahye.food@gmail.com');
+    const reg = must(registerEmails(d, 'user-seoyeon', { emails: 'dahye.food@gmail.com', crewId: 'crew-food', role: 'member' }, T0)).data;
+    const fin = googleSignIn(reg, 'dahye.food@gmail.com');
     expect(fin.kind === 'finish' && fin.registration?.crewId).toBe('crew-food');
     expect(googleSignIn(d, 'new.creator@gmail.com')).toMatchObject({ kind: 'finish' });
     expect(googleSignIn(d, 'not-an-email').kind).toBe('invalid');
     expect(googleBadge(d, 'minji.creator@gmail.com')).toBe('joined');
-    expect(googleBadge(d, 'dahye.food@gmail.com')).toBe('registered');
+    expect(googleBadge(reg, 'dahye.food@gmail.com')).toBe('registered');
     expect(googleBadge(d, 'hayun.vlog@gmail.com')).toBe('pending');
   });
 });
@@ -66,7 +67,7 @@ describe('가입 마무리', () => {
   });
 
   it('미리 등록된 이메일은 승인 없이 그 크루·역할로 바로 들어감', () => {
-    const d = createSeed(T0);
+    const d = must(registerEmails(createSeed(T0), 'user-seoyeon', { emails: 'dahye.food@gmail.com', crewId: 'crew-food', role: 'member' }, T0)).data;
     const r = must(completeSignup(d, signup('dahye.food@gmail.com'), T0));
     expect(r.value).toMatchObject({ status: 'active', crewId: 'crew-food', role: 'member' });
     expect(getCrew(r.data, 'crew-food')!.memberIds).toContain(r.value.id);
@@ -107,18 +108,18 @@ describe('운영자 승인·거절', () => {
 
   it('크루에 이미 크루장이 있으면 크루장으로 승인할 수 없음', () => {
     const d = createSeed(T0);
-    const r = approveSignup(d, 'user-seoyeon', 'user-taeo', { crewId: 'crew-food', role: 'leader' }, T0);
+    const r = approveSignup(d, 'user-seoyeon', 'user-hayun', { crewId: 'crew-food', role: 'leader' }, T0);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.role).toContain('지훈');
-    expect(u(d, 'user-taeo').status).toBe('pending');
+    expect(u(d, 'user-hayun').status).toBe('pending');
   });
 
   it('거절하면 다시 로그인해도 "이용할 수 없는 계정"', () => {
-    const d = must(rejectSignup(createSeed(T0), 'user-seoyeon', 'user-taeo', T0)).data;
-    expect(googleSignIn(d, 'taeo.daily@gmail.com').kind).toBe('rejected');
-    expect(googleBadge(d, 'taeo.daily@gmail.com')).toBe('rejected');
+    const d = must(rejectSignup(createSeed(T0), 'user-seoyeon', 'user-hayun', T0)).data;
+    expect(googleSignIn(d, 'hayun.vlog@gmail.com').kind).toBe('rejected');
+    expect(googleBadge(d, 'hayun.vlog@gmail.com')).toBe('rejected');
     expect(accountRows(d, u(d, 'user-seoyeon')).filter((r) => r.status === 'rejected')).toHaveLength(1);
-    expect(rejectSignup(d, 'user-seoyeon', 'user-taeo', T0).ok).toBe(false);
+    expect(rejectSignup(d, 'user-seoyeon', 'user-hayun', T0).ok).toBe(false);
   });
 });
 

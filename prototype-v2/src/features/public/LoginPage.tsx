@@ -3,13 +3,11 @@ import { Button } from '../../components/Button/Button';
 import { choiceStyles, ErrorBand, Field } from '../../components/Field/Field';
 import {
   accountStatus,
-  activeRegistrations,
   completeSignup,
   googleBadge,
   googleSignIn,
   accountLabel,
   isActiveAccount,
-  userByEmail,
   type GoogleBadge,
   type SignupInput,
 } from '../../domain/accounts';
@@ -92,9 +90,9 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
 const BADGE_LABEL: Record<GoogleBadge, string> = { joined: '가입됨', registered: '바로 입장', pending: '승인 대기', rejected: '거절됨', ended: '활동 종료' };
 const BADGE_ORDER: GoogleBadge[] = ['joined', 'registered', 'pending', 'rejected', 'ended'];
 /**
- * 2026-12-08 사용자 확정: 구글 창은 민지(크루원)·지훈(크루장)·서연(관리자)만 보인다. 나머지 예시 크루원·크루장은
- * 데이터에는 그대로 있고(관리자·크루장 화면은 그대로) 접힌 '시연용 빠른 로그인'이나 아래 칸에 이메일로 들어갈 수 있다.
- * 활동 중이 아닌 계정(승인 대기·거절·활동 종료)과 시연 중 새로 가입한 계정은 그대로 보인다.
+ * 2026-12-08 사용자 확정: 구글 창은 민지(크루원)·지훈(크루장)·서연(관리자) + 승인 대기 예시만 보인다.
+ * 나머지 예시 계정은 데이터에 그대로 있고(관리자·크루장 화면은 그대로) 접힌 '시연용 빠른 로그인'으로 모두 들어갈 수 있다.
+ * 활동 중이 아닌 계정(승인 대기·거절·활동 종료)과 시연 중 새로 가입한 계정은 그대로 보인다. 미리 등록 예시는 창에 넣지 않는다(아래 칸에 적으면 동작).
  */
 const CHOOSER_HIDDEN = new Set(['user-junho', 'user-haneul', 'user-sora', 'user-yuna', 'user-yujin']);
 
@@ -113,9 +111,6 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
       .filter((u) => u.email && !(CHOOSER_HIDDEN.has(u.id) && isActiveAccount(u)))
       .map((u) => ({ email: u.email!, name: u.name, badge: googleBadge(data, u.email!)!, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined }))
       .sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge)),
-    ...activeRegistrations(data)
-      .filter((r) => !userByEmail(data, r.email))
-      .map((r) => ({ email: r.email, name: r.email, badge: 'registered' as const })),
   ];
   const pick = (value: string) => {
     const out = googleSignIn(data, value);
@@ -178,7 +173,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
             pick(email);
           }}
         >
-          <Field label="가입하기" error={error ?? undefined} help="처음 보는 이메일은 가입 마무리 → 승인 대기로 가요.">
+          <Field label="가입하기" error={error ?? undefined} help="처음 보는 이메일은 가입 절차 → 승인 대기로 가요.">
             {(p) => <input {...p} type="email" value={email} placeholder="예: new.creator@gmail.com" onChange={(e) => { setEmail(e.target.value); setError(null); }} />}
           </Field>
           <div className={styles.loginActions}>
@@ -222,9 +217,8 @@ function SignupFinish({ email, crewName, onBack }: { email: string; crewName?: s
       <form className={styles.loginCard} onSubmit={submit} noValidate aria-labelledby="signup-title">
         <div className={styles.loginHead}>
           <h1 className={styles.pageTitle} id="signup-title">
-            가입을 마무리해요
+            가입 절차 진행
           </h1>
-          <p className={styles.lead2}>처음 한 번만 적어요.{crewName ? ` 운영팀이 미리 등록한 계정이라 가입하면 ${crewName} 크루로 바로 들어가요.` : ''}</p>
         </div>
         {errors[FORM_ERROR] && <ErrorBand>{errors[FORM_ERROR]}</ErrorBand>}
         <Field label="구글 계정">{(p) => <input {...p} value={email} readOnly />}</Field>
@@ -297,8 +291,6 @@ function Rejected({ onBack }: { onBack: () => void }) {
   );
 }
 
-const QUICK_HIDDEN = new Set(['user-junho', 'user-yuna', 'user-yujin']);
-
 /** 시연용 빠른 로그인 (접힘): 지금까지의 역할 → 시연 계정 고르기. 가입·승인된 계정만 */
 function QuickLogin({ route }: { route: Extract<Route, { screen: 'login' }> }) {
   const { data, login, navigate, clearPending } = useStore();
@@ -306,8 +298,8 @@ function QuickLogin({ route }: { route: Extract<Route, { screen: 'login' }> }) {
   const [accountId, setAccountId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
-  // 2026-12-08 사용자 확정: 빠른 로그인은 5개(민지·하늘·소라·지훈·서연). 준호·유나·유진은 데이터에만 있다
-  const accounts = data.users.filter((u) => u.role === role && accountStatus(u) === 'active' && !QUICK_HIDDEN.has(u.id));
+  // 2026-12-08 사용자 확정: 빠른 로그인은 활동 중인 모든 시연 계정
+  const accounts = data.users.filter((u) => u.role === role && accountStatus(u) === 'active');
   const selected = accounts.find((u) => u.id === accountId) ?? null;
 
   useEffect(() => {

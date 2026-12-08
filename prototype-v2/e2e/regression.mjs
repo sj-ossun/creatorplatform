@@ -690,7 +690,7 @@ try {
   check('견본15 시연용 구글 계정 고르기: 가입됨·승인 대기 표시', (await chooser.getByText('가입됨').count()) >= 1 && (await chooser.getByText('승인 대기').count()) >= 1);
   await chooser.getByLabel('가입하기').fill('new.creator@gmail.com');
   await chooser.getByRole('button', { name: /다음/ }).click();
-  await page.getByRole('heading', { name: /가입을 마무리/ }).waitFor();
+  await page.getByRole('heading', { name: '가입 절차 진행' }).waitFor();
   await page.getByRole('button', { name: '가입 완료' }).click();
   await page.waitForTimeout(600);
   check('견본15 가입 마무리: 빈 칸·필수 동의 빠지면 안내', (await page.getByText('필수 항목에 동의해 주세요.').count()) >= 1 && (await page.getByText('이름을 적어 주세요.').count()) >= 1);
@@ -705,10 +705,10 @@ try {
   await logout(page);
 
   await login(page, '관리자', 'user-seoyeon');
-  check('견본15 운영자 홈: 승인 대기 가장 먼저 할 일', (await page.getByText(/승인을 기다리는 가입이 3명 있어요/).count()) === 1);
-  await page.getByRole('button', { name: '크루 관리로' }).click();
+  check('견본15 운영자 홈: 승인 대기 가장 먼저 할 일', (await page.getByText(/승인을 기다리는 가입이 2명 있어요/).count()) === 1);
+  await page.getByRole('button', { name: '가입 관리로' }).click();
   await page.getByRole('heading', { name: /승인 대기/ }).waitFor();
-  check('견본15 크루 관리 탭 숫자 = 승인 대기 3', (await page.getByRole('tab', { name: '크루 관리 3' }).count()) === 1);
+  check('견본15 가입 관리 탭 숫자 = 승인 대기 2(크루 관리 탭과 분리)', (await page.getByRole('tab', { name: '가입 관리 2' }).count()) === 1 && (await page.getByRole('tab', { name: '크루 관리', exact: true }).count()) === 1);
   const pendingList = page.getByRole('list', { name: '승인 대기' });
   const saebom = pendingList.getByRole('listitem').filter({ hasText: '새봄' });
   await saebom.getByLabel('새봄 역할').selectOption('leader');
@@ -718,18 +718,18 @@ try {
   await saebom.getByLabel('새봄 역할').selectOption('member');
   await saebom.getByRole('button', { name: '승인', exact: true }).click();
   await page.getByText(/새봄님을 .* 크루원으로 승인했어요/).waitFor();
-  const taeo = pendingList.getByRole('listitem').filter({ hasText: '태오' });
-  await taeo.getByRole('button', { name: '거절', exact: true }).click();
-  check('견본16 거절 확인 문구', (await page.getByRole('alertdialog').getByText('거절하면 태오님은 CREW에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.').count()) === 1);
+  const hayun = pendingList.getByRole('listitem').filter({ hasText: '하윤' });
+  await hayun.getByRole('button', { name: '거절', exact: true }).click();
+  check('견본16 거절 확인 문구', (await page.getByRole('alertdialog').getByText('거절하면 하윤님은 CREW에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.').count()) === 1);
   await confirmDialog(page, '거절하기');
   await page.waitForTimeout(400);
-  check('견본15 승인·거절 뒤 대기 1명 남음', (await pendingList.getByRole('listitem').count()) === 1);
+  check('견본15 승인·거절 뒤 대기 없음', (await page.getByText('승인을 기다리는 가입이 없어요').count()) === 1);
   await page.getByLabel(/구글 이메일 \(여러 명이면/).fill('reg.test@gmail.com');
   await page.getByRole('button', { name: '등록', exact: true }).click();
   await page.waitForTimeout(500);
   const regTable = page.getByRole('table', { name: '등록 목록' });
   check('견본15 미리 등록 → 등록 목록 가입 대기 + 안내 문구 복사', (await regTable.getByRole('row').filter({ hasText: 'reg.test@gmail.com' }).getByText('가입 대기').count()) === 1 && (await regTable.getByRole('row').filter({ hasText: 'reg.test@gmail.com' }).getByRole('button', { name: '안내 문구 복사' }).count()) === 1);
-  check('견본15 등록 목록에 거절 표시', (await regTable.getByRole('row').filter({ hasText: 'taeo.daily@gmail.com' }).getByText(/거절/).count()) === 1);
+  check('견본15 등록 목록에 거절 표시', (await regTable.getByRole('row').filter({ hasText: 'hayun.vlog@gmail.com' }).getByText(/거절/).count()) === 1);
   await logout(page);
 
   // 미리 등록한 이메일은 가입 마무리 뒤 바로 크루 홈
@@ -762,7 +762,7 @@ try {
   // 거절된 계정
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
   await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /taeo\.daily@gmail\.com/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /hayun\.vlog@gmail\.com/ }).click();
   check('견본15 거절된 계정: 이용할 수 없는 계정이에요', (await page.getByText('이용할 수 없는 계정이에요').count()) >= 1);
 
   // ── 2026-12-08 견본 16: 크루 관리(목록|상세) · 크루 등록 · 활동 종료 · 다시 활동 · 15줄씩 · 구글 창 3명 ──
@@ -775,7 +775,7 @@ try {
   await openQuickLogin(page);
   await page.getByRole('radio', { name: /^크루원/ }).check();
   const quickIds = await page.getByLabel('시연 계정').locator('option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
-  check('견본16 빠른 로그인 크루원: 준호·유나 없음', !quickIds.includes('user-junho') && !quickIds.includes('user-yuna') && quickIds.includes('user-haneul'), quickIds.join(','));
+  check('견본16 빠른 로그인 크루원: 시연 계정 모두(준호·하늘·소라·유나 포함)', ['user-minji', 'user-junho', 'user-haneul', 'user-sora', 'user-yuna'].every((id) => quickIds.includes(id)), quickIds.join(','));
   await page.goto(BASE);
   await login(page, '관리자', 'user-seoyeon');
   await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '운영 관리' }).click();
@@ -805,6 +805,8 @@ try {
   await page.getByText(/민지님을 활동 종료했어요/).waitFor();
   const memberTable16 = page.getByRole('table', { name: /푸드 A.* 구성원/ });
   check('견본16 활동 종료 뒤 구성원 표: 활동 종료 + 다시 활동 + 사유·메모', (await memberTable16.getByRole('row').filter({ hasText: '민지' }).getByText(/활동 종료 ·/).count()) === 1 && (await page.getByRole('button', { name: '민지 다시 활동' }).count()) === 1 && (await page.getByText(/사유 ‘본인 탈퇴 요청’ · 메모 “카톡으로 요청”/).count()) === 1);
+  await page.getByRole('tab', { name: /가입 관리/ }).click();
+  await page.getByRole('table', { name: '등록 목록' }).waitFor();
   check('견본16 등록 목록에 활동 종료', (await page.getByRole('table', { name: '등록 목록' }).getByRole('row').filter({ hasText: 'minji.creator@gmail.com' }).getByText(/활동 종료/).count()) === 1);
   check('견본16 등록 목록 15줄 이하면 페이지 버튼 없음', (await page.getByRole('navigation', { name: '등록 목록 페이지' }).count()) === 0);
   await page.getByLabel(/구글 이메일 \(여러 명이면/).fill(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'].map((x) => `${x}.page@gmail.com`).join('\n'));
@@ -836,6 +838,9 @@ try {
   await confirmDialog(page, '다시 활동');
   await page.getByText('민지님이 다시 활동해요.').waitFor();
   check('견본16 다시 활동: 같은 크루 크루원으로', (await page.getByRole('button', { name: '민지 활동 종료' }).count()) === 1);
+  await page.getByRole('button', { name: '구성원 등록', exact: true }).click();
+  await page.getByRole('heading', { name: '미리 등록' }).waitFor();
+  check('견본16 [구성원 등록] → 가입 관리 탭 미리 등록(그 크루 골라 둠)', (await page.getByRole('tab', { name: /가입 관리/, selected: true }).count()) === 1 && /푸드 A/.test(await page.getByRole('combobox', { name: '크루', exact: true }).locator('option:checked').innerText()));
   // 견본 17: 우수 사례 페이지 — 16:9 썸네일 + [제출한 영상] + [게시물 보기], 조회수 없음
   await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '우수 사례' }).click();
   await page.getByRole('heading', { level: 1, name: '우수 사례' }).waitFor();
@@ -856,7 +861,7 @@ try {
   const o2 = await ov15();
   await page.getByRole('dialog').getByLabel('가입하기').fill('wide.check@gmail.com');
   await page.getByRole('dialog').getByRole('button', { name: /다음/ }).click();
-  await page.getByRole('heading', { name: /가입을 마무리/ }).waitFor();
+  await page.getByRole('heading', { name: '가입 절차 진행' }).waitFor();
   const o3 = await ov15();
   await page.screenshot({ path: `${SHOTS}/signup-390.png`, fullPage: true });
   await page.goto(BASE);
@@ -866,7 +871,10 @@ try {
   await page.waitForTimeout(300);
   const o4 = await ov15();
   await page.screenshot({ path: `${SHOTS}/accounts-390.png`, fullPage: true });
-  check('견본15 390px 가로 넘침 없음(로그인·구글 창·가입 마무리·크루 관리)', [o1, o2, o3, o4].every((x) => x <= 0), [o1, o2, o3, o4].join(','));
+  await page.getByRole('tab', { name: /가입 관리/ }).click();
+  await page.waitForTimeout(300);
+  const o5 = await ov15();
+  check('견본15 390px 가로 넘침 없음(로그인·구글 창·가입 마무리·크루 관리·가입 관리)', [o1, o2, o3, o4, o5].every((x) => x <= 0), [o1, o2, o3, o4, o5].join(','));
   await logout(page);
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));

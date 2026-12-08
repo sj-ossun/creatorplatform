@@ -28,12 +28,23 @@ type RoleChoice = 'member' | 'leader';
 type CrewOption = { id: ID; name: string };
 
 /**
- * 운영 관리 › 크루 관리 (2026-12-08 견본 15 → 견본 16 사용자 확정).
- * 위: 승인 대기(있을 때만) · 가운데: 크루 목록 | 크루 상세(정보·구성원·활동 종료) · 아래: 미리 등록 · 등록 목록(15줄씩).
- * 휴대폰은 폭이 좁아 목록 → 상세로 바뀌고 '‹ 크루 목록'으로 돌아온다.
- * 담당 크루로만 승인·등록한다. 크루장 바꾸기·다른 크루로 옮기기·크루 운영 종료는 다음 단계.
+ * 운영 관리 › 크루 관리 (2026-12-08 견본 16 사용자 확정, 같은 날 가입 관리 탭 분리).
+ * 크루 목록 | 크루 상세(정보·구성원·활동 종료). 휴대폰은 목록 → 상세로 바뀌고 '‹ 크루 목록'으로 돌아온다.
+ * 크루장 바꾸기·다른 크루로 옮기기·크루 운영 종료는 다음 단계.
  */
-export function AccountsPanel({ presetCrewId, crewId }: { presetCrewId?: ID; crewId?: ID }) {
+export function AccountsPanel({ crewId }: { crewId?: ID }) {
+  return (
+    <div className={ps.screen}>
+      <CrewManager initialCrewId={crewId} />
+    </div>
+  );
+}
+
+/**
+ * 운영 관리 › 가입 관리 (2026-12-08 사용자 결정: 크루 관리에서 분리).
+ * 승인 대기(있을 때만) · 미리 등록 · 등록 목록(15줄씩). 담당 크루로만 승인·등록한다.
+ */
+export function SignupsPanel({ presetCrewId }: { presetCrewId?: ID }) {
   const { data, user } = useStore();
   const pending = pendingSignups(data);
   const crews: CrewOption[] = user.managedCrewIds
@@ -42,21 +53,25 @@ export function AccountsPanel({ presetCrewId, crewId }: { presetCrewId?: ID; cre
     .map((c) => ({ id: c.id, name: c.name }));
   return (
     <div className={ps.screen}>
-      {pending.length > 0 && (
-        <section className={ps.group} aria-labelledby="acc-pending-title">
-          <h2 className={ps.sectionTitle} id="acc-pending-title">
-            승인 대기 <span className="num">{pending.length}</span>명
-          </h2>
-          <p className={ps.muted}>구글로 가입했지만 아직 크루가 없는 사람이에요. 크루와 역할을 고르고 승인하세요. (처음 보이는 이름·이메일은 시연용 예시예요)</p>
-          <ul className={styles.accList} aria-label="승인 대기">
-            {pending.map((u) => (
-              <PendingRow key={u.id} target={u} crews={crews} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <CrewManager initialCrewId={crewId ?? presetCrewId} />
+      <section className={ps.group} aria-labelledby="acc-pending-title">
+        <h2 className={ps.sectionTitle} id="acc-pending-title">
+          승인 대기 <span className="num">{pending.length}</span>명
+        </h2>
+        {pending.length === 0 ? (
+          <div className={ps.panel}>
+            <EmptyState title="승인을 기다리는 가입이 없어요" />
+          </div>
+        ) : (
+          <>
+            <p className={ps.muted}>구글로 가입했지만 아직 크루가 없는 사람이에요. 크루와 역할을 고르고 승인하세요. (처음 보이는 이름·이메일은 시연용 예시예요)</p>
+            <ul className={styles.accList} aria-label="승인 대기">
+              {pending.map((u) => (
+                <PendingRow key={u.id} target={u} crews={crews} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <RegisterForm key={presetCrewId ?? ''} presetCrewId={presetCrewId} crews={crews} />
 
@@ -208,7 +223,7 @@ function CrewManager({ initialCrewId }: { initialCrewId?: ID }) {
             <CrewDetail
               key={selected.id}
               crewId={selected.id}
-              onRegister={() => void navigate({ screen: 'overview', view: 'accounts', crewId: selected.id, presetCrewId: selected.id })}
+              onRegister={() => void navigate({ screen: 'overview', view: 'signups', presetCrewId: selected.id })}
             />
           ) : (
             <EmptyState title="담당 크루가 없어요" />
@@ -275,7 +290,7 @@ function CrewCreateForm({ onCancel, onDone }: { onCancel: () => void; onDone: (i
       </Field>
       <div className={styles.noteBox}>
         <strong>크루장은 등록한 뒤에 정해요</strong>
-        <span>승인 대기에서 ‘크루장’으로 승인하거나, 미리 등록에서 역할 ‘크루장’으로 등록하세요.</span>
+        <span>가입 관리의 승인 대기에서 ‘크루장’으로 승인하거나, 미리 등록에서 역할 ‘크루장’으로 등록하세요.</span>
       </div>
       <div className={ps.actions}>
         <Button onClick={onCancel} disabled={busy}>
@@ -312,7 +327,7 @@ function CrewDetail({ crewId, onRegister }: { crewId: ID; onRegister: () => void
         </div>
         {error && <ErrorBand>{error}</ErrorBand>}
         {active.length + ended.length === 0 ? (
-          <EmptyState title="아직 구성원이 없어요">승인 대기에서 이 크루로 승인하거나, [구성원 등록]으로 구글 이메일을 미리 등록하세요.</EmptyState>
+          <EmptyState title="아직 구성원이 없어요">가입 관리에서 이 크루로 승인하거나, [구성원 등록]으로 구글 이메일을 미리 등록하세요.</EmptyState>
         ) : (
           <div className={styles.tableWrap}>
             <table className={`${styles.crewtable} ${styles.memberTable}`} aria-label={`${crew.name} 구성원`}>

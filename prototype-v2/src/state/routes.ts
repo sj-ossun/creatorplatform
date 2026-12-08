@@ -62,8 +62,8 @@ export type Route =
       memberId?: ID;
       tab?: DetailTab;
       /** 5단계: 전체 크루 화면의 '대시보드' 탭, 6-B: '제안' 탭 */
-      view?: 'status' | 'dashboard' | 'offers' | 'notices' | 'accounts';
-      /** 2026-12-08 견본 15: 크루 관리 '미리 등록'에 미리 고를 크루 */
+      view?: 'status' | 'dashboard' | 'offers' | 'notices' | 'accounts' | 'signups';
+      /** 2026-12-08 견본 15: 가입 관리 '미리 등록'에 미리 고를 크루 (크루 관리에서는 crewId 가 골라 둘 크루) */
       presetCrewId?: ID;
       /** 6-B: 제안 상세 ('new' 는 새 제안 쓰기) */
       offerId?: ID;

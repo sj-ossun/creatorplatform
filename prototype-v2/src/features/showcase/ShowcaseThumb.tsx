@@ -1,13 +1,14 @@
 import { SubmissionCover } from '../../components/SubmissionCover/SubmissionCover';
 import { crewProfile } from '../../domain/crewProfile';
 import type { ShowcaseView } from '../../domain/showcase';
+import galbi from '../../assets/showcase-galbi.webp';
 import styles from './ShowcaseThumb.module.css';
 
 /**
  * 우수 사례 썸네일 (2026-12-08 견본 17 사용자 확정): 공개 홈 · 로그인 홈 · 우수 사례 페이지 모두 가로 16:9 틀.
  *   유튜브 링크: 공개 썸네일(쇼츠는 가운데 세로 + 양옆 같은 그림 흐림, 롱폼은 꽉 채움) — SubmissionCover 그대로
  *   썸네일을 못 가져오는 링크(인스타그램·틱톡 등): 대체 커버
- *   시연용 예시 사례: 세로 숏폼 모양 일러스트를 같은 방식(가운데 세로 + 양옆 흐림)으로
+ *   시연용 예시 사례: 세로 숏폼 모양 일러스트나 가상 쇼츠 썸네일 이미지를 같은 방식(가운데 세로 + 양옆 흐림)으로
  * href 를 주면 제출한 영상을 새 창으로 여는 링크가 된다.
  */
 export function ShowcaseThumb({ view, href }: { view: ShowcaseView; href?: boolean }) {
@@ -23,17 +24,17 @@ export function ShowcaseThumb({ view, href }: { view: ShowcaseView; href?: boole
 }
 
 /** 사례가 아직 공개 전일 때(공개 동의 상자의 미리보기)도 쓰는 틀 */
-export function ThumbFrame({ videoUrl, videoFormat, category, demo, label }: { videoUrl: string; videoFormat: 'link' | 'text'; category?: string | null; demo?: 'food' | 'beauty'; label?: string }) {
+export function ThumbFrame({ videoUrl, videoFormat, category, demo, label }: { videoUrl: string; videoFormat: 'link' | 'text'; category?: string | null; demo?: 'food' | 'beauty' | 'galbi'; label?: string }) {
   if (!demo) return <SubmissionCover content={videoUrl} format={videoFormat} category={category} label={label} />;
   const inner = (
     <>
       <span className={styles.blur} aria-hidden="true">
-        <DemoArt kind={demo} />
+        {demo === 'galbi' ? <img src={galbi} alt="" /> : <DemoArt kind={demo} />}
       </span>
       <span className={styles.frame} aria-hidden="true">
-        <DemoArt kind={demo} />
+        {demo === 'galbi' ? <img src={galbi} alt="" /> : <DemoArt kind={demo} />}
       </span>
-      <span className={styles.src}>시연용 그림 · 쇼츠</span>
+      <span className={styles.src}>{demo === 'galbi' ? '시연용 가상 이미지 · 쇼츠' : '시연용 그림 · 쇼츠'}</span>
     </>
   );
   return label && videoFormat === 'link' ? (

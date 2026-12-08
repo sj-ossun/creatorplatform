@@ -47,7 +47,6 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       { id: 'user-seoyeon', name: '서연', role: 'admin', crewId: null, email: 'seoyeon.ops@gmail.com', managedCrewIds: ['crew-food', 'crew-beauty'] },
       // 2026-12-08 견본 15: 구글로 가입했지만 아직 크루가 없는 예시 계정(승인 대기, 시연용)
       { id: 'user-hayun', name: '하윤', role: 'member', crewId: null, email: 'hayun.vlog@gmail.com', status: 'pending', signedUpAt: at(-1 * DAY - 5 * HOUR), managedCrewIds: [] },
-      { id: 'user-taeo', name: '태오', role: 'member', crewId: null, email: 'taeo.daily@gmail.com', status: 'pending', signedUpAt: at(-3 * HOUR), managedCrewIds: [] },
     ],
     missions: [
       {
@@ -203,14 +202,14 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       {
         id: 'showcase-junho-1',
         deliverableId: 'deliverable-junho',
-        comment: '첫 3초에 비빔국수가 바로 보여 끝까지 보게 되는 영상이에요.',
-        headline: '첫 장면 3초 숏폼으로 조회수 8만 회를 넘었어요',
+        comment: '말보다 먼저 음식이 움직이게 해서 넘기지 않고 보게 만들었어요.',
+        headline: '첫 3초에 갈비를 들어 올리는 장면으로 시작했어요',
         consent: 'agreed',
         consentAt: at(-1 * DAY + 2 * HOUR),
         authorId: 'user-jihun',
         createdAt: at(-1 * DAY + HOUR),
-        // 2026-12-08 견본 17: 시연용 예시는 세로 숏폼 모양 일러스트를 16:9 틀(양옆 흐림)에 보여 준다
-        demoCover: 'food',
+        // 2026-12-08 사용자 결정: 시연용 가상 이미지(세로 쇼츠 썸네일)를 16:9 틀(양옆 흐림)에 보여 준다
+        demoCover: 'galbi',
       },
     ],
     // D: 전체 크루 게시판 예시 (가상 글)
@@ -274,7 +273,6 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
           ['yujin.leader', 'crew-beauty', 'leader'],
         ] as const
       ).map(([e, crewId, role], i) => ({ id: `reg-${i + 1}`, email: `${e}@gmail.com`, crewId, role, createdAt: at(-20 * DAY), createdBy: 'user-seoyeon' })),
-      { id: 'reg-8', email: 'dahye.food@gmail.com', crewId: 'crew-food', role: 'member' as const, createdAt: at(-2 * DAY), createdBy: 'user-seoyeon' },
     ],
     materials: [
       { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', description: '수업에서 본 구도 7가지를 정리했어요. 2쪽 예시 사진을 꼭 보세요.', files: [{ name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, { name: '예시사진_모음.zip', size: 18_874_368, ext: 'zip' }], week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },

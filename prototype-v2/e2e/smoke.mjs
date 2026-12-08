@@ -59,7 +59,8 @@ for (const width of [1280, 390]) {
   const order = await page.locator('main h2').allInnerTexts();
   const want = ['먼저 해본 크루원들 이야기', '미션 하나가 기록으로 남기까지', '이번 주에 만들어볼 미션', '크루가 만든 콘텐츠'];
   check(`${w} 공개 홈 순서: 후기 → 이용 방법 → 이번 주 미션 → 우수 사례`, want.every((t, i) => order.indexOf(t) === order.indexOf(want[0]) + i), order.join(' / '));
-  check(`${w} 공개 홈 '예시' 표시 (수치·후기)`, (await page.getByText('예시 수치', { exact: true }).count()) > 0 && (await page.getByText('크루원 후기 (예시)').count()) === 1);
+  // 2026-12-08 사용자 결정(안 A): 예시 수치 대신 숫자 없는 특징 3개
+  check(`${w} 공개 홈 특징 3개(예시 수치 없음) + 후기 '예시' 표시`, (await page.getByRole('list', { name: 'CREW 특징' }).getByRole('listitem').count()) === 3 && (await page.getByText('예시 수치', { exact: true }).count()) === 0 && (await page.getByText('크루원 후기 (예시)').count()) === 1);
   check(`${w} 후기 별점 5·4·5`, (await page.getByRole('img', { name: /만족도 5점 만점에/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').match(/(\d)점$/)[1]).join(''))) === '545');
   check(`${w} 공개 홈 주황 버튼 1개`, (await orangeButtons(page)) === 1);
   check(`${w} 공개 홈 가로 넘침 없음`, (await overflow(page)) <= 0);

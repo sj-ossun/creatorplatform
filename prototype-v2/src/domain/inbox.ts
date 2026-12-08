@@ -31,7 +31,7 @@ export type InboxTarget =
   | { screen: 'board'; postId: string }
   | { screen: 'overview'; crewId?: string; memberId?: string; tab?: 'proposals' }
   | { screen: 'overview'; view: 'offers'; offerId: string }
-  | { screen: 'overview'; view: 'accounts' }
+  | { screen: 'overview'; view: 'signups' }
   | { screen: 'my-proposals'; offerId: string };
 
 export interface InboxItem {
@@ -245,7 +245,7 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
   if (user.role === 'admin') {
     // 2026-12-08 견본 15: 승인을 기다리는 가입
     for (const u of pendingSignups(data)) {
-      push({ id: `signup-${u.id}`, kind: 'signup', text: `${u.name}님이 가입하고 승인을 기다려요.`, at: u.signedUpAt ?? now, target: { screen: 'overview', view: 'accounts' } });
+      push({ id: `signup-${u.id}`, kind: 'signup', text: `${u.name}님이 가입하고 승인을 기다려요.`, at: u.signedUpAt ?? now, target: { screen: 'overview', view: 'signups' } });
     }
     // 6-B: 제안 응답·무응답·추천 (담당 크루 범위)
     for (const o of data.offers) {

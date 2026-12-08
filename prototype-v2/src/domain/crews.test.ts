@@ -46,9 +46,9 @@ describe('크루 등록', () => {
     expect(crewSummary(r.data, r.value)).toEqual({ leaderName: null, members: 0, ended: 0 });
     expect(crewLeader(r.data, r.value.id)).toBeNull();
     // 새 크루에 크루장으로 승인할 수 있다
-    const a = must(approveSignup(r.data, ADMIN, 'user-taeo', { crewId: r.value.id, role: 'leader' }, T0));
-    expect(getCrew(a.data, r.value.id)!.leaderId).toBe('user-taeo');
-    expect(crewSummary(a.data, getCrew(a.data, r.value.id)!).leaderName).toBe('태오');
+    const a = must(approveSignup(r.data, ADMIN, 'user-hayun', { crewId: r.value.id, role: 'leader' }, T0));
+    expect(getCrew(a.data, r.value.id)!.leaderId).toBe('user-hayun');
+    expect(crewSummary(a.data, getCrew(a.data, r.value.id)!).leaderName).toBe('하윤');
   });
 });
 

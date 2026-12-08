@@ -141,8 +141,8 @@ function SignupFirst() {
           <p className={styles.muted}>크루와 역할을 정해 승인하면 바로 이용할 수 있어요.</p>
         </div>
         {/* 운영자 홈의 주황 버튼은 '운영 관리로' 하나만 둔다 */}
-        <Button variant="strong" onClick={() => void navigate({ screen: 'overview', view: 'accounts' })}>
-          크루 관리로
+        <Button variant="strong" onClick={() => void navigate({ screen: 'overview', view: 'signups' })}>
+          가입 관리로
         </Button>
       </article>
     </section>

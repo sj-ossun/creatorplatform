@@ -442,8 +442,8 @@ export interface Showcase {
   createdAt: Instant;
   /** 2026-12-08 견본 17: 크리에이터가 넣은 실제 게시물 주소 (선택) */
   postUrl?: string;
-  /** 시연용 예시 사례의 커버 그림 (세로 숏폼 모양 일러스트). 실제 사례에는 없다 */
-  demoCover?: 'food' | 'beauty';
+  /** 시연용 예시 사례의 커버 (세로 숏폼 모양 일러스트, 'galbi' 는 사용자가 준 가상 쇼츠 썸네일). 실제 사례에는 없다 */
+  demoCover?: 'food' | 'beauty' | 'galbi';
 }
 
 /** 6-C: 관리자 공지. 고른 담당 크루의 크루방과 알림함에 보인다 */

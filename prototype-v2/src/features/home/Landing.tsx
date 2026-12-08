@@ -96,21 +96,21 @@ export function Landing() {
       </section>
 
       <div className={styles.proof}>
-        <ul className={styles.stats} aria-label="예시 수치">
+        {/* 2026-12-08 사용자 결정(안 A): 예시 수치(크루원 수·누적 조회수·제출률) 대신 숫자 없는 특징 3개 */}
+        <ul className={styles.stats} aria-label="CREW 특징">
           <li>
-            <b>45명</b>
-            <span>활동 중인 크루원</span>
+            <b>매주 미션</b>
+            <span>주차마다 새 미션으로 꾸준히</span>
           </li>
           <li>
-            <b>500만</b>
-            <span>누적 조회수</span>
+            <b>1:1 피드백</b>
+            <span>크루장이 제출마다 직접 검토</span>
           </li>
           <li>
-            <b>94%</b>
-            <span>기한 내 제출률</span>
+            <b>광고 제안 연결</b>
+            <span>운영팀이 브랜드 제안을 연결</span>
           </li>
         </ul>
-        <span className={styles.flag}>예시 수치</span>
       </div>
 
       <ul className={styles.tiles} aria-label="크루 카테고리">
