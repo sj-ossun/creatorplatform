@@ -8,7 +8,7 @@ import { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog';
 import { ErrorBand } from './components/Field/Field';
 import { SaveNotice } from './components/SaveNotice/SaveNotice';
 import { TopNav } from './components/TopNav/TopNav';
-import { createSeed } from './data/seed';
+import { createSeed, refreshDemoExamples } from './data/seed';
 import { Denied, LoginRequired } from './features/common/Page';
 import { LoginPage } from './features/public/LoginPage';
 import { GuidePage } from './features/public/GuidePage';
@@ -44,7 +44,18 @@ type Boot =
 
 function boot(storage: Storage, volatileWarning: string | null): Boot {
   const loaded = storage.load();
-  if (loaded.kind === 'ok') return { kind: 'ready', data: loaded.data, warning: volatileWarning };
+  if (loaded.kind === 'ok') {
+    // 예전에 저장된 시연 데이터의 예시 기록을 지금 예시 내용으로 맞춘다 (바뀐 게 있을 때만 저장)
+    const data = refreshDemoExamples(loaded.data);
+    if (data !== loaded.data) {
+      try {
+        storage.save(data);
+      } catch {
+        // 저장하지 못해도 화면에는 맞춘 내용을 보여 준다
+      }
+    }
+    return { kind: 'ready', data, warning: volatileWarning };
+  }
   if (loaded.kind === 'incompatible') return { kind: 'incompatible' };
   if (loaded.kind === 'unreadable') return { kind: 'unreadable' };
   // 최초 실행: 이때만 예시 날짜를 만든다

@@ -87,7 +87,7 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
         deliverableId: 'deliverable-junho',
         number: 1,
         content: 'https://example.com/share/junho-food-v1',
-        description: '을지로 국숫집. 첫 장면에 비빔국수를 바로 보여줬어요.',
+        description: JUNHO_DESC,
         changeNote: '',
         submittedAt: at(-3 * DAY),
         late: false,
@@ -349,4 +349,30 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
     offerRecommendations: [],
     comments: [],
   };
+}
+
+// 2026-12-08 사용자 결정: 준호 우수 사례 예시를 갈비찜 영상으로 바꿈
+const JUNHO_DESC = '동네 갈비찜집. 첫 장면에 집게로 갈비를 들어 올리는 모습을 바로 보여줬어요.';
+const JUNHO_OLD_DESC = '을지로 국숫집. 첫 장면에 비빔국수를 바로 보여줬어요.';
+const JUNHO_SHOWCASE = {
+  headline: '첫 3초에 갈비를 들어 올리는 장면으로 시작했어요',
+  comment: '말보다 먼저 음식이 움직이게 해서 넘기지 않고 보게 만들었어요.',
+  demoCover: 'galbi' as const,
+};
+
+/**
+ * 이미 브라우저에 저장된 시연 데이터의 예시 기록을 지금 예시 내용으로 맞춘다.
+ * 예시 데이터는 처음 열 때만 만들어 저장하므로, 예시 문구를 바꿔도 예전에 연 브라우저에는 반영되지 않는다.
+ * 예시 id 의 기록이 예전 예시 그대로일 때만 바꾸고, 사용자가 만든 기록은 건드리지 않는다. 바뀐 것이 없으면 같은 객체를 돌려준다.
+ */
+export function refreshDemoExamples(d: AppData): AppData {
+  let next = d;
+  const sc = d.showcases.find((x) => x.id === 'showcase-junho-1');
+  if (sc && sc.demoCover !== 'galbi') {
+    next = { ...next, showcases: next.showcases.map((x) => (x.id === sc.id ? { ...x, ...JUNHO_SHOWCASE } : x)) };
+  }
+  if (d.versions.some((v) => v.id === 'version-junho-1' && v.description === JUNHO_OLD_DESC)) {
+    next = { ...next, versions: next.versions.map((v) => (v.id === 'version-junho-1' ? { ...v, description: JUNHO_DESC } : v)) };
+  }
+  return next;
 }
