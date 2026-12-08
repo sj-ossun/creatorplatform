@@ -19,7 +19,7 @@ import styles from './Showcase.module.css';
 
 const CONSENT_NOTE = {
   pending: '크리에이터가 두 문구를 확인하고 동의하면 공개돼요. 그전에는 어디에도 보이지 않아요.',
-  agreed: '공개 홈에는 성과 한 줄만, 우수 사례 페이지(크루 로그인)에는 학습 포인트와 게시물까지 보여요.',
+  agreed: '공개 홈에는 성과 한 줄만, 우수 사례 페이지(크루 로그인)에는 학습 포인트와 제출한 영상 링크까지 보여요.',
   declined: '크리에이터가 공개하지 않기로 했어요. 어디에도 보이지 않아요.',
   withdrawn: '크리에이터가 동의를 철회해 공개 홈과 우수 사례 페이지에서 내려갔어요.',
 } as const;
@@ -57,7 +57,7 @@ export function ShowcaseControl({ deliverable, name }: { deliverable: Deliverabl
             onClick={async () => {
               const go = await confirm({
                 title: '우수 사례 지정을 그만둘까요?',
-                body: '홈 배너와 우수 사례 페이지에서 빠지고 동의 요청도 사라져요. 결과물과 게시 기록은 그대로예요.',
+                body: '홈 배너와 우수 사례 페이지에서 빠지고 동의 요청도 사라져요. 결과물은 그대로예요.',
                 stayLabel: '그대로 두기',
                 goLabel: '소개 해제',
               });
@@ -109,7 +109,7 @@ export function ShowcaseControl({ deliverable, name }: { deliverable: Deliverabl
         }
       }}
     >
-      <Field label="성과 한 줄" error={errors.headline} help={`${SHOWCASE_HEADLINE_MAX}자 이내. 공개 홈 배너에 보여요. 예: 첫 장면 3초 숏폼으로 조회수 8만 회를 넘었어요`}>
+      <Field label="성과 한 줄" error={errors.headline} help={`${SHOWCASE_HEADLINE_MAX}자 이내. 공개 홈 배너에 보여요. 예: 첫 3초에 음식이 움직이게 해서 끝까지 보게 만들었어요`}>
         {(p) => <input {...p} name="showcase-headline" maxLength={SHOWCASE_HEADLINE_MAX + 20} value={headline} onChange={(e) => setHeadline(e.target.value)} />}
       </Field>
       <Field label="학습 포인트" error={errors.comment} help={`${SHOWCASE_COMMENT_MAX}자 이내. 왜 참고할 만한지. 크루 로그인 후 우수 사례 페이지에 이름·역할과 함께 보여요.`}>

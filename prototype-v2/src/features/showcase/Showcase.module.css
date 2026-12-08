@@ -1,5 +1,15 @@
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); }
-.card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--border-panel); border-radius: var(--radius-panel); background: var(--bg-surface); min-width: 0; }
+.grid { display: flex; flex-direction: column; gap: var(--space-4); }
+/* 2026-12-08 견본 17: 한 박스 = 왼쪽 16:9 썸네일 | 오른쪽 설명(세로 가운데) */
+.card { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: center; border: 1px solid var(--border-panel); border-radius: var(--radius-panel); background: var(--bg-surface); min-width: 0; overflow: hidden; }
+.cardThumb { align-self: stretch; display: flex; align-items: center; background: #1E1E1E; min-width: 0; }
+.cardThumb > * { width: 100%; }
+.cardBody { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-6); min-width: 0; }
+.lp { color: var(--text-strong); overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+.linkBtn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-3); border: 1.5px solid var(--neutral-900); border-radius: var(--radius-control); background: var(--bg-surface); color: var(--text-strong); font-size: 14px; font-weight: var(--fw-semibold); text-decoration: none; }
+.linkBtn:hover { background: var(--bg-subtle); }
+.linkBtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 719px) { .card { grid-template-columns: minmax(0, 1fr); } .cardBody { padding: var(--space-4); } }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .category { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-2); border: 1.5px solid var(--tag-category-line); border-radius: var(--radius-tag); background: var(--tag-category-bg); color: var(--tag-category-fg); font-size: 13px; font-weight: var(--fw-semibold); }
 .crew { font-size: var(--fs-meta); color: var(--text-muted); }
@@ -26,7 +36,7 @@
 .summary { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--bg-surface); border-radius: var(--radius-control); min-width: 0; }
 .summaryCrew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-meta); font-weight: var(--fw-semibold); color: var(--text-body); }
 .summaryHeadline { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--text-strong); overflow-wrap: anywhere; }
-@media (max-width: 767px) { .banner { padding: var(--space-5); } .card { padding: var(--space-5); } }
+@media (max-width: 767px) { .banner { padding: var(--space-5); } }
 
 /* 지정 도구 */
 .curate { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-control); }
@@ -45,3 +55,6 @@
 
 /* 홈 카드에서 연 사례 */
 .card[data-focus] { border-color: var(--neutral-900); box-shadow: 0 0 0 2px var(--neutral-900); }
+/* 2026-12-08 견본 17: 공개 동의 상자의 썸네일 미리보기 · 게시물 주소 */
+.consentThumb { width: min(100%, 360px); border-radius: var(--radius-control); overflow: hidden; }
+.postUrl { display: flex; flex-direction: column; gap: var(--space-2); }

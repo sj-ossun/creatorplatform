@@ -7,7 +7,7 @@ import { WeekDetail } from '../../components/WeekDetail/WeekDetail';
 import { dueState } from '../../domain/due';
 import { missionStarted } from '../../domain/missionEdit';
 import { currentWeek, leaderWeekSummary, memberWeek, missionWeek, programOf, PROGRAM_WEEKS, taskAction, weekInfo, weekMark, weekRange } from '../../domain/program';
-import { deliverableOf, getUser, statusOf } from '../../domain/queries';
+import { deliverableOf, nameOf, statusOf } from '../../domain/queries';
 import { STATUS_LABEL } from '../../domain/status';
 import { formatDateOnly, formatDueColumn, formatList } from '../../domain/time';
 import type { Mission } from '../../domain/types';
@@ -202,7 +202,7 @@ function LeaderMissionBlock({ mission, now }: { mission: Mission; now: string })
                   const st = statusOf(data, mission.id, id);
                   const d = deliverableOf(data, mission.id, id);
                   const v = d && data.versions.find((x) => x.id === d.latestVersionId);
-                  const name = getUser(data, id)?.name ?? '';
+                  const name = nameOf(data, id);
                   return (
                     <tr key={id}>
                       <th scope="row">{name}</th>

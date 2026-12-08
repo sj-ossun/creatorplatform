@@ -1,8 +1,8 @@
-import { isActiveAccount } from '../../domain/accounts';
+import { accountLabel, isActiveAccount } from '../../domain/accounts';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import emblem from '../../assets/brand/th-emblem.png';
 import { getCrew } from '../../domain/queries';
-import { ROLE_LABEL, type User, type AppData } from '../../domain/types';
+import { type User, type AppData } from '../../domain/types';
 import { useDismiss } from '../../hooks/useDismiss';
 import { unreadCount } from '../../domain/inbox';
 import { useStore } from '../../state/AppStore';
@@ -134,7 +134,7 @@ export function TopNav() {
             <div className={styles.account}>
               <p className={styles.who} data-testid="current-account">
                 <span className={styles.name}>
-                  {session.name} · {isActiveAccount(session) ? ROLE_LABEL[session.role] : '승인 대기'}
+                  {session.name} · {accountLabel(session)}
                 </span>
                 <span className={styles.scope}>{scopeOf(data, session)}</span>
               </p>

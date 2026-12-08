@@ -19,7 +19,8 @@ export const NUDGE_ERR = {
 
 /** 마감 전이고 아직 첫 제출이 없는 대상자 */
 export function pendingTargets(data: AppData, mission: Mission): ID[] {
-  return mission.targetIds.filter((id) => statusOf(data, mission.id, id) === 'not_submitted');
+  // 활동 종료된 사람은 미제출 목록에서 빠진다 (2026-12-08 견본 16)
+  return mission.targetIds.filter((id) => statusOf(data, mission.id, id) === 'not_submitted' && getUser(data, id)?.status !== 'ended');
 }
 
 export function isDueSoon(mission: Mission, now: Instant): boolean {

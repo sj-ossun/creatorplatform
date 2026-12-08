@@ -110,12 +110,15 @@
 .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-strong); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cases3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .cases3[data-n='1'] { grid-template-columns: minmax(0, 720px); }
-.cases3[data-n='1'] .case3 { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
-.cases3[data-n='1'] .caseArt { aspect-ratio: auto; height: 100%; }
+.cases3[data-n='1'] .case3 { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; }
+.cases3[data-n='1'] .caseThumb { align-self: stretch; }
 .cases3[data-n='1'] .caseBody { justify-content: center; }
 .case3 { border: 1px solid var(--line-warm); border-radius: var(--radius-panel); overflow: hidden; background: var(--white); display: flex; flex-direction: column; min-width: 0; }
 .caseArt { aspect-ratio: 4 / 3; background: var(--warm-2); }
 .caseArt :global(svg) { display: block; width: 100%; height: 100%; }
+/* 2026-12-08 견본 17: 우수 사례 썸네일은 가로 16:9 틀 하나 */
+.caseThumb { display: flex; align-items: center; background: #1E1E1E; min-width: 0; }
+.caseThumb > * { width: 100%; }
 .caseBody { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .caseBody h3 { font-size: 17px; font-weight: 720; line-height: 1.45; }
 .demoFlag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 4px; background: var(--status-not_submitted-bg); color: var(--status-not_submitted-fg); font-size: 12px; font-weight: 700; align-self: flex-start; }
@@ -150,8 +153,7 @@
   .tile:last-child .obj { inset: 10px 10px 10px 50%; }
   .section { margin: 40px 0; border-radius: 24px; padding: 24px 18px 28px; }
   .plain { padding-inline: 0; }
-  .case3, .cases3[data-n='1'] .case3 { display: grid; grid-template-columns: 112px minmax(0, 1fr); }
-  .caseArt { aspect-ratio: auto; height: 100%; }
+  .case3, .cases3[data-n='1'] .case3 { display: flex; flex-direction: column; }
   .caseBody { padding: 14px 16px; }
   .finale { margin: 40px 0 8px; border-radius: 24px; }
   .finaleBtn { width: 100%; }

@@ -32,3 +32,4 @@
 .rowDate { font-size: 14px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .rowAuthor { font-weight: 600; color: var(--text-strong); }
 .rowSep { display: inline-block; width: 1px; height: 12px; margin: 0 10px; vertical-align: middle; background: var(--border-strong); }
+.edited { font-size: 13px; font-weight: 400; color: var(--text-muted); }

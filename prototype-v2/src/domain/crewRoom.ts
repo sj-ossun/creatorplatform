@@ -270,6 +270,8 @@ export function leaderTodo(data: AppData, crewId: ID, now: Instant): LeaderTodo 
   for (const mission of missionsOfCrew(data, crewId)) {
     for (const memberId of mission.targetIds) {
       const status = statusOf(data, mission.id, memberId);
+      // 2026-12-08 견본 16: 활동 종료된 사람은 크루장 처리할 일·미제출에서 빠진다(완료 기록은 남는다)
+      if (status !== 'completed' && getUser(data, memberId)?.status === 'ended') continue;
       if (status === 'pending_review') {
         const d = data.deliverables.find((x) => x.missionId === mission.id && x.memberId === memberId);
         const v = d && data.versions.find((x) => x.id === d.latestVersionId);

@@ -15,11 +15,9 @@ import { leaderReviewTodo, memberTodo } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import type { Route } from '../../state/routes';
 import { Landing } from './Landing';
-import { LP_ART } from './landingArt';
-import { SubmissionCover } from '../../components/SubmissionCover/SubmissionCover';
+import { ShowcaseThumb } from '../showcase/ShowcaseThumb';
 import { Tag } from '../../components/Tag/Tag';
 import { crewProfile } from '../../domain/crewProfile';
-import { parseYouTube } from '../../domain/linkCover';
 import { showcaseViews } from '../../domain/showcase';
 import { accountStatus, hasUnseenApproval, pendingSignups } from '../../domain/accounts';
 import { withRo } from '../../domain/korean';
@@ -44,9 +42,11 @@ export function HomePage() {
  * [승인됐는지 다시 확인]은 저장된 데이터를 다시 읽는다. 승인되면 바로 홈으로 바뀐다.
  */
 function WaitingHome({ user }: { user: User }) {
-  const { reloadData } = useStore();
+  const { data, reloadData } = useStore();
   const [checked, setChecked] = useState(false);
   const rejected = accountStatus(user) === 'rejected';
+  // 2026-12-08 견본 16: 활동 종료된 계정은 안내만 본다(메뉴·알림·예전 기록 보기 없음)
+  const ended = accountStatus(user) === 'ended';
   return (
     <div className={styles.waitWrap}>
       <div className={styles.waitBack} aria-hidden="true">
@@ -58,7 +58,15 @@ function WaitingHome({ user }: { user: User }) {
         <div className={styles.waitBlock} />
       </div>
       <section className={styles.waitCard} aria-labelledby="wait-title">
-        {rejected ? (
+        {ended ? (
+          <>
+            <p className={styles.waitEyebrow}>{getCrew(data, user.crewId)?.name} 크루</p>
+            <h1 id="wait-title" className={styles.waitTitle}>
+              활동이 종료됐어요
+            </h1>
+            <p className={styles.muted}>다시 참여하고 싶다면 운영팀에 문의해 주세요.</p>
+          </>
+        ) : rejected ? (
           <>
             <h1 id="wait-title" className={styles.waitTitle}>
               이용할 수 없는 계정이에요
@@ -645,18 +653,15 @@ function ShowcaseTiles() {
         <Tag variant="sim">시연용 가상 사례</Tag>
       </p>
       <ul className={styles.caseTiles} aria-label="우수 사례">
-        {views.map((v, i) => {
+        {views.map((v) => {
           const category = crewProfile(v.crew).category;
           const title = v.showcase.headline ?? v.mission.title;
-          const m = v.metric;
           return (
             <li key={v.showcase.id} className={styles.caseTile}>
               <button type="button" className={styles.caseBtn} onClick={() => void navigate({ screen: 'showcases', showcaseId: v.showcase.id })} aria-label={`${v.creator.name} 우수 사례: ${title}`}>
-                {parseYouTube(v.post.url) ? (
-                  <SubmissionCover content={v.post.url} format="link" category={category} />
-                ) : (
-                  <span className={styles.caseArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: LP_ART.cases[i % LP_ART.cases.length] }} />
-                )}
+                <span className={styles.caseThumb}>
+                  <ShowcaseThumb view={v} />
+                </span>
                 <span className={styles.caseBody}>
                   <span className={styles.caseTop}>
                     {category && <span className={styles.caseCat}>{category}</span>}
@@ -665,7 +670,6 @@ function ShowcaseTiles() {
                     </span>
                   </span>
                   <span className={styles.caseTitle}>{title}</span>
-                  <span className={styles.muted}>{m.kind === 'views' ? <>조회수 <span className="num">{formatCount(m.latest.views!)}</span></> : '조회수 확인 전'}</span>
                 </span>
               </button>
             </li>

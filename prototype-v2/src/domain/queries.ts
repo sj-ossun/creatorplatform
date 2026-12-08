@@ -15,6 +15,13 @@ export function getUser(data: AppData, id: ID): User | undefined {
   return data.users.find((u) => u.id === id);
 }
 
+/** 글·댓글·제출 기록에 보이는 이름. 활동 종료된 사람은 기록이 남고 이름 옆에 '(활동 종료)' (2026-12-08 견본 16) */
+export function nameOf(data: AppData, id: ID): string {
+  const u = getUser(data, id);
+  if (!u) return '';
+  return u.status === 'ended' ? `${u.name} (활동 종료)` : u.name;
+}
+
 export function getCrew(data: AppData, id: ID | null): Crew | undefined {
   return id ? data.crews.find((c) => c.id === id) : undefined;
 }

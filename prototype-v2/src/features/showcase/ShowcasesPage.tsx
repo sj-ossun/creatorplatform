@@ -17,7 +17,7 @@ export function ShowcasesPage({ focusId }: { focusId?: string }) {
     <div className={ps.screen}>
       <PageHeader
         title="우수 사례"
-        help="크루장·관리자가 검토를 마친 결과물 중에서 고르고, 크리에이터가 공개에 동의한 사례예요. 모든 크루가 볼 수 있어요. 조회수는 크리에이터가 직접 확인해 입력한 값이에요."
+        help="크루장·관리자가 검토를 마친 결과물 중에서 고르고, 크리에이터가 공개에 동의한 사례예요. 모든 크루가 볼 수 있어요. 썸네일을 누르면 제출한 영상이 새 창으로 열려요."
       />
       {views.length === 0 ? (
         <div className={ps.panel}>

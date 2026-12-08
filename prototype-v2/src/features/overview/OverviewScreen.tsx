@@ -21,7 +21,6 @@ import { AccountsPanel } from './AccountsPanel';
 import { AdminDashboard } from '../performance/AdminDashboard';
 import { AdminOffers } from '../offers/AdminOffers';
 import { AdminNotices } from './AdminNotices';
-import { CrewProfileEditor } from './CrewProfileEditor';
 import styles from './Overview.module.css';
 
 export const EMPTY_FILTER: OverviewFilter = { crewId: '', from: '', to: '', missionId: '' };
@@ -130,7 +129,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
       {route.view === 'dashboard' && SHOW_PERFORMANCE ? (
         <AdminDashboard />
       ) : route.view === 'accounts' ? (
-        <AccountsPanel presetCrewId={route.presetCrewId} />
+        <AccountsPanel presetCrewId={route.presetCrewId} crewId={route.crewId} />
       ) : route.view === 'notices' ? (
         <AdminNotices />
       ) : route.view === 'offers' ? (
@@ -282,7 +281,7 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
                 title: crew.name,
                 openLabel: `${crew.name} 구성원 보기`,
                 onOpen: () => void navigate({ screen: 'overview', filter: f, crewId: crew.id }),
-                sub: `크루장 ${getUser(data, crew.leaderId)?.name} · 크루원 ${crewMembers(data, crew.id).length}명 · 미션 ${cs.missions}개`,
+                sub: `${getUser(data, crew.leaderId) ? `크루장 ${getUser(data, crew.leaderId)!.name}` : '크루장 미정'} · 크루원 ${crewMembers(data, crew.id).length}명 · 미션 ${cs.missions}개`,
                 emphasize: late > 0 ? { pending_review: `2일 넘게 기다린 제출 ${late}건 포함` } : undefined,
                 selected: isSel,
                 actionLabel: '구성원 보기',
@@ -316,8 +315,8 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           <div className={ps.pageHead}>
             <p className={ps.muted}>개수 기준: {scopeLabel(data, { ...f, crewId: selected.id }, !periodError)}</p>
             <div className={ps.actions}>
-              <Button size="sm" onClick={() => void navigate({ screen: 'overview', view: 'accounts', presetCrewId: selected.id })}>
-                등록
+              <Button size="sm" onClick={() => void navigate({ screen: 'overview', view: 'accounts', crewId: selected.id, presetCrewId: selected.id })}>
+                구성원 등록
               </Button>
               <Button size="sm" onClick={() => void navigate({ screen: 'qna', crewId: selected.id })}>
                 이 크루 Q&A게시판 보기 (읽기 전용)
@@ -325,7 +324,12 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
             </div>
           </div>
           <CrewMembers crewId={selected.id} route={route} filter={filter} />
-          <CrewProfileEditor key={selected.id} crewId={selected.id} />
+          {/* 2026-12-08 견본 16: 크루 정보 수정은 크루 관리 › 크루 상세로 옮겼다 */}
+          <p className={ps.muted}>
+            <button type="button" className={styles.linkBtn} onClick={() => void navigate({ screen: 'overview', view: 'accounts', crewId: selected.id })}>
+              크루 정보는 크루 관리에서
+            </button>
+          </p>
         </section>
       )}
       </div>

@@ -8,7 +8,7 @@
  * 크루 안 글(공지·자유·Q&A)과 비공개 질문·피드백은 섞지 않는다.
  */
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
-import { getUser } from './queries';
+import { getUser, nameOf } from './queries';
 import type { AppData, GlobalComment, GlobalPost, Hidden, ID, Instant, ReportReason, User } from './types';
 
 export const BOARD_TITLE_MAX = 60;
@@ -188,5 +188,5 @@ export function authorLabel(data: AppData, userId: ID): string {
   if (!u) return '';
   if (u.role === 'admin') return `${u.name} · 운영팀`;
   const crew = data.crews.find((c) => c.id === u.crewId);
-  return `${u.name} · ${crew ? `${crew.name}` : ''}${u.role === 'leader' ? ' 크루장' : ''}`;
+  return `${nameOf(data, userId)} · ${crew ? `${crew.name}` : ''}${u.role === 'leader' ? ' 크루장' : ''}`;
 }

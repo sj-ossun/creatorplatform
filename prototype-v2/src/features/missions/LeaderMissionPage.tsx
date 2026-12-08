@@ -5,8 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { StatusNumbers } from '../../components/Distribution/Distribution';
 import { NudgeBox } from './NudgeBox';
 import { StatusChip } from '../../components/StatusChip/StatusChip';
-import { deliverableOf, getMission, getUser, statusOf } from '../../domain/queries';
-import { postOf } from '../../domain/performance';
+import { deliverableOf, getMission, getUser, statusOf, nameOf } from '../../domain/queries';
 import { ShowcaseControl } from '../showcase/ShowcaseControl';
 import { FORMAT_LABEL } from '../../domain/views';
 import { formatDetail } from '../../domain/time';
@@ -72,7 +71,7 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
         <ul className={ps.targetList} aria-label="대상자별 상태">
           {mission.targetIds.map((id) => (
             <li key={id}>
-              <span className={ps.targetName}>{getUser(data, id)?.name}</span>
+              <span className={ps.targetName}>{nameOf(data, id)}</span>
               <StatusChip status={statusOf(data, mission.id, id)} />
             </li>
           ))}
@@ -82,7 +81,7 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
       <NudgeBox mission={mission} />
 
       {(() => {
-        // 우수 사례 지정 (4.5단계): 검토 완료된 결과물만. 게시 기록이 있어야 소개할 수 있다
+        // 우수 사례 지정 (4.5단계): 검토 완료된 결과물이면 소개할 수 있다 (2026-12-08 견본 17: 게시 기록은 필요 없다)
         const done = mission.targetIds
           .map((id) => ({ member: getUser(data, id)!, deliverable: deliverableOf(data, mission.id, id) }))
           .filter((x) => x.member && x.deliverable?.status === 'completed');
@@ -92,16 +91,12 @@ export function LeaderMissionPage({ missionId }: { missionId: string }) {
             <h2 className={ps.sectionTitle} id="showcase-pick-title">
               우수 사례 소개
             </h2>
-            <p className={ps.muted}>검토를 마치고 게시 기록이 있는 결과물을 홈의 우수 사례로 소개할 수 있어요.</p>
+            <p className={ps.muted}>검토를 마친 결과물을 홈의 우수 사례로 소개할 수 있어요. 크리에이터가 동의하면 공개돼요.</p>
             <ul className={ps.targetList} aria-label="소개할 수 있는 결과물">
               {done.map(({ member, deliverable }) => (
                 <li key={member.id} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                   <span className={ps.targetName}>{member.name}</span>
-                  {postOf(data, deliverable!.id) ? (
-                    <ShowcaseControl deliverable={deliverable!} name={member.name} />
-                  ) : (
-                    <span className={ps.muted}>아직 게시 기록이 없어요.</span>
-                  )}
+                  <ShowcaseControl deliverable={deliverable!} name={member.name} />
                 </li>
               ))}
             </ul>

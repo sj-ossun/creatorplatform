@@ -25,6 +25,8 @@ export function ResponsePill({ offer, rec, now, admin = false, data }: { offer: 
   const h = data ? leaderHandling(data, rec) : null;
   if (h === 'recommended') return <span className={styles.pill} data-r="accepted">추천함</span>;
   if (h === 'forwarded') return <span className={styles.pill} data-r="accepted">전달함</span>;
+  // 2026-12-08 견본 16: 응답 전에 활동 종료된 사람은 '활동 종료'로 닫힌다
+  if (data && rec.response === 'pending' && data.users.find((u) => u.id === rec.userId)?.status === 'ended') return <span className={styles.pill} data-r="cancelled">활동 종료</span>;
   if (admin && isStale(rec, offer, now, data)) return <span className={styles.pill} data-r="stale">응답 없음</span>;
   return <span className={styles.pill} data-r="pending">응답 대기</span>;
 }

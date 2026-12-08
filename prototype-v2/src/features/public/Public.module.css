@@ -344,3 +344,4 @@
 .consentSub { display: block; font-size: 13px; color: var(--text-muted); }
 .docBtn { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
 .docNote { flex-basis: 100%; margin: 0; padding: var(--space-2) var(--space-3); border-radius: 8px; background: var(--bg-subtle); font-size: 13px; color: var(--text-muted); }
+.gText .gRole { font-weight: 400; color: var(--text-muted); font-size: 13px; }

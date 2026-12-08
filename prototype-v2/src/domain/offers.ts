@@ -306,6 +306,7 @@ export function isStale(rec: OfferRecipient, offer: Offer, now: Instant, data?: 
   if (data) {
     const h = leaderHandling(data, rec);
     if (h === 'recommended' || h === 'forwarded') return false;
+    if (getUser(data, rec.userId)?.status === 'ended') return false;
   }
   return rec.response === 'pending' && !offer.cancelledAt && now >= staleSince(rec, offer);
 }

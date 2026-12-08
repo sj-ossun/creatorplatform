@@ -30,7 +30,7 @@ import {
   type Board,
   type CommunityPostInput,
 } from '../../domain/community';
-import { getCrew, getUser } from '../../domain/queries';
+import { getCrew, getUser, nameOf } from '../../domain/queries';
 import { adminNoticesForCrew } from '../../domain/adminNotices';
 import { excerpt } from '../../domain/board';
 import { NoticeTag } from '../../components/NoticeTag/NoticeTag';
@@ -203,10 +203,10 @@ export function CommunityScreen({ crewId, board = 'community' }: { crewId: strin
                       // 자유게시판: 본문 앞부분 + … (사용자 확정)
                       <span className={styles.rowMeta}>
                         <span className={styles.excerpt}>{excerpt(p.body)}</span>
-                        <PostMeta name={getUser(data, p.authorId)?.name ?? ''} at={p.createdAt} edited={p.updatedAt} comments={count} />
+                        <PostMeta name={nameOf(data, p.authorId)} at={p.createdAt} edited={p.updatedAt} comments={count} />
                       </span>
                     ) : (
-                      <PostMeta name={getUser(data, p.authorId)?.name ?? ''} at={p.createdAt} edited={p.updatedAt} comments={count} />
+                      <PostMeta name={nameOf(data, p.authorId)} at={p.createdAt} edited={p.updatedAt} comments={count} />
                     )
                   }
                 />

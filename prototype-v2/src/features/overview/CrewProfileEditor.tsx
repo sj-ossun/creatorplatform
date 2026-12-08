@@ -11,7 +11,10 @@ import { roomSummary } from '../../domain/crewRoom';
 import { formatDateOnly } from '../../domain/time';
 import styles from './CrewProfileEditor.module.css';
 
-/** 크루 정보: 이름·카테고리·소개·키워드 + 크루방 소개 상자 미리보기 (6-C·2026-12-07 사용자 결정: 담당 관리자만 고친다, 견본 12 안 B) */
+/**
+ * 크루 정보: 이름·카테고리·소개·키워드 + 크루방 소개 상자 미리보기 (6-C·2026-12-07 사용자 결정: 담당 관리자만 고친다, 견본 12 안 B).
+ * 2026-12-08 견본 16: 크루 현황에서 크루 관리 › 크루 상세로 옮겼다. 버튼 이름은 [정보 수정].
+ */
 export function CrewProfileEditor({ crewId }: { crewId: string }) {
   const { data, user, execute, busy } = useStore();
   const [now] = useState(() => new Date().toISOString());
@@ -43,13 +46,13 @@ export function CrewProfileEditor({ crewId }: { crewId: string }) {
               setOpen(true);
             }}
           >
-            정보 고치기
+            정보 수정
           </Button>
         </div>
         <dl className={styles.facts}>
           <dt>크루 이름</dt><dd>{crew.name} <span className={ps.muted}>· 크루방 큰 제목 ‘{crew.name} 크루방’</span></dd>
           <dt>카테고리</dt><dd>{profile.category ?? '없음'}</dd>
-          <dt>크루장</dt><dd>{getUser(data, crew.leaderId)?.name} <span className={ps.muted}>· 바꾸기는 크루 관리에서(다음 단계)</span></dd>
+          <dt>크루장</dt><dd>{getUser(data, crew.leaderId)?.name ?? '크루장 미정'} <span className={ps.muted}>· 크루장 바꾸기는 다음 단계</span></dd>
           <dt>소개</dt><dd>{profile.intro ?? '소개가 없어요.'}</dd>
           <dt>키워드</dt><dd>{profile.keywords.length ? profile.keywords.map((k) => `#${k}`).join(' ') : '없음'}</dd>
         </dl>

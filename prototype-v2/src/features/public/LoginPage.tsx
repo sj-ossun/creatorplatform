@@ -7,6 +7,7 @@ import {
   completeSignup,
   googleBadge,
   googleSignIn,
+  accountLabel,
   isActiveAccount,
   userByEmail,
   type GoogleBadge,
@@ -70,7 +71,7 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
         {route.reason && <p className={styles.notice}>{REASON_TEXT[route.reason]}</p>}
         {session && (
           <p className={styles.small}>
-            지금 계정: {session.name} · {isActiveAccount(session) ? ROLE_LABEL[session.role] : '승인 대기'}
+            지금 계정: {session.name} · {accountLabel(session)}
           </p>
         )}
         <div className={styles.googleBlock}>
@@ -88,7 +89,14 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
   );
 }
 
-const BADGE_LABEL: Record<GoogleBadge, string> = { joined: '가입됨', registered: '바로 입장', pending: '승인 대기', rejected: '거절됨' };
+const BADGE_LABEL: Record<GoogleBadge, string> = { joined: '가입됨', registered: '바로 입장', pending: '승인 대기', rejected: '거절됨', ended: '활동 종료' };
+const BADGE_ORDER: GoogleBadge[] = ['joined', 'registered', 'pending', 'rejected', 'ended'];
+/**
+ * 2026-12-08 사용자 확정: 구글 창은 민지(크루원)·지훈(크루장)·서연(관리자)만 보인다. 나머지 예시 크루원·크루장은
+ * 데이터에는 그대로 있고(관리자·크루장 화면은 그대로) 접힌 '시연용 빠른 로그인'이나 아래 칸에 이메일로 들어갈 수 있다.
+ * 활동 중이 아닌 계정(승인 대기·거절·활동 종료)과 시연 중 새로 가입한 계정은 그대로 보인다.
+ */
+const CHOOSER_HIDDEN = new Set(['user-junho', 'user-haneul', 'user-sora', 'user-yuna', 'user-yujin']);
 
 /** 시연용 구글 계정 고르기 (진짜 구글 창이 아니다). 계정 옆 표로 누르면 어디로 가는지 알려 준다 */
 function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void; onFinish: (email: string, crewName?: string) => void; onRejected: () => void }) {
@@ -100,11 +108,11 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
   useEffect(() => {
     boxRef.current?.querySelector<HTMLElement>('button')?.focus();
   }, []);
-  const accounts: { email: string; name: string; badge: GoogleBadge }[] = [
+  const accounts: { email: string; name: string; badge: GoogleBadge; role?: string }[] = [
     ...data.users
-      .filter((u) => u.email)
-      .map((u) => ({ email: u.email!, name: u.name, badge: googleBadge(data, u.email!)! }))
-      .sort((a, b) => ['joined', 'registered', 'pending', 'rejected'].indexOf(a.badge) - ['joined', 'registered', 'pending', 'rejected'].indexOf(b.badge)),
+      .filter((u) => u.email && !(CHOOSER_HIDDEN.has(u.id) && isActiveAccount(u)))
+      .map((u) => ({ email: u.email!, name: u.name, badge: googleBadge(data, u.email!)!, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined }))
+      .sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge)),
     ...activeRegistrations(data)
       .filter((r) => !userByEmail(data, r.email))
       .map((r) => ({ email: r.email, name: r.email, badge: 'registered' as const })),
@@ -149,7 +157,10 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
                   {a.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span className={styles.gText}>
-                  <b>{a.name}</b>
+                  <b>
+                    {a.name}
+                    {a.role && <span className={styles.gRole}> {a.role}</span>}
+                  </b>
                   <span>{a.email} (예시)</span>
                 </span>
                 <span className={styles.gBadge} data-b={a.badge}>
@@ -167,7 +178,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
             pick(email);
           }}
         >
-          <Field label="다른 계정으로 가입해 보기" error={error ?? undefined} help="처음 보는 이메일은 가입 마무리 → 승인 대기로 가요.">
+          <Field label="가입하기" error={error ?? undefined} help="처음 보는 이메일은 가입 마무리 → 승인 대기로 가요.">
             {(p) => <input {...p} type="email" value={email} placeholder="예: new.creator@gmail.com" onChange={(e) => { setEmail(e.target.value); setError(null); }} />}
           </Field>
           <div className={styles.loginActions}>
@@ -286,6 +297,8 @@ function Rejected({ onBack }: { onBack: () => void }) {
   );
 }
 
+const QUICK_HIDDEN = new Set(['user-junho', 'user-yuna', 'user-yujin']);
+
 /** 시연용 빠른 로그인 (접힘): 지금까지의 역할 → 시연 계정 고르기. 가입·승인된 계정만 */
 function QuickLogin({ route }: { route: Extract<Route, { screen: 'login' }> }) {
   const { data, login, navigate, clearPending } = useStore();
@@ -293,7 +306,8 @@ function QuickLogin({ route }: { route: Extract<Route, { screen: 'login' }> }) {
   const [accountId, setAccountId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
-  const accounts = data.users.filter((u) => u.role === role && accountStatus(u) === 'active');
+  // 2026-12-08 사용자 확정: 빠른 로그인은 5개(민지·하늘·소라·지훈·서연). 준호·유나·유진은 데이터에만 있다
+  const accounts = data.users.filter((u) => u.role === role && accountStatus(u) === 'active' && !QUICK_HIDDEN.has(u.id));
   const selected = accounts.find((u) => u.id === accountId) ?? null;
 
   useEffect(() => {

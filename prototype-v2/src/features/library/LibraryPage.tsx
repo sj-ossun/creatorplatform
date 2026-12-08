@@ -17,8 +17,8 @@ import { ListRow, RowList } from '../../components/ListRow/ListRow';
 /**
  * 크루 자료실 (사용자 확정 견본 2026-11-23).
  *   목록: 제목 · 형식 · 크기 · 주차 · 올린 날·사람 → 누르면 자료 보기
- *   자료 보기: 설명 · 파일(PDF·이미지는 미리보기 자리) · 이전 판. 크루장·담당 운영팀은 수정 · 삭제
- *   올리기·수정: 제목 · 설명 · 파일(최대 3개, 더 많으면 ZIP) 또는 링크. 파일이 바뀌면 새 판
+ *   자료 보기: 설명 · 파일(PDF·이미지는 미리보기 자리) · 이전 파일. 크루장·담당 운영팀은 수정 · 삭제
+ *   올리기·수정: 제목 · 설명 · 파일(최대 3개, 더 많으면 ZIP) 또는 링크. 파일이 바뀌면 지금 파일은 '이전 파일'에 남는다 (2026-12-08 견본 17: 바꾸기 버튼 없음, 목록엔 '(수정됨)')
  * 시연용: 파일은 이름·크기만 기록한다 (실제 파일·내려받기 없음).
  */
 export function LibraryPage({ crewId, week, writing, materialId, editing }: { crewId: string; week?: number | 'common'; writing?: boolean; materialId?: string; editing?: boolean }) {
@@ -75,7 +75,7 @@ export function LibraryPage({ crewId, week, writing, materialId, editing }: { cr
                     indentMeta={false}
                     title={
                       <>
-                        {m.title} {m.previous?.length ? <FileTag strong>새 판</FileTag> : null}
+                        {m.title} {m.previous?.length || m.updatedAt ? <span className={styles.edited}>(수정됨)</span> : null}
                       </>
                     }
                     trailing={
@@ -172,14 +172,14 @@ function MaterialDetail({ material: m, manage }: { material: Material; manage: b
       {m.previous && m.previous.length > 0 && (
         <section className={styles.panel} aria-labelledby="prev-title">
           <h2 className={ps.sectionTitle} id="prev-title">
-            이전 판
+            이전 파일
           </h2>
           <ol className={styles.versions}>
-            {[...m.previous].reverse().map((p, i) => {
+            {[...m.previous].reverse().map((p) => {
               const pf = p.files ?? (p.file ? [p.file] : []);
               return (
                 <li key={p.createdAt}>
-                  {m.previous!.length - i}번째 판 · {formatList(p.createdAt)} · {getUser(data, p.authorId)?.name} · {pf.length ? pf.map((f) => `${f.name} (${formatSize(f.size)})`).join(', ') : p.url}
+                  {formatList(p.createdAt)} 올린 파일 · {getUser(data, p.authorId)?.name} · {pf.length ? pf.map((f) => `${f.name} (${formatSize(f.size)})`).join(', ') : p.url}
                 </li>
               );
             })}
@@ -190,7 +190,7 @@ function MaterialDetail({ material: m, manage }: { material: Material; manage: b
   );
 }
 
-/** 자료 올리기·수정 (파일 최대 3개, 더 많으면 ZIP). 수정에서는 파일마다 바꾸기·삭제, 자리가 있으면 더하기 */
+/** 자료 올리기·수정 (파일 최대 3개, 더 많으면 ZIP). 수정에서는 파일마다 삭제, 자리가 있으면 더하기 */
 function MaterialForm({ crewId, material, onClose }: { crewId: string; material?: Material; onClose: () => void }) {
   const { user, execute, busy, setDirty } = useStore();
   const editing = !!material;
@@ -198,12 +198,11 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
   const [title, setTitle] = useState(material?.title ?? '');
   const [description, setDescription] = useState(material?.description ?? '');
   const [mode, setMode] = useState<'file' | 'link'>(material && !original.length && material.url ? 'link' : 'file');
-  const [files, setFiles] = useState<{ file: SubmittedFile; replaced?: SubmittedFile; checking: boolean }[]>(() => original.map((file) => ({ file, checking: false })));
+  const [files, setFiles] = useState<{ file: SubmittedFile; checking: boolean }[]>(() => original.map((file) => ({ file, checking: false })));
   const [url, setUrl] = useState(material?.url ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [fileMsg, setFileMsg] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const replaceIdx = useRef<number | null>(null);
   const dirtyKey = `library-form-${material?.id ?? crewId}`;
   useDirty(dirtyKey, title !== (material?.title ?? '') || description !== (material?.description ?? '') || files.length !== original.length || files.some((f, i) => !original[i] || !sameFile(f.file, original[i])) || url !== (material?.url ?? ''), '작성하던 자료 내용은 사라져요.');
 
@@ -211,8 +210,6 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
     if (!list) return;
     let next = [...files];
     let msg: string | null = null;
-    const at = replaceIdx.current;
-    replaceIdx.current = null;
     for (const f of Array.from(list)) {
       const err = checkFile(f, MAX_MATERIAL_FILE_SIZE);
       if (err) {
@@ -220,19 +217,13 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
         continue;
       }
       const sf = toSubmittedFile(f);
-      if (at !== null) {
-        const old = next[at];
-        next[at] = { file: sf, replaced: old.replaced ?? old.file, checking: true };
-      } else {
-        if (next.length >= MAX_MATERIAL_FILES) {
-          msg = `‘${f.name}’은 올리지 않았어요. ${MATERIAL_ERR.tooMany}`;
-          break;
-        }
-        next = [...next, { file: sf, checking: true }];
+      if (next.length >= MAX_MATERIAL_FILES) {
+        msg = `‘${f.name}’은 올리지 않았어요. ${MATERIAL_ERR.tooMany}`;
+        break;
       }
+      next = [...next, { file: sf, checking: true }];
       window.setTimeout(() => setFiles((cur) => cur.map((x) => (sameFile(x.file, sf) ? { ...x, checking: false } : x))), 700);
       if (!title.trim() && !editing) setTitle(f.name.replace(/\.[^.]+$/, ''));
-      if (at !== null) break;
     }
     setFiles(next);
     setFileMsg(msg);
@@ -247,7 +238,7 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
     const input = { title, description, week: material ? material.week : null, ...(mode === 'file' ? { files: files.map((f) => f.file) } : { url }) };
     const now = new Date().toISOString();
     const out = material
-      ? await execute((d) => updateMaterial(d, user.id, material.id, input, now), (m) => (m.previous && m.previous.length > (material.previous?.length ?? 0) ? '파일이 바뀌어 새 판으로 저장했어요.' : '자료를 수정했어요.'))
+      ? await execute((d) => updateMaterial(d, user.id, material.id, input, now), (m) => (m.previous && m.previous.length > (material.previous?.length ?? 0) ? '자료를 수정했어요. 바뀌기 전 파일은 ‘이전 파일’에 남아요.' : '자료를 수정했어요.'))
       : await execute((d) => addMaterial(d, user.id, { crewId, ...input }, now), () => '자료를 올렸어요.');
     if (out.status === 'invalid') setErrors(out.errors);
     else if (out.status === 'saved') {
@@ -284,41 +275,15 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
           {files.length > 0 && (
             <FileList
               label={`올린 파일 ${files.length}개`}
-              rows={files.map(({ file, replaced, checking }, i) => ({
+              rows={files.map(({ file, checking }, i) => ({
                 key: `${file.name}-${file.size}-${i}`,
                 file,
-                tag: editing && (replaced || !original.some((o) => sameFile(o, file))) ? <FileTag strong>{replaced ? '바뀜' : '새 파일'}</FileTag> : undefined,
-                note: (
-                  <>
-                    {checking ? <span className={styles.checking}>안전 검사 중…</span> : <span className={styles.checked}>검사 끝</span>}
-                    {replaced ? ` · 이전: ${replaced.name}` : ''}
-                  </>
-                ),
+                tag: editing && !original.some((o) => sameFile(o, file)) ? <FileTag strong>새 파일</FileTag> : undefined,
+                note: checking ? <span className={styles.checking}>안전 검사 중…</span> : <span className={styles.checked}>검사 끝</span>,
                 action: (
-                  <>
-                    {editing && (
-                      <Button
-                        size="sm"
-                        variant="quiet"
-                        onClick={() => {
-                          replaceIdx.current = i;
-                          inputRef.current?.click();
-                        }}
-                        aria-label={`${file.name} 다른 파일로 바꾸기`}
-                      >
-                        바꾸기
-                      </Button>
-                    )}
-                    {replaced ? (
-                      <Button size="sm" variant="quiet" onClick={() => setFiles((cur) => cur.map((x, k) => (k === i ? { file: replaced, checking: false } : x)))} aria-label={`${file.name} 되돌리기`}>
-                        되돌리기
-                      </Button>
-                    ) : (
-                      <Button size="sm" variant="quiet" onClick={() => setFiles((cur) => cur.filter((_, k) => k !== i))} aria-label={`${file.name} 삭제`}>
-                        삭제
-                      </Button>
-                    )}
-                  </>
+                  <Button size="sm" variant="quiet" onClick={() => setFiles((cur) => cur.filter((_, k) => k !== i))} aria-label={`${file.name} 삭제`}>
+                    삭제
+                  </Button>
                 ),
               }))}
             />
@@ -327,18 +292,15 @@ function MaterialForm({ crewId, material, onClose }: { crewId: string; material?
           <div className={styles.pick}>
             <Button
               size="sm"
-              onClick={() => {
-                replaceIdx.current = null;
-                inputRef.current?.click();
-              }}
+              onClick={() => inputRef.current?.click()}
               disabled={files.length >= MAX_MATERIAL_FILES}
             >
-              {files.length ? '파일 추가' : '파일 고르기'}
+              {files.length ? '+ 파일 추가' : '파일 고르기'}
             </Button>
             <span className={ps.muted}>{files.length >= MAX_MATERIAL_FILES ? `${MAX_MATERIAL_FILES}개를 모두 올렸어요. 더하려면 하나를 삭제하거나 ZIP으로 묶어 주세요.` : `${files.length} / ${MAX_MATERIAL_FILES}`}</span>
           </div>
-          {editing && fileChanged && <p className={styles.note}>파일이 바뀌었어요. 저장하면 <b>새 판</b>이 되고 지금 판은 ‘이전 판’에 남아요.</p>}
-          {editing && !fileChanged && <p className={ps.muted}>제목·설명·주차만 고치면 판은 그대로예요.</p>}
+          {editing && fileChanged && <p className={styles.note}>파일이 바뀌었어요. 저장하면 지금 파일은 ‘이전 파일’에 남아요.</p>}
+          {editing && !fileChanged && <p className={ps.muted}>파일을 바꾸고 싶으면 [삭제] 뒤 [+ 파일 추가]. 저장하면 지금 파일은 ‘이전 파일’에 남아요.</p>}
         </div>
       ) : (
         <Field label="링크">{(p) => <input {...p} type="url" inputMode="url" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />}</Field>

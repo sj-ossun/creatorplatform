@@ -5,7 +5,7 @@ import type { AppData, ID, Instant, Material, SubmittedFile, User } from './type
 
 /**
  * 크루 자료실 (사용자 확정 견본 2026-11-23): 종류 구분 없이 제목·주차·설명. 크루장·담당 운영팀이 올리고 고치고 지운다.
- * 파일은 한 번에 최대 3개(2026-12-01, 미션 제출과 같은 규칙), 더 많으면 ZIP 하나로. 파일·링크가 바뀌면 새 판(이전 판은 기록), 제목·설명·주차만 고치면 판 그대로.
+ * 파일은 한 번에 최대 3개(2026-12-01, 미션 제출과 같은 규칙), 더 많으면 ZIP 하나로. 파일·링크가 바뀌면 지금 파일을 '이전 파일'로 기록하고, 제목·설명·주차만 고치면 이전 파일은 생기지 않는다(목록엔 둘 다 '(수정됨)').
  */
 export const MATERIAL_TITLE_MAX = 60;
 export const MATERIAL_DESC_MAX = 500;
@@ -99,7 +99,7 @@ export function addMaterial(data: AppData, actorId: ID, input: MaterialInput, no
   return { ok: true, data: { ...data, seq, materials: [...(data.materials ?? []), created] }, value: created };
 }
 
-/** 자료 고치기: 파일·링크가 바뀌면 새 판(이전 판을 남긴다), 제목·설명·주차만 바뀌면 판 그대로 */
+/** 자료 고치기: 파일·링크가 바뀌면 이전 파일을 남기고, 제목·설명·주차만 바뀌면 이전 파일은 생기지 않는다 */
 export function updateMaterial(data: AppData, actorId: ID, materialId: ID, input: Omit<MaterialInput, 'crewId'>, now: Instant): CommandResult<Material> {
   const actor = getUser(data, actorId);
   const m = getMaterial(data, materialId);

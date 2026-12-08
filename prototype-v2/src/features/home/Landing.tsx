@@ -1,10 +1,10 @@
 import { crewProfile } from '../../domain/crewProfile';
 import { crewBrowse } from '../../domain/crewRoom';
 import { showcaseViews } from '../../domain/showcase';
-import { formatCount, formatDay } from '../../domain/time';
 import { FORMAT_LABEL } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import { LP_ART } from './landingArt';
+import { ShowcaseThumb } from '../showcase/ShowcaseThumb';
 import styles from './Landing.module.css';
 
 /**
@@ -250,27 +250,19 @@ export function Landing() {
           <p className={styles.mnote}>아직 공개된 우수 사례가 없어요.</p>
         ) : (
           <div className={styles.cases3} data-n={cases.length}>
-            {cases.map((v, i) => {
+            {cases.map((v) => {
               const cat = crewProfile(v.crew).category;
-              const m = v.metric;
               return (
                 <article key={v.showcase.id} className={styles.case3}>
-                  <Art svg={LP_ART.cases[i % LP_ART.cases.length]} className={styles.caseArt} />
+                  <div className={styles.caseThumb}>
+                    <ShowcaseThumb view={v} />
+                  </div>
                   <div className={styles.caseBody}>
                     <span className={styles.demoFlag}>시연용 가상 사례</span>
                     <p>
                       {cat && <span className={styles.tag}>{cat}</span>} <span className={styles.rowMeta}>{v.crew.name} 크루</span>
                     </p>
                     <h3>{v.showcase.headline ?? v.mission.title}</h3>
-                    <p className={styles.rowMeta}>
-                      {m.kind === 'views' ? (
-                        <>
-                          조회수 <span className="num">{formatCount(m.latest.views!)}</span> · 크리에이터 직접 입력, {formatDay(m.latest.checkedOn)} 확인
-                        </>
-                      ) : (
-                        '조회수 확인 전'
-                      )}
-                    </p>
                   </div>
                 </article>
               );

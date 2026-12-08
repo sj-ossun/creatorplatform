@@ -25,7 +25,8 @@ describe('4.5단계 우수 사례', () => {
     expect(v).toHaveLength(1);
     expect(v[0].creator.name).toBe('준호');
     expect(v[0].author.role).toBe('leader');
-    expect(v[0].metric.kind).toBe('views');
+    expect(v[0].postUrl).toBe('https://youtube.example/shorts/junho-noodle');
+    expect(v[0].showcase.demoCover).toBe('food');
   });
 
   it('완료 + 게시 기록이 있어야 지정, 크루장(자기 크루)·관리자(담당 크루)만, 크루원·다른 크루장은 불가', () => {

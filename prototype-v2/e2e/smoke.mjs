@@ -200,18 +200,20 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: /^(미션 )?등록(하기)?$/ }).last().click();
     await page.waitForTimeout(400);
     check(`${w} 시작 전 미션: 상세 버튼이 '미션 수정'`, (await page.getByRole('button', { name: '미션 수정' }).count()) >= 1);
-    // 자료실: 자료 보기 → 수정(파일 바꾸기) → 새 판
+    // 자료실: 자료 보기 → 수정(바꾸기 버튼 없음: 삭제 뒤 + 파일 추가) → 이전 파일 (2026-12-08 견본 17)
     await crewNav(page).getByRole('button', { name: '자료실' }).click();
     await page.getByRole('button', { name: /3주차 촬영 구도 정리/ }).click();
     check(`${w} 자료 보기: 설명 + 파일 2개 + 수정·삭제`, (await page.getByText('수업에서 본 구도 7가지를 정리했어요', { exact: false }).count()) === 1 && (await page.getByRole('list', { name: '자료 파일' }).getByRole('listitem').count()) === 2 && (await page.getByRole('button', { name: '삭제' }).count()) === 1);
     await page.getByRole('button', { name: '수정', exact: true }).click();
-    await page.getByRole('button', { name: '3주차_촬영구도_정리.pdf 다른 파일로 바꾸기' }).click();
+    check(`${w} 자료 수정: '다른 파일로 바꾸기' 버튼 없음 + 삭제 뒤 추가 안내`, (await page.getByRole('button', { name: /다른 파일로 바꾸기/ }).count()) === 0 && (await page.getByText(/\[삭제\] 뒤 \[\+ 파일 추가\]/).count()) === 1);
+    await page.getByRole('button', { name: '3주차_촬영구도_정리.pdf 삭제' }).click();
     await page.locator('input[type=file]').setInputFiles([{ name: '구도_정리_v3.pdf', mimeType: 'application/pdf', buffer: Buffer.from('demo') }]);
-    check(`${w} 자료 수정: 바뀐 파일 표시 + 새 판 안내`, (await page.getByText('바뀜', { exact: true }).count()) === 1 && (await page.getByText(/저장하면 새 판이 되고/).count()) === 1);
+    check(`${w} 자료 수정: 새 파일 표시 + 이전 파일 안내`, (await page.getByText('새 파일', { exact: true }).count()) === 1 && (await page.getByText('바뀜', { exact: true }).count()) === 0 && (await page.getByText(/지금 파일은 ‘이전 파일’에 남아요/).count()) === 1);
     await page.waitForTimeout(900);
     await page.getByRole('button', { name: '저장', exact: true }).click();
     await page.waitForTimeout(400);
-    check(`${w} 자료 새 판 저장 + 이전 판 기록`, (await page.getByRole('heading', { name: '이전 판' }).count()) === 1 && (await page.getByText('구도_정리_v3.pdf').count()) === 1);
+    check(`${w} 자료 저장 + 이전 파일 기록`, (await page.getByRole('heading', { name: '이전 파일' }).count()) === 1 && (await page.getByText('구도_정리_v3.pdf').count()) === 1);
+    await page.getByRole('button', { name: /자료실/ }).first().click().catch(() => {});
     await logout(page);
 
     // 관리자

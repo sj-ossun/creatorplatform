@@ -36,9 +36,21 @@ export interface User {
   approvalSeenAt?: Instant;
   rejectedAt?: Instant;
   rejectedBy?: ID;
+  /* ── 2026-12-08 견본 16: 활동 종료 (선택 칸) ── */
+  endedAt?: Instant;
+  endedBy?: ID;
+  endReason?: EndReason;
+  /** 운영자만 보는 메모 */
+  endMemo?: string;
+  /** 활동 종료 때 대상에서 뺀 (마감 전·제출 전) 미션. 다시 활동하면 되돌린다 */
+  endedMissionIds?: ID[];
 }
 
-export type AccountStatus = 'active' | 'pending' | 'rejected';
+export type EndReason = 'self' | 'inactive' | 'other';
+export const END_REASON_LABEL: Record<EndReason, string> = { self: '본인 탈퇴 요청', inactive: '활동 중단(연락 없음 등)', other: '기타' };
+
+/** 'ended' = 운영자가 활동 종료 처리(2026-12-08 견본 16). 기록은 남는다 */
+export type AccountStatus = 'active' | 'pending' | 'rejected' | 'ended';
 
 /** 운영자가 미리 등록한 구글 이메일 (2026-12-08 견본 15). 이 이메일로 가입하면 승인 없이 그 크루로 들어간다 */
 export interface Registration {
@@ -54,8 +66,12 @@ export interface Registration {
 export interface Crew {
   id: ID;
   name: string;
+  /** 크루장. 운영자가 새로 등록한 크루는 크루장을 정하기 전까지 '' (2026-12-08 견본 16) */
   leaderId: ID;
   memberIds: ID[];
+  /** 운영자가 화면에서 등록한 크루 (선택 칸) */
+  createdAt?: Instant;
+  createdBy?: ID;
   /** 대표 카테고리 1개 (v0.6, 선택 필드). 이전 저장값에는 없을 수 있어 crewProfile 로 읽는다 */
   category?: string;
   /** 크루 소개 (사전 등록, 선택 필드). 6-C: 공개 '크루 둘러보기'에 보이며 관리자만 고친다 */
@@ -424,6 +440,10 @@ export interface Showcase {
   consentAt?: Instant;
   authorId: ID;
   createdAt: Instant;
+  /** 2026-12-08 견본 17: 크리에이터가 넣은 실제 게시물 주소 (선택) */
+  postUrl?: string;
+  /** 시연용 예시 사례의 커버 그림 (세로 숏폼 모양 일러스트). 실제 사례에는 없다 */
+  demoCover?: 'food' | 'beauty';
 }
 
 /** 6-C: 관리자 공지. 고른 담당 크루의 크루방과 알림함에 보인다 */

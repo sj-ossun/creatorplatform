@@ -122,3 +122,47 @@
 .accStatus[data-s='waiting'] { color: #8A3A00; }
 .accStatus[data-s='rejected'] { color: var(--text-muted); }
 .accActions { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+
+/* ── 2026-12-08 견본 16: 크루 관리 — 크루 목록 | 크루 상세 ── */
+.crewSplit { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.crewListCol { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.crewPick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--border-panel); border-radius: var(--radius-panel); background: var(--bg-surface); overflow: hidden; }
+.crewPick li + li { border-top: 1px solid var(--border-panel); }
+.crewPickBtn { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-3) var(--space-4); border: 0; border-left: 3px solid transparent; background: transparent; font: inherit; text-align: left; cursor: pointer; color: var(--text-strong); }
+.crewPickBtn:hover { background: var(--bg-subtle); }
+.crewPickBtn[aria-current='true'] { background: var(--bg-subtle); border-left-color: var(--neutral-900); }
+.crewPickBtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.crewPickName { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: var(--fw-bold); }
+.crewPickSub { font-size: var(--fs-meta); color: var(--text-muted); }
+.newChip { padding: 0 6px; border-radius: 999px; background: var(--brand-soft); color: #8A3A00; font-size: 12px; font-weight: var(--fw-bold); line-height: 20px; }
+.crewDetailCol { min-width: 0; outline: none; }
+.crewDetailBody { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.backToList { display: none; margin-bottom: var(--space-3); }
+.memberTable td { white-space: nowrap; }
+.memberTable td.memberName { font-weight: var(--fw-bold); color: var(--text-strong); white-space: normal; }
+.endedRow td { color: var(--text-muted); }
+.endedRow td.memberName { color: var(--text-muted); }
+.endNotes { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--fs-meta); color: var(--text-body); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.noteBox { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: 8px; background: var(--bg-subtle); font-size: 14px; }
+.endDialog { max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.endList { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-body); }
+.endReasons { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.endReason { display: flex; gap: var(--space-2); align-items: center; cursor: pointer; }
+.endReason input { width: 18px; height: 18px; margin: 0; accent-color: var(--neutral-900); }
+.fieldErr { margin: 0; color: var(--error-fg); font-size: 14px; font-weight: var(--fw-semibold); }
+.accStatus[data-s='ended'] { color: var(--text-muted); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.pageNum { min-width: 36px; height: 36px; border: 1px solid var(--border-panel); border-radius: 8px; background: var(--bg-surface); font: inherit; cursor: pointer; color: var(--text-strong); }
+.pageNum[aria-current='page'] { background: var(--neutral-900); border-color: var(--neutral-900); color: #fff; font-weight: var(--fw-bold); }
+@media (max-width: 719px) {
+  .crewSplit { grid-template-columns: minmax(0, 1fr); }
+  .crewSplit[data-pane='list'] .crewDetailCol { display: none; }
+  .crewSplit[data-pane='detail'] .crewListCol { display: none; }
+  .backToList { display: inline-block; }
+}
+@media (max-width: 559px) {
+  .memberTable tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); }
+  .memberTable td { display: inline-block; width: auto; }
+  .memberTable td.memberName { flex-basis: 100%; }
+  .memberTable td.actionCell { margin-left: auto; text-align: right; }
+}

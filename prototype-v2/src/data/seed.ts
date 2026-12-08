@@ -209,6 +209,8 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
         consentAt: at(-1 * DAY + 2 * HOUR),
         authorId: 'user-jihun',
         createdAt: at(-1 * DAY + HOUR),
+        // 2026-12-08 견본 17: 시연용 예시는 세로 숏폼 모양 일러스트를 16:9 틀(양옆 흐림)에 보여 준다
+        demoCover: 'food',
       },
     ],
     // D: 전체 크루 게시판 예시 (가상 글)

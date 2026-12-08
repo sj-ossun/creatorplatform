@@ -9,7 +9,7 @@
  */
 import { FORM_ERROR, type CommandResult, type FieldErrors } from './commands';
 import { getCrew, getUser } from './queries';
-import type { AccountStatus, AppData, ID, Instant, Registration, User } from './types';
+import { ROLE_LABEL, type AccountStatus, type AppData, type ID, type Instant, type Registration, type User } from './types';
 
 export const ACCOUNT_ERR = {
   email: '이메일 주소를 확인해 주세요. 예: name@gmail.com',
@@ -40,6 +40,11 @@ export function accountStatus(u: User): AccountStatus {
   return u.status ?? 'active';
 }
 export const isActiveAccount = (u: User | null | undefined): u is User => !!u && accountStatus(u) === 'active';
+/** 머리줄·로그인 화면의 '지금 계정' 표시: 활동 중이면 역할, 아니면 상태 */
+export function accountLabel(u: User): string {
+  const st = accountStatus(u);
+  return st === 'active' ? ROLE_LABEL[u.role] : st === 'ended' ? '활동 종료' : st === 'rejected' ? '이용 불가' : '승인 대기';
+}
 
 export function userByEmail(data: AppData, email: string): User | undefined {
   const e = normEmail(email);
@@ -82,7 +87,7 @@ export function googleSignIn(data: AppData, email: string): GoogleOutcome {
 }
 
 /** 시연용 구글 계정 고르기 창의 표 */
-export type GoogleBadge = 'joined' | 'registered' | 'pending' | 'rejected';
+export type GoogleBadge = 'joined' | 'registered' | 'pending' | 'rejected' | 'ended';
 export function googleBadge(data: AppData, email: string): GoogleBadge | null {
   const u = userByEmail(data, email);
   if (u) {
@@ -267,7 +272,7 @@ export interface AccountRow {
   email: string;
   crewId: ID | null;
   role: 'member' | 'leader' | null;
-  status: 'joined' | 'waiting' | 'rejected';
+  status: 'joined' | 'waiting' | 'rejected' | 'ended';
   /** 가입 시각(가입 완료) · 등록 시각(가입 대기) · 거절 시각 */
   at?: Instant;
   name?: string;
@@ -284,15 +289,18 @@ export function accountRows(data: AppData, admin: User, crewId?: ID): AccountRow
     const u = userByEmail(data, r.email);
     seen.add(normEmail(r.email));
     rows.push(
-      u && accountStatus(u) === 'active'
+      u && accountStatus(u) === 'ended'
+        ? { key: r.id, email: r.email, crewId: u.crewId, role: u.role === 'admin' ? null : u.role, status: 'ended', at: u.endedAt, name: u.name }
+        : u && accountStatus(u) === 'active'
         ? { key: r.id, email: r.email, crewId: u.crewId, role: u.role === 'admin' ? null : u.role, status: 'joined', at: u.approvedAt ?? u.signedUpAt ?? r.createdAt, name: u.name }
         : { key: r.id, email: r.email, crewId: r.crewId, role: r.role, status: 'waiting', at: r.createdAt, registrationId: r.id },
     );
   }
   // 등록 없이 가입해 승인된 계정
   for (const u of data.users) {
-    if (!u.email || seen.has(normEmail(u.email)) || u.role === 'admin' || !u.crewId || !crews.has(u.crewId) || accountStatus(u) !== 'active') continue;
-    rows.push({ key: u.id, email: u.email, crewId: u.crewId, role: u.role, status: 'joined', at: u.approvedAt ?? u.signedUpAt, name: u.name });
+    const st = accountStatus(u);
+    if (!u.email || seen.has(normEmail(u.email)) || u.role === 'admin' || !u.crewId || !crews.has(u.crewId) || (st !== 'active' && st !== 'ended')) continue;
+    rows.push(st === 'ended' ? { key: u.id, email: u.email, crewId: u.crewId, role: u.role, status: 'ended', at: u.endedAt, name: u.name } : { key: u.id, email: u.email, crewId: u.crewId, role: u.role, status: 'joined', at: u.approvedAt ?? u.signedUpAt, name: u.name });
   }
   if (!crewId) {
     for (const u of data.users) {

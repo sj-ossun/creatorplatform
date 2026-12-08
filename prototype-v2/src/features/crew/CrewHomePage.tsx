@@ -12,7 +12,7 @@ import { commentsOf } from '../../domain/community';
 import { crewProfile } from '../../domain/crewProfile';
 import { DUE_GROUP_LABEL, leaderTodo, memberProgress, thisWeekTodo, recentPosts, recentSubmissions, roomNotices, roomQuestions, roomSummary, type DueGroup } from '../../domain/crewRoom';
 import { dueState } from '../../domain/due';
-import { getCrew, getUser, missionsOfCrew, statusOf } from '../../domain/queries';
+import { getCrew, getUser, missionsOfCrew, statusOf, nameOf } from '../../domain/queries';
 import type { SubmissionStatus } from '../../domain/status';
 import { formatDateOnly, formatDueColumn, formatList, kstMonthGrid, kstYmd } from '../../domain/time';
 import type { Mission } from '../../domain/types';
@@ -110,7 +110,13 @@ export function BannerView({
             </span>
           )}
           <span className={styles.leaderTag}>
-            크루장 <b>{leaderName}</b>
+            {leaderName ? (
+              <>
+                크루장 <b>{leaderName}</b>
+              </>
+            ) : (
+              '크루장 미정'
+            )}
           </span>
         </p>
         <Title className={styles.bannerTitle}>{name} 크루방</Title>
@@ -331,7 +337,7 @@ function PostCards({ crewId }: { crewId: string }) {
                 {p.title}
               </button>
               <p className={styles.meta}>
-                {getUser(data, p.authorId)?.name} · <time dateTime={p.createdAt}>{formatList(p.createdAt)}</time> · 댓글{' '}
+                {nameOf(data, p.authorId)} · <time dateTime={p.createdAt}>{formatList(p.createdAt)}</time> · 댓글{' '}
                 <span className="num">{commentsOf(data, p.id).filter((c) => !c.deletedAt).length}</span>
               </p>
             </li>
