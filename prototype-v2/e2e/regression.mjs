@@ -47,6 +47,36 @@ async function login(page, role, id) {
   await page.getByRole('button', { name: '시연 로그인' }).click();
   await page.getByRole('heading', { level: 1 }).first().waitFor();
 }
+/** 견본 19 안 A: [Google로 계속하기] → [다른 계정 사용] → 계정 창 */
+async function openGoogleList(page) {
+  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '다른 계정 사용' }).click();
+  const win = page.getByRole('dialog', { name: '계정을 선택하세요.' });
+  await win.waitFor();
+  return win;
+}
+/** 계정 창에서 계정 고르기. '로그아웃됨'이면 비밀번호(시연용 아무 글자)까지 */
+async function googlePick(page, emailRe) {
+  const win = await openGoogleList(page);
+  const btn = win.getByRole('button', { name: emailRe });
+  const out = (await btn.getByText('로그아웃됨').count()) > 0;
+  await btn.click();
+  if (out) {
+    await page.getByLabel('비밀번호 입력').fill('demo');
+    await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  }
+  return out;
+}
+/** 계정 창 '다른 계정 사용' → 이메일 앞부분(@gmail.com 고정) → 비밀번호 */
+async function googleEmail(page, idPart) {
+  const win = await openGoogleList(page);
+  await win.getByRole('button', { name: '다른 계정 사용' }).click();
+  await page.getByRole('textbox', { name: '이메일' }).fill(idPart);
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  await page.getByLabel('비밀번호 입력').fill('demo');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+}
+
 async function logout(page) {
   await page.getByRole('button', { name: '로그아웃' }).click();
   const loginBtn = page.getByRole('banner').getByRole('button', { name: '로그인', exact: true });
@@ -685,11 +715,26 @@ try {
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
   check('견본15 로그인: Google 버튼 + 빠른 로그인은 접혀 있음', (await page.getByRole('button', { name: 'Google로 계속하기' }).count()) === 1 && !(await page.locator('details', { has: page.getByText('시연용 빠른 로그인') }).evaluate((el) => el.open)));
   await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  const chooser = page.getByRole('dialog');
-  await chooser.waitFor();
-  check('견본15 시연용 구글 계정 고르기: 가입됨·승인 대기 표시', (await chooser.getByText('가입됨').count()) >= 1 && (await chooser.getByText('승인 대기').count()) >= 1);
-  await chooser.getByLabel('가입하기').fill('new.creator@gmail.com');
-  await chooser.getByRole('button', { name: /다음/ }).click();
+  const pop = page.getByRole('dialog', { name: 'google.com(으)로 CREW 계속하기' });
+  await pop.waitFor();
+  check('견본19 작은 창: 최근 계정 1개(처음이면 민지) + 다른 계정 사용 · 취소', (await pop.getByRole('button', { name: /minji\.creator/ }).count()) === 1 && (await pop.getByRole('button', { name: '다른 계정 사용' }).count()) === 1 && (await pop.getByRole('button', { name: '취소' }).count()) === 1);
+  await pop.getByRole('button', { name: '취소' }).click();
+  const chooser = await openGoogleList(page);
+  check('견본19 계정 창: 하윤만 로그아웃됨, 민지·지훈·서연은 표시 없음', (await chooser.getByText('로그아웃됨').count()) === 1 && (await chooser.getByRole('button', { name: /hayun\.vlog/ }).getByText('로그아웃됨').count()) === 1);
+  await chooser.getByRole('button', { name: /hayun\.vlog/ }).click();
+  check('견본19 로그아웃됨 계정은 비밀번호를 물음', (await page.getByLabel('비밀번호 입력').count()) === 1 && (await page.getByText('hayun.vlog@gmail.com').count()) >= 1);
+  await page.getByRole('dialog').getByRole('button', { name: '뒤로' }).click();
+  await chooser.getByRole('button', { name: '다른 계정 사용' }).click();
+  check('견본19 이메일 칸: @gmail.com 고정', (await page.getByRole('dialog').getByText('@gmail.com', { exact: true }).count()) === 1);
+  await page.getByRole('textbox', { name: '이메일' }).fill('new creator');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  check('견본19 이메일 앞부분 형식 안내', (await page.getByText('@ 앞부분만 영문·숫자·마침표로 적어 주세요. 예: new.creator').count()) === 1);
+  await page.getByRole('textbox', { name: '이메일' }).fill('new.creator');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  check('견본19 비밀번호 빈칸이면 안내', (await page.getByText('비밀번호를 입력하세요').count()) === 1);
+  await page.getByLabel('비밀번호 입력').fill('demo');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
   await page.getByRole('heading', { name: '가입 절차 진행' }).waitFor();
   await page.getByRole('button', { name: '가입 완료' }).click();
   await page.waitForTimeout(600);
@@ -734,9 +779,7 @@ try {
 
   // 미리 등록한 이메일은 가입 마무리 뒤 바로 크루 홈
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByLabel('가입하기').fill('reg.test@gmail.com');
-  await page.getByRole('dialog').getByRole('button', { name: /다음/ }).click();
+  await googleEmail(page, 'reg.test');
   await page.getByRole('textbox', { name: '이름' }).fill('등록이');
   await page.getByRole('textbox', { name: '휴대폰 번호' }).fill('010-2222-3333');
   await page.getByText('전체 동의').click();
@@ -747,31 +790,27 @@ try {
 
   // 승인된 새봄: 한 번만 보이는 승인 안내
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /new\.creator@gmail\.com/ }).click();
+  await googlePick(page, /new\.creator@gmail\.com/);
   await page.getByRole('heading', { level: 1 }).first().waitFor();
   check('견본15 승인 뒤 첫 로그인: 크루에 크루원으로 승인됐어요', (await page.getByText(/크루에 크루원으로 승인됐어요/).count()) === 1);
   await logout(page);
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /new\.creator@gmail\.com/ }).click();
+  await googlePick(page, /new\.creator@gmail\.com/);
   await page.getByRole('heading', { level: 1 }).first().waitFor();
   check('견본15 승인 안내는 한 번만', (await page.getByText(/크루에 크루원으로 승인됐어요/).count()) === 0);
   await logout(page);
 
   // 거절된 계정
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /hayun\.vlog@gmail\.com/ }).click();
+  await googlePick(page, /hayun\.vlog@gmail\.com/);
   check('견본15 거절된 계정: 이용할 수 없는 계정이에요', (await page.getByText('이용할 수 없는 계정이에요').count()) >= 1);
 
   // ── 2026-12-08 견본 16: 크루 관리(목록|상세) · 크루 등록 · 활동 종료 · 다시 활동 · 15줄씩 · 구글 창 3명 ──
   await page.goto(BASE);
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  const ch16 = page.getByRole('dialog');
+  const ch16 = await openGoogleList(page);
   check('견본16 구글 창: 민지·지훈·서연만(준호·유진 없음) + 역할 흐린 글자', (await ch16.getByRole('button', { name: /minji\.creator/ }).count()) === 1 && (await ch16.getByRole('button', { name: /junho\.food|yujin\.leader|haneul\.eats/ }).count()) === 0 && (await ch16.getByRole('button', { name: /jihun\.leader/ }).getByText('크루장').count()) === 1);
-  await ch16.getByRole('button', { name: '닫기' }).click();
+  await ch16.getByRole('button', { name: '창 닫기' }).click();
   await openQuickLogin(page);
   await page.getByRole('radio', { name: /^크루원/ }).check();
   const quickIds = await page.getByLabel('시연 계정').locator('option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
@@ -819,8 +858,7 @@ try {
   await logout(page);
   // 활동 종료된 민지: 안내만
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /minji\.creator/ }).click();
+  await googlePick(page, /minji\.creator/);
   await page.getByRole('heading', { name: '활동이 종료됐어요' }).waitFor();
   check('견본16 활동 종료된 계정: 안내만 + 메뉴·알림 없음', (await page.getByText('다시 참여하고 싶다면 운영팀에 문의해 주세요.').count()) === 1 && (await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button').count()) === 0);
   await logout(page);
@@ -858,9 +896,15 @@ try {
   await openQuickLogin(page);
   const o1 = await ov15();
   await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  const o2 = await ov15();
-  await page.getByRole('dialog').getByLabel('가입하기').fill('wide.check@gmail.com');
-  await page.getByRole('dialog').getByRole('button', { name: /다음/ }).click();
+  const o2a = await ov15();
+  await page.getByRole('dialog').getByRole('button', { name: '다른 계정 사용' }).click();
+  await page.getByRole('dialog', { name: '계정을 선택하세요.' }).waitFor();
+  const o2 = Math.max(o2a, await ov15());
+  await page.getByRole('dialog', { name: '계정을 선택하세요.' }).getByRole('button', { name: '다른 계정 사용' }).click();
+  await page.getByRole('textbox', { name: '이메일' }).fill('wide.check');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
+  await page.getByLabel('비밀번호 입력').fill('demo');
+  await page.getByRole('dialog').getByRole('button', { name: '다음' }).click();
   await page.getByRole('heading', { name: '가입 절차 진행' }).waitFor();
   const o3 = await ov15();
   await page.screenshot({ path: `${SHOTS}/signup-390.png`, fullPage: true });

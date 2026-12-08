@@ -4,11 +4,9 @@ import { choiceStyles, ErrorBand, Field } from '../../components/Field/Field';
 import {
   accountStatus,
   completeSignup,
-  googleBadge,
   googleSignIn,
   accountLabel,
   isActiveAccount,
-  type GoogleBadge,
   type SignupInput,
 } from '../../domain/accounts';
 import { FORM_ERROR, type FieldErrors } from '../../domain/commands';
@@ -87,100 +85,280 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
   );
 }
 
-const BADGE_LABEL: Record<GoogleBadge, string> = { joined: '가입됨', registered: '바로 입장', pending: '승인 대기', rejected: '거절됨', ended: '활동 종료' };
-const BADGE_ORDER: GoogleBadge[] = ['joined', 'registered', 'pending', 'rejected', 'ended'];
 /**
  * 2026-12-08 사용자 확정: 구글 창은 민지(크루원)·지훈(크루장)·서연(관리자) + 승인 대기 예시만 보인다.
  * 나머지 예시 계정은 데이터에 그대로 있고(관리자·크루장 화면은 그대로) 접힌 '시연용 빠른 로그인'으로 모두 들어갈 수 있다.
- * 활동 중이 아닌 계정(승인 대기·거절·활동 종료)과 시연 중 새로 가입한 계정은 그대로 보인다. 미리 등록 예시는 창에 넣지 않는다(아래 칸에 적으면 동작).
+ * 활동 중이 아닌 계정(승인 대기·거절·활동 종료)과 시연 중 새로 가입한 계정은 그대로 보인다.
  */
 const CHOOSER_HIDDEN = new Set(['user-junho', 'user-haneul', 'user-sora', 'user-yuna', 'user-yujin']);
+const GMAIL = '@gmail.com';
+const DEFAULT_RECENT = 'minji.creator@gmail.com';
+/** 작은 창에 보일 '최근 계정' (이 브라우저에서 구글 창으로 마지막에 로그인한 계정). 시연 편의 정보라 저장 실패는 무시한다 */
+const RECENT_KEY = 'crew-prototype-v2/recent-google';
+function readRecent(): string | null {
+  try {
+    return window.localStorage.getItem(RECENT_KEY);
+  } catch {
+    return null;
+  }
+}
+function saveRecent(email: string) {
+  try {
+    window.localStorage.setItem(RECENT_KEY, email);
+  } catch {
+    // 저장하지 못해도 로그인은 그대로
+  }
+}
 
-/** 시연용 구글 계정 고르기 (진짜 구글 창이 아니다). 계정 옆 표로 누르면 어디로 가는지 알려 준다 */
+type GAccount = { email: string; name: string; role?: string; loggedOut: boolean };
+type GView = { kind: 'pop' } | { kind: 'list' } | { kind: 'email' } | { kind: 'pw'; email: string; name?: string; back: 'list' | 'email' };
+
+/**
+ * 시연용 구글 로그인 창 (2026-12-08 사용자 확정 견본 19 안 A). 진짜 구글 창이 아니다.
+ *   [Google로 계속하기] → 작은 계정 확인 창(최근 계정 1개 + [다른 계정 사용] [취소])
+ *   [다른 계정 사용] → '계정을 선택하세요.' 창: 이용 중인 계정은 바로 로그인, 그 밖(승인 대기 등)은 '로그아웃됨' → 비밀번호
+ *   '다른 계정 사용' → 이메일(앞부분만, @gmail.com 고정) → 비밀번호 → 그다음은 예전과 같다(있는 계정 로그인 · 처음이면 가입 절차 진행)
+ * 비밀번호는 확인도 저장도 하지 않는다(서버가 없는 시연판). 실제 서비스는 구글 창이 뜨고 CREW는 비밀번호를 받지 않는다.
+ */
 function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void; onFinish: (email: string, crewName?: string) => void; onRejected: () => void }) {
   const { data, login } = useStore();
-  const [email, setEmail] = useState('');
+  const [view, setView] = useState<GView>({ kind: 'pop' });
+  const [idPart, setIdPart] = useState('');
+  const [pw, setPw] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useEffect(() => {
-    boxRef.current?.querySelector<HTMLElement>('button')?.focus();
-  }, []);
-  const accounts: { email: string; name: string; badge: GoogleBadge; role?: string }[] = [
-    ...data.users
-      .filter((u) => u.email && !(CHOOSER_HIDDEN.has(u.id) && isActiveAccount(u)))
-      .map((u) => ({ email: u.email!, name: u.name, badge: googleBadge(data, u.email!)!, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined }))
-      .sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge)),
-  ];
+    boxRef.current?.querySelector<HTMLElement>('input, button')?.focus();
+  }, [view.kind]);
+  const accounts: GAccount[] = data.users
+    .filter((u) => u.email && !(CHOOSER_HIDDEN.has(u.id) && isActiveAccount(u)))
+    .map((u) => ({ email: u.email!, name: u.name, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined, loggedOut: !isActiveAccount(u) }))
+    .sort((a, b) => Number(a.loggedOut) - Number(b.loggedOut));
+  const recentEmail = [readRecent(), DEFAULT_RECENT].find((e) => e && data.users.some((u) => u.email === e));
+  const recent = recentEmail ? data.users.find((u) => u.email === recentEmail) : undefined;
+
+  const go = (next: GView) => {
+    setError(null);
+    setPw('');
+    setShowPw(false);
+    setView(next);
+  };
   const pick = (value: string) => {
     const out = googleSignIn(data, value);
     if (out.kind === 'invalid') {
-      setError('이메일 주소를 확인해 주세요. 예: new.creator@gmail.com');
+      setError('이메일 주소를 확인해 주세요.');
       return;
     }
+    saveRecent(out.kind === 'finish' ? out.email : value.trim().toLowerCase());
     if (out.kind === 'rejected') return onRejected();
     if (out.kind === 'finish') return onFinish(out.email, out.registration ? (getCrew(data, out.registration.crewId)?.name ?? undefined) : undefined);
     const r = login(out.user.id, out.user.role);
     if (!r.ok) setError(r.error);
   };
+  const choose = (a: GAccount) => (a.loggedOut ? go({ kind: 'pw', email: a.email, name: a.name, back: 'list' }) : pick(a.email));
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') onClose();
+  };
+
+  if (view.kind === 'pop') {
+    return (
+      <div className={styles.gOverlay} data-pos="corner" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div ref={boxRef} className={styles.gPop} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
+          <div className={styles.gPopArt} aria-hidden="true">
+            <span className={styles.gIconBig} />
+          </div>
+          <h2 className={styles.gPopTitle} id={titleId}>
+            google.com(으)로 CREW 계속하기
+          </h2>
+          <p className={styles.gPopQ}>계속하려면 계정을 선택하세요</p>
+          {recent && (
+            <button type="button" className={styles.gPopAcc} onClick={() => choose({ email: recent.email!, name: recent.name, loggedOut: !isActiveAccount(recent) })}>
+              <span className={styles.gAv} aria-hidden="true">
+                {recent.name.slice(0, 1)}
+              </span>
+              <span className={styles.gText}>
+                <b>{recent.name}</b>
+                <span>{recent.email} (예시)</span>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
+          {error && <p className={styles.gErr}>{error}</p>}
+          <div className={styles.gPopBtns}>
+            <button type="button" className={styles.gPill} onClick={() => go({ kind: 'list' })}>
+              다른 계정 사용
+            </button>
+            <button type="button" className={styles.gPill} onClick={onClose}>
+              취소
+            </button>
+          </div>
+          <p className={styles.gDemo}>
+            <span className={styles.demoChip}>시연용</span> 진짜 구글 창이 아니에요. 이 브라우저에서 마지막으로 로그인한 계정이 보여요.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.gOverlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        ref={boxRef}
-        className={styles.gDialog}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
-        }}
-      >
-        <div className={styles.gHead}>
-          <p className={styles.small}>
-            <span className={styles.demoChip}>시연용</span> 진짜 구글 창이 아니에요
-          </p>
-          <h2 className={styles.gTitle} id={titleId}>
-            계정 선택
-          </h2>
-          <p className={styles.small}>CREW(으)로 이동</p>
+      <div ref={boxRef} className={styles.gDialog} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKey}>
+        <div className={styles.gBar}>
+          <span className={styles.gIconSm} aria-hidden="true" />
+          <span>로그인 - Google 계정</span>
+          <span className={styles.demoChip}>시연용</span>
+          <button type="button" className={styles.gClose} onClick={onClose} aria-label="창 닫기">
+            ✕
+          </button>
         </div>
-        <ul className={styles.gList} aria-label="시연용 구글 계정">
-          {accounts.map((a) => (
-            <li key={a.email}>
-              <button type="button" className={styles.gAcc} onClick={() => pick(a.email)}>
-                <span className={styles.gAv} aria-hidden="true">
-                  {a.name.slice(0, 1).toUpperCase()}
+        <p className={styles.gAddr}>시연용 가상 창 · 실제 구글 주소로 연결되지 않아요</p>
+        <div className={styles.gBody}>
+          <span className={styles.gIconBig} aria-hidden="true" />
+          {view.kind === 'list' && (
+            <>
+              <h2 className={styles.gTitle} id={titleId}>
+                계정을 선택하세요.
+              </h2>
+              <p className={styles.gTo}>CREW(으)로 이동</p>
+              <ul className={styles.gList} aria-label="시연용 구글 계정">
+                {accounts.map((a) => (
+                  <li key={a.email}>
+                    <button type="button" className={styles.gAcc} onClick={() => choose(a)}>
+                      <span className={styles.gAv} aria-hidden="true">
+                        {a.name.slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className={styles.gText}>
+                        <b>
+                          {a.name}
+                          {a.role && <span className={styles.gRole}> {a.role}</span>}
+                        </b>
+                        <span>{a.email} (예시)</span>
+                      </span>
+                      {a.loggedOut && <span className={styles.gOut}>로그아웃됨</span>}
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button type="button" className={styles.gAcc} onClick={() => { setIdPart(''); go({ kind: 'email' }); }}>
+                    <span className={styles.gAv} aria-hidden="true">
+                      ◯
+                    </span>
+                    <span className={styles.gText}>
+                      <b>다른 계정 사용</b>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </>
+          )}
+          {view.kind === 'email' && (
+            <form
+              className={styles.gForm}
+              noValidate
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                const id = idPart.trim().toLowerCase();
+                if (!/^[a-z0-9.]{1,64}$/.test(id)) return setError('@ 앞부분만 영문·숫자·마침표로 적어 주세요. 예: new.creator');
+                go({ kind: 'pw', email: id + GMAIL, back: 'email' });
+              }}
+            >
+              <h2 className={styles.gTitle} id={titleId}>
+                로그인
+              </h2>
+              <p className={styles.gTo}>CREW(으)로 이동</p>
+              <label className={styles.gLabel} htmlFor="g-email">
+                이메일
+              </label>
+              <div className={styles.gMail}>
+                <input
+                  id="g-email"
+                  value={idPart}
+                  autoComplete="off"
+                  placeholder="예: new.creator"
+                  aria-invalid={!!error || undefined}
+                  aria-describedby={error ? 'g-email-err' : undefined}
+                  onChange={(e) => {
+                    setIdPart(e.target.value.replace(/@.*$/, ''));
+                    setError(null);
+                  }}
+                />
+                <span aria-hidden="true">{GMAIL}</span>
+              </div>
+              {error && (
+                <p className={styles.gErr} id="g-email-err">
+                  {error}
+                </p>
+              )}
+              <div className={styles.gRow}>
+                <button type="button" className={styles.gLink} onClick={() => go({ kind: 'list' })}>
+                  뒤로
+                </button>
+                <button type="submit" className={styles.gNext}>
+                  다음
+                </button>
+              </div>
+            </form>
+          )}
+          {view.kind === 'pw' && (
+            <form
+              className={styles.gForm}
+              noValidate
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                if (!pw) return setError('비밀번호를 입력하세요');
+                setPw('');
+                pick(view.email);
+              }}
+            >
+              <h2 className={styles.gTitle} id={titleId}>
+                환영합니다
+              </h2>
+              <p className={styles.gWho}>
+                <span className={styles.gAvSm} aria-hidden="true">
+                  {(view.name ?? view.email).slice(0, 1).toUpperCase()}
                 </span>
-                <span className={styles.gText}>
-                  <b>
-                    {a.name}
-                    {a.role && <span className={styles.gRole}> {a.role}</span>}
-                  </b>
-                  <span>{a.email} (예시)</span>
-                </span>
-                <span className={styles.gBadge} data-b={a.badge}>
-                  {BADGE_LABEL[a.badge]}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <form
-          className={styles.gNew}
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            pick(email);
-          }}
-        >
-          <Field label="가입하기" error={error ?? undefined} help="처음 보는 이메일은 가입 절차 → 승인 대기로 가요.">
-            {(p) => <input {...p} type="email" value={email} placeholder="예: new.creator@gmail.com" onChange={(e) => { setEmail(e.target.value); setError(null); }} />}
-          </Field>
-          <div className={styles.loginActions}>
-            <Button onClick={onClose}>닫기</Button>
-            <Button type="submit">다음</Button>
-          </div>
-        </form>
+                {view.email}
+              </p>
+              <label className={styles.gLabel} htmlFor="g-pw">
+                비밀번호 입력
+              </label>
+              <input
+                id="g-pw"
+                className={styles.gPw}
+                type={showPw ? 'text' : 'password'}
+                value={pw}
+                autoComplete="off"
+                aria-invalid={!!error || undefined}
+                aria-describedby={error ? 'g-pw-err' : 'g-pw-help'}
+                onChange={(e) => {
+                  setPw(e.target.value);
+                  setError(null);
+                }}
+              />
+              <label className={styles.gCheck}>
+                <input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} /> 비밀번호 표시
+              </label>
+              {error && (
+                <p className={styles.gErr} id="g-pw-err">
+                  {error}
+                </p>
+              )}
+              <p className={styles.gDemo} id="g-pw-help">
+                <span className={styles.demoChip}>시연용</span> 아무 글자나 넣으면 넘어가요. 입력값은 어디에도 저장하지 않아요.
+              </p>
+              <div className={styles.gRow}>
+                <button type="button" className={styles.gLink} onClick={() => go({ kind: view.back })}>
+                  뒤로
+                </button>
+                <button type="submit" className={styles.gNext}>
+                  다음
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
