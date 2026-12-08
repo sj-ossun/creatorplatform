@@ -802,7 +802,8 @@ try {
 
   // 거절된 계정
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
-  await googlePick(page, /hayun\.vlog@gmail\.com/);
+  const outPicked = await googlePick(page, /hayun\.vlog@gmail\.com/);
+  check('견본19 하윤은 거절된 뒤에도 로그아웃됨 → 비밀번호', outPicked === true);
   check('견본15 거절된 계정: 이용할 수 없는 계정이에요', (await page.getByText('이용할 수 없는 계정이에요').count()) >= 1);
 
   // ── 2026-12-08 견본 16: 크루 관리(목록|상세) · 크루 등록 · 활동 종료 · 다시 활동 · 15줄씩 · 구글 창 3명 ──

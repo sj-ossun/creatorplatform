@@ -92,6 +92,8 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
  */
 const CHOOSER_HIDDEN = new Set(['user-junho', 'user-haneul', 'user-sora', 'user-yuna', 'user-yujin']);
 const GMAIL = '@gmail.com';
+/** 2026-12-08 사용자 결정: 하윤 계정만 '로그아웃됨'(비밀번호를 한 번 더 물음). 상태(승인 대기·승인됨·거절)와 관계없이 늘 같다. 나머지는 바로 로그인 */
+const LOGGED_OUT_ID = 'user-hayun';
 const DEFAULT_RECENT = 'minji.creator@gmail.com';
 /** 작은 창에 보일 '최근 계정' (이 브라우저에서 구글 창으로 마지막에 로그인한 계정). 시연 편의 정보라 저장 실패는 무시한다 */
 const RECENT_KEY = 'crew-prototype-v2/recent-google';
@@ -116,7 +118,7 @@ type GView = { kind: 'pop' } | { kind: 'list' } | { kind: 'email' } | { kind: 'p
 /**
  * 시연용 구글 로그인 창 (2026-12-08 사용자 확정 견본 19 안 A). 진짜 구글 창이 아니다.
  *   [Google로 계속하기] → 작은 계정 확인 창(최근 계정 1개 + [다른 계정 사용] [취소])
- *   [다른 계정 사용] → '계정을 선택하세요.' 창: 이용 중인 계정은 바로 로그인, 그 밖(승인 대기 등)은 '로그아웃됨' → 비밀번호
+ *   [다른 계정 사용] → '계정을 선택하세요.' 창: 하윤만 '로그아웃됨' → 비밀번호, 나머지는 바로 로그인
  *   '다른 계정 사용' → 이메일(앞부분만, @gmail.com 고정) → 비밀번호 → 그다음은 예전과 같다(있는 계정 로그인 · 처음이면 가입 절차 진행)
  * 비밀번호는 확인도 저장도 하지 않는다(서버가 없는 시연판). 실제 서비스는 구글 창이 뜨고 CREW는 비밀번호를 받지 않는다.
  */
@@ -134,7 +136,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
   }, [view.kind]);
   const accounts: GAccount[] = data.users
     .filter((u) => u.email && !(CHOOSER_HIDDEN.has(u.id) && isActiveAccount(u)))
-    .map((u) => ({ email: u.email!, name: u.name, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined, loggedOut: !isActiveAccount(u) }))
+    .map((u) => ({ email: u.email!, name: u.name, role: isActiveAccount(u) && u.role !== 'member' ? ROLE_LABEL[u.role] : undefined, loggedOut: u.id === LOGGED_OUT_ID }))
     .sort((a, b) => Number(a.loggedOut) - Number(b.loggedOut));
   const recentEmail = [readRecent(), DEFAULT_RECENT].find((e) => e && data.users.some((u) => u.email === e));
   const recent = recentEmail ? data.users.find((u) => u.email === recentEmail) : undefined;
@@ -174,7 +176,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
           </h2>
           <p className={styles.gPopQ}>계속하려면 계정을 선택하세요</p>
           {recent && (
-            <button type="button" className={styles.gPopAcc} onClick={() => choose({ email: recent.email!, name: recent.name, loggedOut: !isActiveAccount(recent) })}>
+            <button type="button" className={styles.gPopAcc} onClick={() => choose({ email: recent.email!, name: recent.name, loggedOut: recent.id === LOGGED_OUT_ID })}>
               <span className={styles.gAv} aria-hidden="true">
                 {recent.name.slice(0, 1)}
               </span>
