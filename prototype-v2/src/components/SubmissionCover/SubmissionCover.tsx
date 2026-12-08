@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { parseYouTube, platformLabel, youTubeThumb } from '../../domain/linkCover';
+import galbi from '../../assets/showcase-galbi.webp';
 import styles from './SubmissionCover.module.css';
 
 /**
@@ -18,12 +19,14 @@ interface Props {
   label?: string;
   /** 오른쪽 위 차수 표시 (2차 이상) */
   version?: number;
+  /** 시연용 예시 제출물 (2026-12-08 사용자 결정): 가상 쇼츠 썸네일을 세로 장면 + 양옆 흐림으로 */
+  demo?: 'galbi';
 }
 
 type Loaded = 'loading' | 'ok' | 'fail';
 
-export function SubmissionCover({ content, format, category, size = 'card', label, version }: Props) {
-  const yt = format === 'link' ? parseYouTube(content) : null;
+export function SubmissionCover({ content, format, category, size = 'card', label, version, demo }: Props) {
+  const yt = format === 'link' && !demo ? parseYouTube(content) : null;
   const [loaded, setLoaded] = useState<{ src: string; state: Loaded } | null>(null);
   const src = yt ? youTubeThumb(yt) : '';
   const state: Loaded = !yt ? 'fail' : loaded?.src === src ? loaded.state : 'loading';
@@ -36,7 +39,15 @@ export function SubmissionCover({ content, format, category, size = 'card', labe
     setLoaded({ src, state: e.currentTarget.naturalWidth <= 120 ? 'fail' : 'ok' });
   const onError = () => setLoaded({ src, state: 'fail' });
 
-  const inner = (
+  const inner = demo ? (
+    <>
+      <img className={styles.blur} src={galbi} alt="" aria-hidden="true" />
+      <img className={styles.frame} src={galbi} alt="" />
+      {!small && <span className={styles.src}>시연용 가상 이미지 · 쇼츠</span>}
+      {version && version > 1 && !small && <span className={styles.ver}>{version}차</span>}
+      {size === 'big' && format === 'link' && <span className={styles.open} aria-hidden="true">링크 열기 ↗</span>}
+    </>
+  ) : (
     <>
       {yt && kind !== 'fail' && (
         <>
@@ -68,7 +79,7 @@ export function SubmissionCover({ content, format, category, size = 'card', labe
     </>
   );
   const cls = `${styles.cover} ${styles[size]}`;
-  const dataProps = { 'data-kind': kind, 'data-cat': category === '뷰티' ? 'beauty' : category === '푸드' ? 'food' : undefined };
+  const dataProps = { 'data-kind': demo ? 'demo' : kind, 'data-cat': category === '뷰티' ? 'beauty' : category === '푸드' ? 'food' : undefined };
   if (label && format === 'link') {
     return (
       <a className={cls} {...dataProps} href={content} target="_blank" rel="noopener noreferrer" aria-label={`${label} (새 창)`}>

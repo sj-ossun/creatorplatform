@@ -109,7 +109,7 @@ export function ReviewWorkspace({ mission, route }: { mission: Mission; route: R
               onSelect={async () => {
                 if (await go({ memberId: e.member.id })) toDetail();
               }}
-              media={mission.format === 'link' && e.latest ? <SubmissionCover content={e.latest.content} format="link" category={category} size="mini" /> : undefined}
+              media={mission.format === 'link' && e.latest ? <SubmissionCover content={e.latest.content} format="link" category={category} size="mini" demo={e.latest.demoCover} /> : undefined}
               leading={<span className="status-glyph" data-status={e.status} aria-hidden="true" />}
               title={e.member.name}
               trailing={
@@ -154,7 +154,7 @@ export function ReviewWorkspace({ mission, route }: { mission: Mission; route: R
         </div>
         {/* 제출물 커버 (1단계): 최신 제출을 크게. 누르면 원래 링크를 새 창으로 */}
         {mission.format === 'link' && latest && (
-          <SubmissionCover content={latest.content} format="link" category={category} size="big" version={latest.number} label={`${member.name} ${latest.number}차 제출 ${parseYouTube(latest.content) ? '영상 유튜브에서' : '링크'} 열기`} />
+          <SubmissionCover content={latest.content} format="link" category={category} size="big" version={latest.number} demo={latest.demoCover} label={`${member.name} ${latest.number}차 제출 ${parseYouTube(latest.content) ? '영상 유튜브에서' : '링크'} 열기`} />
         )}
         {deliverable ? (
           <VersionTimeline data={data} deliverable={deliverable} format={mission.format} category={category} showEditHistory />

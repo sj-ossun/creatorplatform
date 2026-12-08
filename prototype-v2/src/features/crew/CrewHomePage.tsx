@@ -281,6 +281,7 @@ function SubmissionCards({ crewId, category }: { crewId: string; category: strin
                   format={mission.format}
                   category={category}
                   version={version.number}
+                  demo={version.demoCover}
                   label={`${who}${mission.title} ${version.number}차 제출 ${parseYouTube(version.content) ? '영상 유튜브에서' : '링크'} 열기`}
                 />
                 <div className={styles.subBody}>

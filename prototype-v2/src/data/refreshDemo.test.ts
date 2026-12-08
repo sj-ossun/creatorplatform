@@ -10,7 +10,7 @@ describe('저장된 시연 데이터의 예시 기록 맞추기', () => {
     const old = {
       ...seed,
       showcases: seed.showcases.map((s) => (s.id === 'showcase-junho-1' ? { ...s, headline: '첫 장면 3초 숏폼으로 조회수 8만 회를 넘었어요', comment: '첫 3초에 비빔국수가 바로 보여 끝까지 보게 되는 영상이에요.', demoCover: undefined } : s)),
-      versions: seed.versions.map((v) => (v.id === 'version-junho-1' ? { ...v, description: '을지로 국숫집. 첫 장면에 비빔국수를 바로 보여줬어요.' } : v)),
+      versions: seed.versions.map((v) => (v.id === 'version-junho-1' ? { ...v, description: '을지로 국숫집. 첫 장면에 비빔국수를 바로 보여줬어요.', demoCover: undefined } : v)),
     };
     const d = refreshDemoExamples(old);
     const sc = d.showcases.find((s) => s.id === 'showcase-junho-1')!;
@@ -18,6 +18,7 @@ describe('저장된 시연 데이터의 예시 기록 맞추기', () => {
     expect(sc.headline).not.toContain('조회수');
     expect(sc.comment).not.toContain('비빔국수');
     expect(d.versions.find((v) => v.id === 'version-junho-1')!.description).toContain('갈비찜');
+    expect(d.versions.find((v) => v.id === 'version-junho-1')!.demoCover).toBe('galbi');
     // 다른 기록은 그대로
     expect(d.users).toBe(old.users);
   });

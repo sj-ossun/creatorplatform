@@ -71,7 +71,7 @@ export function VersionTimeline({ data, deliverable, format, highlightFeedbackId
               </div>
               <div className={styles.boxRow}>
               {/* 제출물 커버 (1단계): 링크 제출만. 링크는 상자 안에 따로 있어 커버는 장식 */}
-              {format === 'link' && <SubmissionCover content={v.content} format={format} category={category} size="row" />}
+              {format === 'link' && <SubmissionCover content={v.content} format={format} category={category} size="row" demo={v.demoCover} />}
               <dl className={styles.box} data-highlight={v.id === highlightVersionId || undefined}>
                 <div>
                   <dt>{format === 'link' ? '영상 링크' : '제출 내용'}</dt>

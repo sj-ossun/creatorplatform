@@ -138,6 +138,8 @@ export interface SubmissionVersion {
   late: boolean;
   /** 검토 전 수정 (사용자 확정 2026-11-18): 고칠 때마다 고치기 전 내용과 시각. 오래된 것부터 */
   edits?: VersionEdit[];
+  /** 시연용 예시 제출물의 가상 커버 이미지 (2026-12-08). 예시 데이터에만 있다 */
+  demoCover?: 'galbi';
   /** 함께 낸 파일 (2026-11-23, 최대 3개). 시연용: 이름·크기·형식만 남기고 실제 파일은 저장하지 않는다 */
   files?: SubmittedFile[];
 }
