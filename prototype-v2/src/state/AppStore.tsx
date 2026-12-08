@@ -17,6 +17,7 @@ import { getUser } from '../domain/queries';
 import type { AppData, ID, User } from '../domain/types';
 import { createSeed } from '../data/seed';
 import { markInboxRead } from '../domain/inbox';
+import { hasUnseenApproval, markApprovalSeen } from '../domain/accounts';
 import type { Storage } from '../storage/storage';
 import { executeCommand, type ExecOutcome } from './commit';
 import { canOpen, HOME, isPublic, popHistory, pushHistory, type LoginReason, type Route } from './routes';
@@ -38,6 +39,10 @@ export interface ConfirmSpec {
   body: string;
   stayLabel: string;
   goLabel: string;
+  /** 본문 아래 회색 상자로 보이는 세부 내용 (예: 브랜드·전달 정보) */
+  detail?: string;
+  /** 이 문구의 체크칸을 켜야 진행 버튼이 눌린다 (예: 정보 제공 동의) */
+  requireCheck?: string;
 }
 
 interface DialogState extends ConfirmSpec {
@@ -76,6 +81,10 @@ interface StoreValue {
   clearPending(): void;
   /** 알림함을 연 시각을 조용히 저장한다 (실패해도 화면은 그대로, 알림 없음) */
   markInboxSeen(): void;
+  /** 승인 알림을 본 것으로 표시 (업무 기록 아님, 저장 실패는 조용히 넘긴다) */
+  markApprovalSeen(): void;
+  /** 저장된 데이터를 다시 읽는다 (승인됐는지 다시 확인) */
+  reloadData(): void;
   requestReset(): Promise<void>;
   /** 저장하지 않은 입력 등록. body 는 확인 대화상자 본문 (예: 작성 중인 피드백은 사라져요.) */
   setDirty(key: string, body: string | null): void;
@@ -270,6 +279,27 @@ export function StoreProvider({ storage, initialData, initialStorageWarning = nu
     setData(next);
   }, [storage]);
 
+  const markApprovalSeenNow = useCallback(() => {
+    const me = sessionRef.current;
+    if (!me || busyRef.current || !hasUnseenApproval(me)) return;
+    const next = markApprovalSeen(dataRef.current, me.id, new Date().toISOString());
+    try {
+      storage.save(next);
+    } catch {
+      return;
+    }
+    dataRef.current = next;
+    setData(next);
+  }, [storage]);
+
+  const reloadData = useCallback(() => {
+    if (busyRef.current) return;
+    const res = storage.load();
+    if (res.kind !== 'ok') return;
+    dataRef.current = res.data;
+    setData(res.data);
+  }, [storage]);
+
   const execute = useCallback(
     async <T,>(compute: (d: AppData) => CommandResult<T>, successMessage: (v: T) => string) => {
       // 처리 중 가드: 저장이 끝나기 전 같은 명령이 다시 들어오지 않게 한다
@@ -338,6 +368,8 @@ export function StoreProvider({ storage, initialData, initialStorageWarning = nu
       requireLogin,
       clearPending,
       markInboxSeen,
+      markApprovalSeen: markApprovalSeenNow,
+      reloadData,
       requestReset,
       setDirty,
       confirm,
@@ -347,7 +379,7 @@ export function StoreProvider({ storage, initialData, initialStorageWarning = nu
       listFilter,
       setListFilter,
     }),
-    [data, session, user, route, pending, busy, execute, navigate, goBack, historySize, login, logout, requireLogin, clearPending, markInboxSeen, requestReset, setDirty, confirm, dialog, toast, storageWarning, listFilter],
+    [data, session, user, route, pending, busy, execute, navigate, goBack, historySize, login, logout, requireLogin, clearPending, markInboxSeen, markApprovalSeenNow, reloadData, requestReset, setDirty, confirm, dialog, toast, storageWarning, listFilter],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

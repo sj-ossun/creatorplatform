@@ -20,6 +20,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const FORWARD_CHANNELS = ['카카오톡', '전화', '문자', '기타'];
 
 export const OFFER_ERR = {
+  brandConsent: '브랜드에 정보를 제공하는 데 동의해야 수락할 수 있어요.',
   notAllowed: '이 제안을 다룰 수 있는 계정이 아니에요.',
   brand: '브랜드명을 입력해 주세요.',
   product: '제품명을 입력해 주세요.',
@@ -236,6 +237,8 @@ export interface RespondInput {
   memberIds?: ID[];
   /** UI 개선 C: 응답 화면을 열었을 때 본 조건 번호. 그사이 바뀌었으면 다시 확인하게 한다 */
   seenVersion?: number;
+  /** 2026-12-08 견본 15: 크루원이 수락할 때 브랜드에 정보(이름·활동 채널·연락처) 제공 동의. 없으면 수락할 수 없다 */
+  brandConsent?: boolean;
 }
 
 /** 수락·거절 (받는 본인 또는 크루장 대리). 수락하면 크루원별 진행 기록을 만든다 */
@@ -252,6 +255,7 @@ export function respondOffer(data: AppData, actorId: ID, recipientId: ID, input:
     if (!input.reason) errors.reason = OFFER_ERR.reason;
     else if (input.reason === 'other' && !input.note?.trim()) errors.note = OFFER_ERR.reasonNote;
   }
+  if (actor.role === 'member' && input.response === 'accepted' && !input.brandConsent) errors.brandConsent = OFFER_ERR.brandConsent;
   const memberIds = actor.role === 'leader' && input.response === 'accepted' ? [...new Set(input.memberIds ?? [])] : [];
   if (memberIds.length) {
     const own = new Set(crewMembersOf(data, actor));
@@ -266,6 +270,7 @@ export function respondOffer(data: AppData, actorId: ID, recipientId: ID, input:
     respondedVersion: offerVersion(offer),
     ...(input.response === 'declined' ? { declineReason: input.reason as DeclineReason, declineNote: input.note?.trim() ?? '' } : {}),
     ...(actor.role === 'leader' ? { proxyMemberIds: memberIds } : {}),
+    ...(actor.role === 'member' && input.response === 'accepted' ? { brandConsentAt: now } : {}),
   };
   let seq = data.seq;
   const progress: Proposal[] = [];

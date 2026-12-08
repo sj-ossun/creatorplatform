@@ -393,9 +393,11 @@ function OfferDetail({ offerId }: { offerId: string }) {
                     ? `${DECLINE_REASON_LABEL[r.declineReason!]}${r.declineNote ? `: ${r.declineNote}` : ''}`
                     : r.proxyMemberIds?.length
                       ? `진행: ${r.proxyMemberIds.map(name).join(', ')}`
-                      : r.reminders.length
-                        ? `다시 알림 ${r.reminders.length}회`
-                        : '-';
+                      : r.brandConsentAt
+                        ? `정보 제공 동의 ${formatDetail(r.brandConsentAt)}`
+                        : r.reminders.length
+                          ? `다시 알림 ${r.reminders.length}회`
+                          : '-';
                 return (
                   <tr key={r.id}>
                     <td>

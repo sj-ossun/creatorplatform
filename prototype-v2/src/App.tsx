@@ -199,6 +199,8 @@ function Shell() {
           body={dialog.body}
           stayLabel={dialog.stayLabel}
           goLabel={dialog.goLabel}
+          detail={dialog.detail}
+          requireCheck={dialog.requireCheck}
           onResolve={dialog.resolve}
         />
       )}

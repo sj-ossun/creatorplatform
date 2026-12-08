@@ -16,6 +16,8 @@ import type { OverviewFilter, Route } from '../../state/routes';
 import { PageHeader, pageStyles as ps } from '../common/Page';
 import { CrewMembers, MemberDetailPage } from './CrewPages';
 import { SideTabs } from '../../components/SideTabs/SideTabs';
+import { pendingSignups } from '../../domain/accounts';
+import { AccountsPanel } from './AccountsPanel';
 import { AdminDashboard } from '../performance/AdminDashboard';
 import { AdminOffers } from '../offers/AdminOffers';
 import { AdminNotices } from './AdminNotices';
@@ -105,6 +107,8 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
   const total = { ...result, unit: '건' as const };
   const size = scopeSize(data, filter);
 
+  const signupCount = pendingSignups(data).length;
+
   return (
     <div className={ps.screen}>
       <PageHeader title="운영 관리" />
@@ -120,10 +124,13 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           ...(SHOW_PERFORMANCE ? [{ key: 'dashboard' as const, label: '대시보드' }] : []),
           { key: 'offers' as const, label: '광고 제안' },
           { key: 'notices' as const, label: '공지' },
+          { key: 'accounts' as const, label: `크루 관리${signupCount ? ` ${signupCount}` : ''}` },
         ]}
       >
       {route.view === 'dashboard' && SHOW_PERFORMANCE ? (
         <AdminDashboard />
+      ) : route.view === 'accounts' ? (
+        <AccountsPanel presetCrewId={route.presetCrewId} />
       ) : route.view === 'notices' ? (
         <AdminNotices />
       ) : route.view === 'offers' ? (
@@ -308,9 +315,14 @@ function CrewOverview({ route }: { route: Extract<Route, { screen: 'overview' }>
           </h2>
           <div className={ps.pageHead}>
             <p className={ps.muted}>개수 기준: {scopeLabel(data, { ...f, crewId: selected.id }, !periodError)}</p>
-            <Button size="sm" onClick={() => void navigate({ screen: 'qna', crewId: selected.id })}>
-              이 크루 Q&A게시판 보기 (읽기 전용)
-            </Button>
+            <div className={ps.actions}>
+              <Button size="sm" onClick={() => void navigate({ screen: 'overview', view: 'accounts', presetCrewId: selected.id })}>
+                등록
+              </Button>
+              <Button size="sm" onClick={() => void navigate({ screen: 'qna', crewId: selected.id })}>
+                이 크루 Q&A게시판 보기 (읽기 전용)
+              </Button>
+            </div>
           </div>
           <CrewMembers crewId={selected.id} route={route} filter={filter} />
           <CrewProfileEditor key={selected.id} crewId={selected.id} />

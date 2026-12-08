@@ -39,7 +39,7 @@ export function excerpt(text: string, max = PREVIEW_CHARS): string {
 }
 
 export function canUseBoard(user: User | null | undefined): user is User {
-  return !!user && (user.role === 'member' || user.role === 'leader' || user.role === 'admin');
+  return !!user && (user.status ?? 'active') === 'active' && (user.role === 'member' || user.role === 'leader' || user.role === 'admin');
 }
 
 export function hasAgreed(data: AppData, userId: ID): boolean {

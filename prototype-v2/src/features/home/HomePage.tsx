@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Character } from '../../components/Character/Character';
 import { DueBadge } from '../../components/DueBadge/DueBadge';
@@ -21,6 +21,9 @@ import { Tag } from '../../components/Tag/Tag';
 import { crewProfile } from '../../domain/crewProfile';
 import { parseYouTube } from '../../domain/linkCover';
 import { showcaseViews } from '../../domain/showcase';
+import { accountStatus, hasUnseenApproval, pendingSignups } from '../../domain/accounts';
+import { withRo } from '../../domain/korean';
+import { ROLE_LABEL } from '../../domain/types';
 import styles from './Home.module.css';
 
 /**
@@ -32,7 +35,110 @@ import styles from './Home.module.css';
 export function HomePage() {
   const { session } = useStore();
   if (!session) return <Landing />;
+  if (accountStatus(session) !== 'active') return <WaitingHome user={session} />;
   return <MemberHome user={session} />;
+}
+
+/**
+ * 승인 대기 홈 (2026-12-08 견본 15). 뒤쪽 홈은 흐리게 보이는 빈 자리뿐이고 실제 데이터는 그리지 않는다.
+ * [승인됐는지 다시 확인]은 저장된 데이터를 다시 읽는다. 승인되면 바로 홈으로 바뀐다.
+ */
+function WaitingHome({ user }: { user: User }) {
+  const { reloadData } = useStore();
+  const [checked, setChecked] = useState(false);
+  const rejected = accountStatus(user) === 'rejected';
+  return (
+    <div className={styles.waitWrap}>
+      <div className={styles.waitBack} aria-hidden="true">
+        <div className={styles.waitBlock} data-h="hero" />
+        <div className={styles.waitGrid}>
+          <div className={styles.waitBlock} />
+          <div className={styles.waitBlock} />
+        </div>
+        <div className={styles.waitBlock} />
+      </div>
+      <section className={styles.waitCard} aria-labelledby="wait-title">
+        {rejected ? (
+          <>
+            <h1 id="wait-title" className={styles.waitTitle}>
+              이용할 수 없는 계정이에요
+            </h1>
+            <p className={styles.muted}>궁금한 점은 운영팀에 문의해 주세요.</p>
+          </>
+        ) : (
+          <>
+            <p className={styles.waitEyebrow}>가입이 완료됐어요</p>
+            <h1 id="wait-title" className={styles.waitTitle}>
+              운영팀 승인 대기 중
+            </h1>
+            <p className={styles.muted}>운영팀이 크루를 배정하면 바로 이용할 수 있어요.</p>
+            <Button
+              variant="strong"
+              onClick={() => {
+                reloadData();
+                setChecked(true);
+              }}
+            >
+              승인됐는지 다시 확인
+            </Button>
+            {checked && (
+              <p className={styles.hint} role="status">
+                아직 승인 전이에요. 승인되면 이 화면이 바로 홈으로 바뀌어요.
+              </p>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** 승인 직후 한 번만 보이는 안내. 처음 그릴 때 본 것으로 저장하고, 이 화면을 떠날 때까지는 보인다 */
+function ApprovalNotice({ user }: { user: User }) {
+  const { data, markApprovalSeen } = useStore();
+  const [show, setShow] = useState(() => hasUnseenApproval(user));
+  useEffect(() => {
+    if (show) markApprovalSeen();
+  }, [show, markApprovalSeen]);
+  if (!show) return null;
+  const crew = getCrew(data, user.crewId);
+  return (
+    <div className={styles.pending} role="status">
+      <p>
+        <strong>
+          {crew?.name} 크루에 {withRo(ROLE_LABEL[user.role])} 승인됐어요.
+        </strong>{' '}
+        이제 크루방·미션·자료실·커뮤니티를 쓸 수 있어요.
+      </p>
+      <Button variant="quiet" onClick={() => setShow(false)}>
+        닫기
+      </Button>
+    </div>
+  );
+}
+
+/** 운영자 홈: 승인을 기다리는 가입이 있으면 '가장 먼저 할 일'로 보인다 */
+function SignupFirst() {
+  const { data, navigate } = useStore();
+  const n = pendingSignups(data).length;
+  if (n === 0) return null;
+  return (
+    <section aria-labelledby="signup-first">
+      <div className={styles.secHead}>
+        <h2 className={styles.secTitle}>가장 먼저 할 일</h2>
+      </div>
+      <article className={styles.firstCard}>
+        <div className={styles.firstBody}>
+          <h3 id="signup-first">승인을 기다리는 가입이 {n}명 있어요</h3>
+          <p className={styles.muted}>크루와 역할을 정해 승인하면 바로 이용할 수 있어요.</p>
+        </div>
+        {/* 운영자 홈의 주황 버튼은 '운영 관리로' 하나만 둔다 */}
+        <Button variant="strong" onClick={() => void navigate({ screen: 'overview', view: 'accounts' })}>
+          크루 관리로
+        </Button>
+      </article>
+    </section>
+  );
 }
 
 function MemberHome({ user }: { user: User }) {
@@ -41,6 +147,7 @@ function MemberHome({ user }: { user: User }) {
   return (
     <div className={styles.home}>
       <Welcome user={user} />
+      <ApprovalNotice user={user} />
       {pending && (
         <div className={styles.pending}>
           <p>로그인 전에 선택했던 화면이 있어요.</p>
@@ -66,6 +173,7 @@ function MemberHome({ user }: { user: User }) {
           <div className={styles.oFirst}>
             {user.role === 'member' && <FirstTask user={user} />}
             {user.role === 'leader' && <ReviewFirst user={user} />}
+            {user.role === 'admin' && <SignupFirst />}
             {user.role === 'admin' && <AdminNotices user={user} />}
           </div>
           <div className={styles.oNews}>
@@ -388,7 +496,7 @@ function AdminNotices({ user }: { user: User }) {
 const NEWS_KINDS: Record<User['role'], InboxItem['kind'][]> = {
   member: ['offer', 'offer-update', 'offer-remind', 'notice', 'admin-notice', 'answer'],
   leader: ['offer', 'offer-update', 'offer-remind', 'question', 'notice', 'admin-notice', 'stale'],
-  admin: ['offer-response', 'offer-recommend', 'offer-stale', 'stale', 'proposal'],
+  admin: ['signup', 'offer-response', 'offer-recommend', 'offer-stale', 'stale', 'proposal'],
 };
 
 function News({ user }: { user: User }) {

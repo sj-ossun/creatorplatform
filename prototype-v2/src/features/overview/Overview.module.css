@@ -109,3 +109,16 @@
 .noticeMain { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 280px; overflow-wrap: anywhere; }
 .noticeEdit { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
 .noticeTitle { font-weight: var(--fw-bold); color: var(--text-strong); }
+
+/* 2026-12-08 견본 15: 크루 관리 */
+.accList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.accRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border-panel); border-radius: var(--radius-panel); background: var(--bg-surface); min-width: 0; }
+.accRow > :last-child:not(.accControls) { flex-basis: 100%; }
+.accWho { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.accControls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); min-width: 0; }
+.accControls select { max-width: 100%; }
+.accEmail { overflow-wrap: anywhere; min-width: 160px; }
+.accStatus { white-space: nowrap; font-weight: var(--fw-semibold); }
+.accStatus[data-s='waiting'] { color: #8A3A00; }
+.accStatus[data-s='rejected'] { color: var(--text-muted); }
+.accActions { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }

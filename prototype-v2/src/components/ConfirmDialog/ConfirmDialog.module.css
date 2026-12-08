@@ -21,3 +21,7 @@
 .title { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-bold); letter-spacing: var(--tracking-tight); }
 .body { color: var(--text-body); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+.detail { margin: 0; padding: var(--space-3); border-radius: 8px; background: var(--bg-subtle); color: var(--text-body); font-size: 14px; overflow-wrap: anywhere; }
+.check { display: flex; gap: var(--space-2); align-items: flex-start; font-weight: var(--fw-bold); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--neutral-900); flex: none; }

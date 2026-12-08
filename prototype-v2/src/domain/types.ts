@@ -20,6 +20,35 @@ export interface User {
   crewId: ID | null;
   /** 관리자의 담당 크루 */
   managedCrewIds: ID[];
+  /* ── 2026-12-08 견본 15: 구글 로그인·가입 (모두 선택 칸. 없으면 이미 가입·승인된 계정) ── */
+  /** 구글 이메일 */
+  email?: string;
+  /** 휴대폰 (운영팀만 봄) */
+  phone?: string;
+  /** 없으면 'active'. 'pending' = 가입했지만 운영자 승인 전, 'rejected' = 운영자가 거절 */
+  status?: AccountStatus;
+  signedUpAt?: Instant;
+  /** 가입 마무리에서 필수 동의(만 14세·약관·개인정보·제출물 활용)를 한 시각 */
+  consentAt?: Instant;
+  approvedAt?: Instant;
+  approvedBy?: ID;
+  /** 승인 안내('…크루에 승인됐어요')를 본 시각 */
+  approvalSeenAt?: Instant;
+  rejectedAt?: Instant;
+  rejectedBy?: ID;
+}
+
+export type AccountStatus = 'active' | 'pending' | 'rejected';
+
+/** 운영자가 미리 등록한 구글 이메일 (2026-12-08 견본 15). 이 이메일로 가입하면 승인 없이 그 크루로 들어간다 */
+export interface Registration {
+  id: ID;
+  email: string;
+  crewId: ID;
+  role: 'member' | 'leader';
+  createdAt: Instant;
+  createdBy: ID;
+  cancelledAt?: Instant;
 }
 
 export interface Crew {
@@ -303,6 +332,8 @@ export interface OfferRecipient {
   reminders: Instant[];
   /** UI 개선 C: 응답한 조건 번호 (1 = 처음 조건) */
   respondedVersion?: number;
+  /** 2026-12-08 견본 15: 수락할 때 브랜드에 정보 제공 동의한 시각 */
+  brandConsentAt?: Instant;
 }
 
 /** 크루장 → 자기 크루원 전달 기록 (실제 전달은 카톡 등 플랫폼 밖) */
@@ -532,6 +563,8 @@ export interface AppData {
   programs?: CrewProgram[];
   /** 크루 자료실 (2026-11-23, 선택 칸) */
   materials?: Material[];
+  /** 운영자가 미리 등록한 구글 이메일 (2026-12-08, 선택 칸) */
+  registrations?: Registration[];
   /** ID 생성용 증가 번호 */
   seq: number;
 }

@@ -1,3 +1,4 @@
+import { isActiveAccount } from '../domain/accounts';
 import { SHOW_PERFORMANCE } from '../domain/features';
 import { canManageMaterials, canSeeMaterials, getMaterial } from '../domain/materials';
 import { adminNoticesForCrew } from '../domain/adminNotices';
@@ -61,7 +62,9 @@ export type Route =
       memberId?: ID;
       tab?: DetailTab;
       /** 5단계: 전체 크루 화면의 '대시보드' 탭, 6-B: '제안' 탭 */
-      view?: 'status' | 'dashboard' | 'offers' | 'notices';
+      view?: 'status' | 'dashboard' | 'offers' | 'notices' | 'accounts';
+      /** 2026-12-08 견본 15: 크루 관리 '미리 등록'에 미리 고를 크루 */
+      presetCrewId?: ID;
       /** 6-B: 제안 상세 ('new' 는 새 제안 쓰기) */
       offerId?: ID;
       /** 6-B: 조건 수정 화면 */
@@ -124,6 +127,8 @@ export function globalMenu(user: User | null): GlobalMenu {
   const guide: NavItem = { key: 'guide', label: '이용 가이드', route: { screen: 'guide' }, activeOn: ['guide'] };
   // E1: 우수 사례는 로그인한 모든 역할의 상단 메뉴에서 바로 간다 (비로그인은 홈 요약 배너 → 로그인)
   const showcases: NavItem = { key: 'showcases', label: '우수 사례', route: { screen: 'showcases' }, activeOn: ['showcases'] };
+  // 2026-12-08 견본 15: 승인 대기 계정은 메뉴 없음(로고·이름·로그아웃만)
+  if (user && !isActiveAccount(user)) return { crewActivity: false, crewId: null, items: [] };
   if (user?.role === 'admin') {
     return {
       crewActivity: false,
@@ -232,6 +237,8 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
   if (isPublic(route)) return true;
   // 보호 페이지: 로그인하지 않았으면 열지 않는다 (미구현 단계도 같은 검사)
   if (!user) return false;
+  // 2026-12-08 견본 15: 승인 전·거절된 계정은 홈(승인 대기 안내)만
+  if (!isActiveAccount(user)) return route.screen === 'home' || route.screen === 'login';
   const inOwnCrew = (crewId: ID) => (user.role === 'leader' || user.role === 'member') && user.crewId === crewId;
   switch (route.screen) {
     case 'board': {
@@ -358,6 +365,7 @@ export function canOpen(data: AppData, user: User | null, route: Route): boolean
     }
     case 'overview': {
       if (user.role !== 'admin') return false;
+      if (route.presetCrewId && !user.managedCrewIds.includes(route.presetCrewId)) return false;
       const crewIds = [route.crewId, route.filter?.crewId].filter(Boolean) as ID[];
       if (crewIds.some((id) => !user.managedCrewIds.includes(id))) return false;
       if (route.memberId) {

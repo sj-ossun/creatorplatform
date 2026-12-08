@@ -1,3 +1,4 @@
+import { isActiveAccount } from '../../domain/accounts';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import emblem from '../../assets/brand/th-emblem.png';
 import { getCrew } from '../../domain/queries';
@@ -128,12 +129,12 @@ export function TopNav() {
 
         <div className={styles.right}>
           {session && <DemoControls />}
-          {session && <InboxButton />}
+          {session && isActiveAccount(session) && <InboxButton />}
           {session ? (
             <div className={styles.account}>
               <p className={styles.who} data-testid="current-account">
                 <span className={styles.name}>
-                  {session.name} · {ROLE_LABEL[session.role]}
+                  {session.name} · {isActiveAccount(session) ? ROLE_LABEL[session.role] : '승인 대기'}
                 </span>
                 <span className={styles.scope}>{scopeOf(data, session)}</span>
               </p>

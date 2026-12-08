@@ -6,6 +6,7 @@
  *   관리자: 검토 대기 쌓임(담당 크루, 2일 넘게 기다린 제출), 제안 상태 변경
  * 자기가 한 일은 알리지 않는다.
  */
+import { pendingSignups } from './accounts';
 import { SHOW_PERFORMANCE } from './features';
 import { aggregateStatuses } from './aggregate';
 import { DUE_SOON_MS } from './nudge';
@@ -30,11 +31,12 @@ export type InboxTarget =
   | { screen: 'board'; postId: string }
   | { screen: 'overview'; crewId?: string; memberId?: string; tab?: 'proposals' }
   | { screen: 'overview'; view: 'offers'; offerId: string }
+  | { screen: 'overview'; view: 'accounts' }
   | { screen: 'my-proposals'; offerId: string };
 
 export interface InboxItem {
   id: string;
-  kind: 'mission' | 'feedback' | 'notice' | 'admin-notice' | 'board-hidden' | 'showcase-consent' | 'showcase-result' | 'record-request' | 'due-soon' | 'nudge' | 'answer' | 'offer' | 'offer-remind' | 'offer-cancel' | 'offer-update' | 'offer-response' | 'offer-stale' | 'offer-recommend' | 'submission' | 'resubmission' | 'question' | 'stale' | 'proposal';
+  kind: 'mission' | 'feedback' | 'notice' | 'admin-notice' | 'board-hidden' | 'showcase-consent' | 'showcase-result' | 'record-request' | 'due-soon' | 'nudge' | 'answer' | 'offer' | 'offer-remind' | 'offer-cancel' | 'offer-update' | 'offer-response' | 'offer-stale' | 'offer-recommend' | 'submission' | 'resubmission' | 'question' | 'stale' | 'proposal' | 'signup';
   label: string;
   text: string;
   at: Instant;
@@ -65,6 +67,7 @@ export const INBOX_KIND_LABEL: Record<InboxItem['kind'], string> = {
   question: '질문',
   stale: '검토 지연',
   proposal: '제안 상태',
+  signup: '가입 승인',
 };
 
 export function inboxFor(data: AppData, user: User, now: Instant = new Date().toISOString()): InboxItem[] {
@@ -240,6 +243,10 @@ export function inboxFor(data: AppData, user: User, now: Instant = new Date().to
   }
 
   if (user.role === 'admin') {
+    // 2026-12-08 견본 15: 승인을 기다리는 가입
+    for (const u of pendingSignups(data)) {
+      push({ id: `signup-${u.id}`, kind: 'signup', text: `${u.name}님이 가입하고 승인을 기다려요.`, at: u.signedUpAt ?? now, target: { screen: 'overview', view: 'accounts' } });
+    }
     // 6-B: 제안 응답·무응답·추천 (담당 크루 범위)
     for (const o of data.offers) {
       const recs = data.offerRecipients.filter((r) => r.offerId === o.id);

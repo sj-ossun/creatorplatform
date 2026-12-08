@@ -37,14 +37,17 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       },
     ],
     users: [
-      { id: 'user-minji', name: '민지', role: 'member', crewId: 'crew-food', managedCrewIds: [] },
-      { id: 'user-junho', name: '준호', role: 'member', crewId: 'crew-food', managedCrewIds: [] },
-      { id: 'user-haneul', name: '하늘', role: 'member', crewId: 'crew-food', managedCrewIds: [] },
-      { id: 'user-sora', name: '소라', role: 'member', crewId: 'crew-beauty', managedCrewIds: [] },
-      { id: 'user-yuna', name: '유나', role: 'member', crewId: 'crew-beauty', managedCrewIds: [] },
-      { id: 'user-jihun', name: '지훈', role: 'leader', crewId: 'crew-food', managedCrewIds: [] },
-      { id: 'user-yujin', name: '유진', role: 'leader', crewId: 'crew-beauty', managedCrewIds: [] },
-      { id: 'user-seoyeon', name: '서연', role: 'admin', crewId: null, managedCrewIds: ['crew-food', 'crew-beauty'] },
+      { id: 'user-minji', name: '민지', role: 'member', crewId: 'crew-food', email: 'minji.creator@gmail.com', managedCrewIds: [] },
+      { id: 'user-junho', name: '준호', role: 'member', crewId: 'crew-food', email: 'junho.food@gmail.com', managedCrewIds: [] },
+      { id: 'user-haneul', name: '하늘', role: 'member', crewId: 'crew-food', email: 'haneul.eats@gmail.com', managedCrewIds: [] },
+      { id: 'user-sora', name: '소라', role: 'member', crewId: 'crew-beauty', email: 'sora.beauty@gmail.com', managedCrewIds: [] },
+      { id: 'user-yuna', name: '유나', role: 'member', crewId: 'crew-beauty', email: 'yuna.makeup@gmail.com', managedCrewIds: [] },
+      { id: 'user-jihun', name: '지훈', role: 'leader', crewId: 'crew-food', email: 'jihun.leader@gmail.com', managedCrewIds: [] },
+      { id: 'user-yujin', name: '유진', role: 'leader', crewId: 'crew-beauty', email: 'yujin.leader@gmail.com', managedCrewIds: [] },
+      { id: 'user-seoyeon', name: '서연', role: 'admin', crewId: null, email: 'seoyeon.ops@gmail.com', managedCrewIds: ['crew-food', 'crew-beauty'] },
+      // 2026-12-08 견본 15: 구글로 가입했지만 아직 크루가 없는 예시 계정(승인 대기, 시연용)
+      { id: 'user-hayun', name: '하윤', role: 'member', crewId: null, email: 'hayun.vlog@gmail.com', status: 'pending', signedUpAt: at(-1 * DAY - 5 * HOUR), managedCrewIds: [] },
+      { id: 'user-taeo', name: '태오', role: 'member', crewId: null, email: 'taeo.daily@gmail.com', status: 'pending', signedUpAt: at(-3 * HOUR), managedCrewIds: [] },
     ],
     missions: [
       {
@@ -256,6 +259,21 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       },
     ],
     // 2026-11-23: 크루 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
+    // 2026-12-08 견본 15: 운영자가 미리 등록한 구글 이메일 (시연용 예시). 다혜는 아직 가입하지 않음
+    registrations: [
+      ...(
+        [
+          ['minji.creator', 'crew-food', 'member'],
+          ['junho.food', 'crew-food', 'member'],
+          ['haneul.eats', 'crew-food', 'member'],
+          ['jihun.leader', 'crew-food', 'leader'],
+          ['sora.beauty', 'crew-beauty', 'member'],
+          ['yuna.makeup', 'crew-beauty', 'member'],
+          ['yujin.leader', 'crew-beauty', 'leader'],
+        ] as const
+      ).map(([e, crewId, role], i) => ({ id: `reg-${i + 1}`, email: `${e}@gmail.com`, crewId, role, createdAt: at(-20 * DAY), createdBy: 'user-seoyeon' })),
+      { id: 'reg-8', email: 'dahye.food@gmail.com', crewId: 'crew-food', role: 'member' as const, createdAt: at(-2 * DAY), createdBy: 'user-seoyeon' },
+    ],
     materials: [
       { id: 'material-1', crewId: 'crew-food', title: '3주차 촬영 구도 정리', description: '수업에서 본 구도 7가지를 정리했어요. 2쪽 예시 사진을 꼭 보세요.', files: [{ name: '3주차_촬영구도_정리.pdf', size: 2_516_582, ext: 'pdf' }, { name: '예시사진_모음.zip', size: 18_874_368, ext: 'zip' }], week: 3, authorId: 'user-jihun', createdAt: at(-2 * DAY) },
       {

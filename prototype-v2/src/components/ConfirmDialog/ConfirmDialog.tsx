@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Button/Button';
 import styles from './ConfirmDialog.module.css';
 
@@ -7,6 +7,8 @@ interface Props {
   body: string;
   stayLabel: string;
   goLabel: string;
+  detail?: string;
+  requireCheck?: string;
   onResolve: (go: boolean) => void;
 }
 
@@ -14,7 +16,8 @@ interface Props {
  * 확인 대화상자 (디자인 6.16).
  * 열리면 머무는 쪽 버튼에 초점, Esc 로 닫힘, 초점이 상자 밖으로 나가지 않고 닫으면 호출한 곳으로 돌아간다.
  */
-export function ConfirmDialog({ title, body, stayLabel, goLabel, onResolve }: Props) {
+export function ConfirmDialog({ title, body, stayLabel, goLabel, detail, requireCheck, onResolve }: Props) {
+  const [checked, setChecked] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const stayRef = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<Element | null>(null);
@@ -35,7 +38,7 @@ export function ConfirmDialog({ title, body, stayLabel, goLabel, onResolve }: Pr
       return;
     }
     if (e.key !== 'Tab') return;
-    const focusables = boxRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])');
+    const focusables = boxRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input');
     if (!focusables || focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -65,11 +68,18 @@ export function ConfirmDialog({ title, body, stayLabel, goLabel, onResolve }: Pr
         <p id="dialog-body" className={styles.body}>
           {body}
         </p>
+        {detail && <p className={styles.detail}>{detail}</p>}
+        {requireCheck && (
+          <label className={styles.check}>
+            <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+            {requireCheck}
+          </label>
+        )}
         <div className={styles.actions}>
           <Button ref={stayRef} onClick={() => onResolve(false)}>
             {stayLabel}
           </Button>
-          <Button variant="strong" onClick={() => onResolve(true)}>
+          <Button variant="strong" disabled={!!requireCheck && !checked} onClick={() => onResolve(true)}>
             {goLabel}
           </Button>
         </div>

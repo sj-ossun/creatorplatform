@@ -256,9 +256,9 @@ describe('UI 개선 C: 조건 번호·바뀐 항목', () => {
     expect(offerVersion(updated.value)).toBe(2);
     expect(updated.value.revisions?.[0].changes).toEqual([{ field: '단가', from: '200,000원', to: '250,000원' }]);
     const rec = d.offerRecipients.find((r) => r.offerId === sent.value.id)!;
-    const stale = respondOffer(d, 'user-sora', rec.id, { response: 'accepted', seenVersion: 1 }, at(3));
+    const stale = respondOffer(d, 'user-sora', rec.id, { response: 'accepted', brandConsent: true, seenVersion: 1 }, at(3));
     expect(stale.ok).toBe(false);
-    const ok = must(respondOffer(d, 'user-sora', rec.id, { response: 'accepted', seenVersion: 2 }, at(3)));
+    const ok = must(respondOffer(d, 'user-sora', rec.id, { response: 'accepted', brandConsent: true, seenVersion: 2 }, at(3)));
     expect(ok.value.respondedVersion).toBe(2);
   });
 });

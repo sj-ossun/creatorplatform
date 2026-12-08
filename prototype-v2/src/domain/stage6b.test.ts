@@ -64,13 +64,13 @@ describe('6-B 제안 보내기', () => {
     d = must(updateOffer(d, 'user-seoyeon', o.value.id, { ...BASE, price: '200000' }, at(0.1))).data;
     expect(inboxFor(d, u(d, 'user-minji'), at(0.2)).map((i) => i.kind)).toEqual(expect.arrayContaining(['offer', 'offer-update']));
     const rid = recipientsOf(d, o.value.id).find((r) => r.userId === 'user-minji')!.id;
-    d = must(respondOffer(d, 'user-minji', rid, { response: 'accepted' }, at(0.5))).data;
+    d = must(respondOffer(d, 'user-minji', rid, { response: 'accepted', brandConsent: true }, at(0.5))).data;
     expect(updateOffer(d, 'user-seoyeon', o.value.id, { ...BASE, price: '1' }, at(0.6)).ok).toBe(false);
     d = must(cancelOffer(d, 'user-seoyeon', o.value.id, at(0.7))).data;
     expect(d.offers.find((x) => x.id === o.value.id)?.cancelledAt).toBe(at(0.7));
     expect(inboxFor(d, u(d, 'user-junho'), at(0.8)).map((i) => i.kind)).toContain('offer-cancel');
     const jr = recipientsOf(d, o.value.id).find((r) => r.userId === 'user-junho')!.id;
-    expect(respondOffer(d, 'user-junho', jr, { response: 'accepted' }, at(0.9)).ok).toBe(false);
+    expect(respondOffer(d, 'user-junho', jr, { response: 'accepted', brandConsent: true }, at(0.9)).ok).toBe(false);
   });
 });
 
@@ -80,8 +80,8 @@ describe('6-B 응답', () => {
     const o = must(sendOffer(d, 'user-seoyeon', BASE, T0));
     d = o.data;
     const [rm, rj] = recipientsOf(d, o.value.id);
-    expect(respondOffer(d, 'user-junho', rm.id, { response: 'accepted' }, at(1)).ok).toBe(false);
-    const acc = must(respondOffer(d, 'user-minji', rm.id, { response: 'accepted' }, at(1)));
+    expect(respondOffer(d, 'user-junho', rm.id, { response: 'accepted', brandConsent: true }, at(1)).ok).toBe(false);
+    const acc = must(respondOffer(d, 'user-minji', rm.id, { response: 'accepted', brandConsent: true }, at(1)));
     d = acc.data;
     const prog = d.proposals.filter((p) => p.offerId === o.value.id);
     expect(prog.map((p) => [p.creatorId, p.status])).toEqual([['user-minji', 'negotiating']]);

@@ -110,7 +110,7 @@ function OfferCard({ offer, rec, focus }: { offer: Offer; rec: OfferRecipient; f
       {user.role === 'leader' ? (
         !offer.cancelledAt && <LeaderActions offer={offer} rec={rec} canRespond={open} />
       ) : (
-        open && <RespondForm key={offerVersion(offer)} rec={rec} leader={false} version={offerVersion(offer)} />
+        open && <RespondForm key={offerVersion(offer)} rec={rec} offer={offer} leader={false} version={offerVersion(offer)} />
       )}
     </article>
   );
@@ -154,7 +154,7 @@ function MemberPicker({ value, onChange, label, error }: { value: string[]; onCh
  * 크루원: 수락 → 확인 창 → 끝. 크루장: 수락 → 진행할 크루원 고르기 → 크루장으로 수락.
  * 거절 → 사유 고르기 → '거절 보내기'. 화면을 연 뒤 조건이 바뀌었으면 응답을 막고 최신 조건을 다시 보게 한다.
  */
-function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: boolean; version: number }) {
+function RespondForm({ rec, offer, leader, version }: { rec: OfferRecipient; offer: Offer; leader: boolean; version: number }) {
   const { user, execute, busy, confirm } = useStore();
   const [seenVersion] = useState(version);
   const [mode, setMode] = useState<'accepted' | 'declined' | ''>('');
@@ -165,15 +165,27 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
   useDirty(`offer-respond-${rec.id}`, mode !== '' && (reason !== '' || note !== '' || members.length > 0), '고르던 응답은 저장되지 않아요.');
 
   async function send(response: 'accepted' | 'declined') {
-    const go = await confirm({
-      title: response === 'accepted' ? '이 제안을 수락할까요?' : '이 제안을 거절할까요?',
-      body: '응답한 뒤에는 바꿀 수 없어요. 결과는 담당 관리자에게 알림으로 가요.',
-      stayLabel: '다시 볼게요',
-      goLabel: response === 'accepted' ? '수락하기' : '거절하기',
-    });
+    const accept = response === 'accepted';
+    const go = await confirm(
+      accept
+        ? {
+            title: '이 제안을 수락할까요?',
+            body: '수락하면 진행을 위해 아래 정보가 브랜드에 전달돼요. 응답한 뒤에는 바꿀 수 없어요.',
+            detail: `${offer.brand} · ${offer.product} / 전달 정보: 이름 · 활동 채널 주소 · 연락처(휴대폰)`,
+            requireCheck: '위 정보를 이 브랜드에 제공하는 데 동의해요',
+            stayLabel: '다시 볼게요',
+            goLabel: '동의하고 수락',
+          }
+        : {
+            title: '이 제안을 거절할까요?',
+            body: '응답한 뒤에는 바꿀 수 없어요. 결과는 담당 관리자에게 알림으로 가요.',
+            stayLabel: '다시 볼게요',
+            goLabel: '거절하기',
+          },
+    );
     if (!go) return;
     const out = await execute(
-      (d) => respondOffer(d, user.id, rec.id, { response, reason, note, memberIds: members, seenVersion }, new Date().toISOString()),
+      (d) => respondOffer(d, user.id, rec.id, { response, reason, note, memberIds: members, seenVersion, brandConsent: accept }, new Date().toISOString()),
       () => (response === 'accepted' ? '제안을 수락했어요. 담당자가 이어서 연락해요.' : '제안을 거절했어요.'),
     );
     if (out.status === 'invalid') setErrors(out.errors);
@@ -201,7 +213,7 @@ function RespondForm({ rec, leader, version }: { rec: OfferRecipient; leader: bo
           </Button>
         </div>
       )}
-      {mode === '' && !leader && <p className={ps.muted}>수락하면 확인 창이 한 번 더 떠요. 응답한 뒤에는 바꿀 수 없어요.</p>}
+      {mode === '' && !leader && <p className={ps.muted}>수락하면 브랜드에 전달되는 정보를 확인하고 동의하는 창이 떠요. 응답한 뒤에는 바꿀 수 없어요.</p>}
       {mode === 'accepted' && leader && (
         <form
           className={ps.form}

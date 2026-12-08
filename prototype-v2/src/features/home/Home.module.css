@@ -168,3 +168,13 @@
 @media (max-width: 767px) {
   .layout { gap: 24px; }
 }
+
+/* 2026-12-08 견본 15: 승인 대기 홈 */
+.waitWrap { position: relative; min-height: 520px; }
+.waitBack { display: flex; flex-direction: column; gap: 24px; filter: blur(3px); opacity: 0.6; pointer-events: none; user-select: none; }
+.waitBlock { height: 140px; border-radius: var(--radius-panel); background: var(--fill-50); }
+.waitBlock[data-h='hero'] { height: 160px; background: var(--warm); }
+.waitGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.waitCard { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 16px)); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 24px; text-align: center; border: 1px solid var(--line-200); border-radius: var(--radius-panel); background: var(--white); box-shadow: var(--shadow-float); }
+.waitEyebrow { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+.waitTitle { font-size: 24px; font-weight: 760; line-height: 1.35; }

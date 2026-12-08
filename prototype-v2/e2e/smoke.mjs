@@ -25,8 +25,15 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
 const topMenu = (page) => page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button').allInnerTexts();
 const crewNav = (page) => page.getByRole('navigation', { name: '크루 메뉴' });
 
+/** 2026-12-08 견본 15: 역할·시연 계정 고르기는 접힌 '시연용 빠른 로그인' 상자 안에 있다 */
+async function openQuickLogin(page) {
+  const box = page.locator('details', { has: page.getByText('시연용 빠른 로그인') });
+  await box.waitFor();
+  if (!(await box.evaluate((el) => el.open))) await box.locator('summary').click();
+}
 async function login(page, role, id) {
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
+  await openQuickLogin(page);
   await page.getByRole('radio', { name: new RegExp('^' + role) }).check();
   await page.getByLabel('시연 계정').selectOption(id);
   await page.getByRole('button', { name: '시연 로그인' }).click();
