@@ -14,7 +14,8 @@ import { opsAlerts } from './ops';
 import { crewMembers, getUser, missionsAssignedTo, missionsOfCrew, statusOf } from './queries';
 import { crewProfile } from './crewProfile';
 import { publishedShowcaseCount } from './showcase';
-import { todayKst } from './time';
+import { kstYmd, todayKst } from './time';
+import { leaderWeekCard, weekSubmission } from './calendar';
 import type { AppData, CommunityPost, Crew, Deliverable, ID, Instant, Mission, SubmissionVersion, User } from './types';
 import { memberTodo } from './views';
 
@@ -73,7 +74,7 @@ export function unansweredQuestions(data: AppData, crewId: ID | null): Community
   return postsOfCrew(data, crewId).filter((p) => p.kind === 'question' && !p.deletedAt && !isAnswered(data, p));
 }
 
-export type StatusCardKey = 'rate' | 'week' | 'offers' | 'inbox' | 'review' | 'unsubmitted' | 'questions' | 'stale-offers' | 'delayed' | 'recommend';
+export type StatusCardKey = 'rate' | 'week' | 'offers' | 'inbox' | 'current-week' | 'week-submit' | 'questions' | 'stale-offers' | 'delayed' | 'recommend';
 
 export interface StatusCard {
   key: StatusCardKey;
@@ -100,13 +101,17 @@ export function homeStatus(data: AppData, user: User, now: Instant): StatusCard[
     ];
   }
   if (user.role === 'leader') {
-    const urgent = urgentUnsubmitted(data, user.crewId, now);
-    const pending = aggregateStatuses(data, { crewIds: user.crewId ? [user.crewId] : [] }).counts.pending_review;
+    // 2026-12-18 견본 20 (사용자 승인): 현재 주차 · 이번 주 제출 · 받은 광고 제안 · 새 질문. 검토 대기는 아래 '검토를 기다리는 미션', 미제출은 크루방에서 본다
+    const wk = leaderWeekCard(data, user.crewId, now);
+    const md = (iso: Instant) => {
+      const x = kstYmd(iso);
+      return `${x.m}/${x.d}`;
+    };
+    const sub = weekSubmission(data, user.crewId, now);
     return [
-      { key: 'review', label: '검토 대기', value: pending, unit: '건', hint: '퀵 리뷰에서 처리해요' },
-      // 검토 1번 (사용자 확정): '미제출' 카드 하나. 급한 사람(마감 지남·임박)만 세고, 누르면 둘로 나눠 보여준다
-      { key: 'unsubmitted', label: '미제출', value: urgent.late.length + urgent.soon.length, unit: '명', hint: `마감 지남 ${urgent.late.length} · 임박 ${urgent.soon.length}` },
-      { key: 'offers', label: '처리 전 제안', value: pendingOfferCount(data, user), unit: '건', hint: '전달·추천 전인 받은 제안' },
+      { key: 'current-week', label: '현재 주차', value: wk ? wk.week : null, unit: '주차', hint: wk ? `${wk.total}주 중 · ${md(wk.start)} ~ ${md(wk.end)}` : '프로그램이 없어요' },
+      { key: 'week-submit', label: '이번 주 제출', value: sub.total ? sub.submitted : null, unit: `/${sub.total}명`, hint: sub.total ? '미제출은 크루방에서 확인' : '이번 주 마감 미션이 없어요' },
+      { key: 'offers', label: '받은 광고 제안', value: pendingOfferCount(data, user), unit: '건', hint: '전달·추천 전인 받은 제안' },
       { key: 'questions', label: '새 질문', value: unansweredQuestions(data, user.crewId).length, unit: '건', hint: '답변을 기다리는 Q&A' },
     ];
   }

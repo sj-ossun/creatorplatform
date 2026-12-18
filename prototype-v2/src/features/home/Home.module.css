@@ -24,15 +24,6 @@
 .statSub { font-size: 13px; color: var(--text-muted); }
 
 /* 크루장 미제출 펼침 */
-.unsubPanel { margin-top: 12px; padding: 16px 20px; border: 1px solid var(--line-200); border-radius: var(--radius-control); background: var(--white); }
-.unsubHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.unsubHead h3 { font-size: 16px; font-weight: 720; }
-.unsubList { list-style: none; margin: 4px 0 0; padding: 0; }
-.unsubGroup { display: flex; align-items: center; gap: 6px; padding: 12px 0 4px; font-size: 14px; font-weight: 700; }
-.unsubRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-panel); }
-.unsubMain { display: flex; flex-direction: column; min-width: 0; }
-.unsubMain b { font-size: 15px; font-weight: 650; }
-.unsubMain span { font-size: 13px; color: var(--text-muted); }
 
 /* 로그인 전 선택 화면 */
 .pending { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border: 1px solid var(--line-200); border-radius: var(--radius-control); background: var(--white); }
@@ -118,7 +109,6 @@
   .stat { padding: 10px 14px; }
   .statSub { display: none; }
   .statNum { font-size: 20px; }
-  .unsubPanel { grid-column: 1 / -1; }
   .welcome[data-admin] { grid-template-columns: minmax(0, 1fr); }
   .welcome[data-admin] > :last-child { grid-column: 1; grid-row: auto; width: 100%; }
   .firstCard { flex-direction: column; align-items: stretch; padding: 18px 18px 18px 24px; }
@@ -155,12 +145,13 @@
 }
 
 /* 2026-12-07 피드백: 한 줄 화면에서 주요 기능(크루방으로)을 위로, 우수 사례는 맨 아래 */
-.oFirst, .oNews, .oShowcase, .oRoom, .oBoard { display: flex; flex-direction: column; min-width: 0; }
+.oFirst, .oCal, .oNews, .oShowcase, .oRoom, .oBoard { display: flex; flex-direction: column; min-width: 0; }
 .oFirst:empty, .oRoom:empty { display: none; }
 @media (max-width: 900px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: 32px; }
   .mainCol, .asideCol { display: contents; }
   .oFirst { order: 1; }
+  .oCal { order: 1; }
   .oRoom { order: 2; }
   .oNews { order: 3; }
   .oBoard { order: 4; }

@@ -183,6 +183,25 @@ export interface ProgramWeek {
 }
 
 /** 크루 자료실 (2026-11-23): 크루장·담당 운영팀이 올린다. 종류 구분 없이 제목·주차만 */
+/** 크루 일정 공개 범위: 전체 공개(크루 + 담당 관리자) · 관리자만 · 나만 보기 */
+export type CalendarVisibility = 'crew' | 'admin' | 'private';
+
+/** 크루 일정 한 건 (2026-12-18 견본 20). 미션 마감은 저장하지 않고 미션에서 계산한다 */
+export interface CalendarEvent {
+  id: ID;
+  crewId: ID;
+  title: string;
+  /** 한국 날짜 YYYY-MM-DD */
+  day: string;
+  /** 한국 시각 HH:MM (선택) */
+  time?: string;
+  visibility: CalendarVisibility;
+  authorId: ID;
+  createdAt: Instant;
+  /** 시연용 예시 일정 */
+  demo?: boolean;
+}
+
 export interface Material {
   id: ID;
   crewId: ID;
@@ -587,6 +606,8 @@ export interface AppData {
   materials?: Material[];
   /** 운영자가 미리 등록한 구글 이메일 (2026-12-08, 선택 칸) */
   registrations?: Registration[];
+  /** 크루 일정 (2026-12-18 견본 20, 선택 칸) */
+  calendarEvents?: CalendarEvent[];
   /** ID 생성용 증가 번호 */
   seq: number;
 }

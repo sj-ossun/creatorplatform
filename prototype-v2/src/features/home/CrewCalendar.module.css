@@ -1,0 +1,68 @@
+/* 크루장 홈 '크루 일정' (견본 20, 2026-12-18) */
+.cal { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line-200); border-radius: var(--radius-panel); background: var(--white); min-width: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.title { font-size: 22px; line-height: 1.4; font-weight: 720; }
+.tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nav { width: 40px; height: 40px; border: 1px solid var(--line-200); border-radius: 10px; background: var(--white); color: var(--text-strong); font-size: 18px; font-weight: 700; cursor: pointer; }
+.nav:hover { background: var(--fill-50); }
+.month { min-width: 104px; text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+.muted { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+.legend { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.legendNote { font-size: 13px; color: var(--text-muted); }
+.chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; flex: none; }
+.chip[data-kind='crew'] { background: var(--blue-50); color: var(--blue-700); }
+.chip[data-kind='due'] { background: var(--red-50); color: var(--red-700); }
+.chip[data-kind='private'] { background: var(--plum-50); color: var(--plum-700); }
+.chip[data-kind='admin'] { background: var(--slate-50); color: var(--slate-700); }
+
+.grid { display: flex; flex-direction: column; border: 1px solid var(--line-100); border-radius: 12px; overflow: hidden; }
+.row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.row + .row { border-top: 1px solid var(--line-100); }
+.dow { padding: 6px 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--text-muted); background: var(--fill-50); }
+.cellWrap { display: block; min-width: 0; }
+.cellWrap + .cellWrap { border-left: 1px solid var(--line-100); }
+.cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 64px; padding: 6px; border: 0; background: var(--white); color: var(--text-strong); font: inherit; text-align: left; cursor: pointer; }
+.cell:hover { background: var(--fill-50); }
+.cell[data-out] { color: var(--ink-400); background: var(--fill-50); }
+.cell[data-selected] { box-shadow: inset 0 0 0 2px var(--ink-900); }
+.num { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.num[data-today] { background: var(--brand-bg); color: var(--brand-on); }
+.dots { display: flex; gap: 3px; padding-left: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.dots i[data-kind='crew'] { background: var(--blue-700); }
+.dots i[data-kind='due'] { background: var(--red-700); }
+.dots i[data-kind='private'] { background: var(--plum-700); }
+.dots i[data-kind='admin'] { background: var(--slate-700); }
+
+.day { display: flex; flex-direction: column; gap: 6px; }
+.dayTitle { font-size: 16px; font-weight: 720; }
+.empty { font-size: 14px; color: var(--text-muted); }
+.events { list-style: none; margin: 0; padding: 0; }
+.events li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-panel); flex-wrap: wrap; }
+.events li:first-child { border-top: 0; }
+.evTitle { flex: 1; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.evLink { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text-strong); font: inherit; font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; min-height: 32px; }
+
+/* 일정 추가 상자 */
+.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: var(--overlay); }
+.dialog { width: 100%; max-width: 440px; max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border-radius: var(--radius-panel); background: var(--bg-surface); box-shadow: var(--shadow-float); }
+.dlgTitle { font-size: 20px; font-weight: 750; margin-bottom: 12px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.vis { border: 0; margin: 0 0 4px; padding: 0; }
+.vis legend { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.radio { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--line-200); border-radius: 10px; cursor: pointer; }
+.radio[data-on] { border-color: var(--ink-900); background: var(--fill-50); }
+.radio input { margin-top: 3px; accent-color: var(--ink-900); }
+.radio b { display: block; font-size: 14px; }
+.radio small { display: block; font-size: 12px; color: var(--text-muted); }
+.err { margin: 6px 0 0; font-size: 13px; color: var(--red-700); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 767px) {
+  .cal { padding: 20px 16px; }
+  .cell { min-height: 48px; padding: 4px 2px; align-items: center; }
+  .dots { padding-left: 0; }
+  .num { min-width: 24px; height: 24px; font-size: 13px; }
+  .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

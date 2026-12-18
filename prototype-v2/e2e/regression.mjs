@@ -921,6 +921,23 @@ try {
   const o5 = await ov15();
   check('견본15 390px 가로 넘침 없음(로그인·구글 창·가입 마무리·크루 관리·가입 관리)', [o1, o2, o3, o4, o5].every((x) => x <= 0), [o1, o2, o3, o4, o5].join(','));
   await logout(page);
+  // 2026-12-18 견본 20 (사용자 승인): 크루장 홈 숫자 칸 · 크루 일정 · 우수 사례 영역 삭제
+  await login(page, '크루장', 'user-jihun');
+  const labels20 = await page.getByRole('list', { name: '내 현황' }).getByRole('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  check('견본20 크루장 숫자 칸: 현재 주차 · 이번 주 제출 · 받은 광고 제안 · 새 질문', /^현재 주차 \d주차$/.test(labels20[0]) && /^이번 주 제출 (\d+\/\d+명|없음)$/.test(labels20[1]) && labels20[2].startsWith('받은 광고 제안') && labels20[3].startsWith('새 질문') && labels20.length === 4, labels20.join(' / '));
+  check('견본20 크루장 홈: 검토를 기다리는 미션 · 크루 일정 있음, 우수 사례 영역 없음', (await page.getByRole('heading', { name: '검토를 기다리는 미션' }).count()) === 1 && (await page.getByRole('heading', { name: '크루 일정' }).count()) === 1 && (await page.getByRole('heading', { name: '우수 사례', exact: true }).count()) === 0);
+  await page.getByRole('button', { name: '+ 일정 추가' }).click();
+  const addDlg = page.getByRole('dialog', { name: '일정 추가' });
+  check('견본20 크루장 공개 범위: 전체 공개 · 나만 보기 (관리자만 없음)', (await addDlg.getByRole('radio').count()) === 2 && (await addDlg.getByRole('radio', { name: /관리자만/ }).count()) === 0);
+  await addDlg.getByRole('button', { name: '일정 저장' }).click();
+  await page.getByText('일정 이름을 적어 주세요.').waitFor({ timeout: 3000 }).catch(() => {});
+  check('견본20 일정 이름 없으면 안내', (await page.getByText('일정 이름을 적어 주세요.').count()) === 1);
+  await addDlg.getByLabel('일정 이름').fill('회귀 촬영 모임');
+  await addDlg.getByRole('button', { name: '일정 저장' }).click();
+  await addDlg.waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+  check('견본20 일정 저장 → 고른 날 목록에 보임', (await page.getByRole('list', { name: /일 일정$/ }).getByText('회귀 촬영 모임').count()) === 1);
+  check('견본20 크루장 홈 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await logout(page);
 } catch (e) {
   check('회귀 검사 흐름이 끝까지 진행됨', false, String(e).split('\n').slice(0, 3).join(' / '));
   await page.screenshot({ path: `${SHOTS}/regression-error.png`, fullPage: true }).catch(() => {});

@@ -46,7 +46,7 @@ function boot(storage: Storage, volatileWarning: string | null): Boot {
   const loaded = storage.load();
   if (loaded.kind === 'ok') {
     // 예전에 저장된 시연 데이터의 예시 기록을 지금 예시 내용으로 맞춘다 (바뀐 게 있을 때만 저장)
-    const data = refreshDemoExamples(loaded.data);
+    const data = refreshDemoExamples(loaded.data, new Date().toISOString());
     if (data !== loaded.data) {
       try {
         storage.save(data);

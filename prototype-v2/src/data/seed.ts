@@ -6,7 +6,7 @@
 import { CREW_PRESETS } from '../domain/crewProfile';
 import { defaultWeeks, kstWeekStart } from '../domain/program';
 import { todayKst } from '../domain/time';
-import type { AppData, Instant } from '../domain/types';
+import type { AppData, CalendarEvent, Instant } from '../domain/types';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -261,6 +261,8 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
       },
     ],
     // 2026-11-23: 크루 자료실 (시연용: 파일 이름·크기만, 실제 파일은 없음)
+    // 2026-12-18 견본 20: 크루 일정 (시연용 예시)
+    calendarEvents: demoCalendarEvents(now),
     // 2026-12-08 견본 15: 운영자가 미리 등록한 구글 이메일 (시연용 예시). 다혜는 아직 가입하지 않음
     registrations: [
       ...(
@@ -352,6 +354,17 @@ export function createSeed(now: Instant = new Date().toISOString()): AppData {
   };
 }
 
+/** 시연용 크루 일정: 기준 시각의 한국 날짜에서 며칠 뒤 (푸드 A 크루) */
+function demoCalendarEvents(now: Instant): CalendarEvent[] {
+  const dayAfter = (n: number) => todayKst(new Date(new Date(now).getTime() + n * DAY).toISOString());
+  const base = { crewId: 'crew-food', createdAt: now, demo: true } as const;
+  return [
+    { ...base, id: 'calendar-demo-meet', title: '크루 정기 모임 (예시)', day: dayAfter(1), time: '19:00', visibility: 'crew', authorId: 'user-jihun' },
+    { ...base, id: 'calendar-demo-ops', title: '광고주 미팅 (예시)', day: dayAfter(4), time: '14:00', visibility: 'admin', authorId: 'user-seoyeon' },
+    { ...base, id: 'calendar-demo-me', title: '정산 서류 정리 (예시)', day: dayAfter(6), visibility: 'private', authorId: 'user-jihun' },
+  ];
+}
+
 // 2026-12-08 사용자 결정: 준호 우수 사례 예시를 갈비찜 영상으로 바꿈
 const JUNHO_DESC = '동네 갈비찜집. 첫 장면에 집게로 갈비를 들어 올리는 모습을 바로 보여줬어요.';
 const JUNHO_LINK = 'https://example.com/share/junho-food-v1';
@@ -367,8 +380,10 @@ const JUNHO_SHOWCASE = {
  * 예시 데이터는 처음 열 때만 만들어 저장하므로, 예시 문구를 바꿔도 예전에 연 브라우저에는 반영되지 않는다.
  * 예시 id 의 기록이 예전 예시 그대로일 때만 바꾸고, 사용자가 만든 기록은 건드리지 않는다. 바뀐 것이 없으면 같은 객체를 돌려준다.
  */
-export function refreshDemoExamples(d: AppData): AppData {
+export function refreshDemoExamples(d: AppData, now: Instant = d.seededAt): AppData {
   let next = d;
+  // 2026-12-18 견본 20: 크루 일정 칸이 없던 예전 데이터에는 예시 일정을 넣는다 (칸이 있으면 비어 있어도 그대로)
+  if (!d.calendarEvents) next = { ...next, calendarEvents: demoCalendarEvents(now) };
   const sc = d.showcases.find((x) => x.id === 'showcase-junho-1');
   if (sc && sc.demoCover !== 'galbi') {
     next = { ...next, showcases: next.showcases.map((x) => (x.id === sc.id ? { ...x, ...JUNHO_SHOWCASE } : x)) };

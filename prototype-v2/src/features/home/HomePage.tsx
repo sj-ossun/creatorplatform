@@ -5,7 +5,7 @@ import { DueBadge } from '../../components/DueBadge/DueBadge';
 import { NoticeTag } from '../../components/NoticeTag/NoticeTag';
 import { StatusChip } from '../../components/StatusChip/StatusChip';
 import { authorLabel, boardPosts } from '../../domain/board';
-import { adminHomeNotices, homeStatus, leaderTodo, memberProgress, roomSummary, urgentUnsubmitted, type StatusCard } from '../../domain/crewRoom';
+import { adminHomeNotices, homeStatus, memberProgress, roomSummary, type StatusCard } from '../../domain/crewRoom';
 import { dueState } from '../../domain/due';
 import { inboxFor, type InboxItem } from '../../domain/inbox';
 import { getCrew, getUser } from '../../domain/queries';
@@ -15,6 +15,7 @@ import { leaderReviewTodo, memberTodo } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import type { Route } from '../../state/routes';
 import { Landing } from './Landing';
+import { CrewCalendar } from './CrewCalendar';
 import { ShowcaseThumb } from '../showcase/ShowcaseThumb';
 import { Tag } from '../../components/Tag/Tag';
 import { crewProfile } from '../../domain/crewProfile';
@@ -184,17 +185,32 @@ function MemberHome({ user }: { user: User }) {
             {user.role === 'admin' && <SignupFirst />}
             {user.role === 'admin' && <AdminNotices user={user} />}
           </div>
-          <div className={styles.oNews}>
-            <News user={user} />
-          </div>
-          <div className={styles.oShowcase}>
-            <ShowcaseTiles />
-          </div>
+          {/* 2026-12-18 견본 20: 크루장 홈은 검토 → 크루 일정, 새 소식은 오른쪽으로, 우수 사례 영역은 뺀다 */}
+          {user.role === 'leader' && user.crewId && (
+            <div className={styles.oCal}>
+              <CrewCalendar user={user} crewId={user.crewId} />
+            </div>
+          )}
+          {user.role !== 'leader' && (
+            <div className={styles.oNews}>
+              <News user={user} />
+            </div>
+          )}
+          {user.role !== 'leader' && (
+            <div className={styles.oShowcase}>
+              <ShowcaseTiles />
+            </div>
+          )}
         </div>
         <aside className={styles.asideCol} aria-label={user.role === 'admin' ? '커뮤니티' : '내 크루와 게시판'}>
           {user.role !== 'admin' && (
             <div className={styles.oRoom}>
               <RoomLink user={user} />
+            </div>
+          )}
+          {user.role === 'leader' && (
+            <div className={styles.oNews} data-side>
+              <News user={user} />
             </div>
           )}
           <div className={styles.oBoard}>
@@ -238,27 +254,19 @@ function Welcome({ user }: { user: User }) {
   );
 }
 
-/** 내 현황 숫자 줄 (v0.7 5.5): 칸 전체가 링크. 크루장 '미제출'은 누르면 마감 지남/임박 목록이 펼쳐진다 */
+/** 내 현황 숫자 줄 (v0.7 5.5): 칸 전체가 링크. 크루장 칸은 견본 20(2026-12-18): 현재 주차·이번 주 제출은 크루방으로 */
 function StatusStrip({ user }: { user: User }) {
-  const { data, navigate, setListFilter } = useStore();
+  const { data, navigate } = useStore();
   const [now] = useState(() => new Date().toISOString());
-  const [openUnsub, setOpenUnsub] = useState(false);
   const crewId = user.crewId;
   const go = (card: StatusCard) => {
     switch (card.key) {
       case 'rate':
       case 'week':
+      case 'current-week':
+      case 'week-submit':
         // v0.7: 달성률·이번 주 할 일은 크루방으로
         return crewId ? void navigate({ screen: 'crew', crewId }) : undefined;
-      case 'review': {
-        if (!crewId) return;
-        const first = leaderTodo(data, crewId, now).reviews[0];
-        if (first) return void navigate({ screen: 'review', missionId: first.mission.id, filter: 'pending_review' });
-        setListFilter('todo');
-        return void navigate({ screen: 'missions', crewId });
-      }
-      case 'unsubmitted':
-        return setOpenUnsub((o) => !o);
       case 'offers':
         return void navigate({ screen: 'my-proposals' });
       case 'inbox':
@@ -282,13 +290,10 @@ function StatusStrip({ user }: { user: User }) {
               type="button"
               className={styles.stat}
               onClick={() => go(c)}
-              aria-label={`${c.label} ${c.value ?? '없음'}${c.value === null ? '' : c.unit}${c.key === 'unsubmitted' ? `, ${c.hint}` : ''}`}
-              aria-expanded={c.key === 'unsubmitted' ? openUnsub : undefined}
-              aria-controls={c.key === 'unsubmitted' ? 'home-unsubmitted' : undefined}
+              aria-label={`${c.label} ${c.value ?? '없음'}${c.value === null ? '' : c.unit}`}
             >
               <span className={styles.statLabel}>
                 {c.label}
-                {c.key === 'unsubmitted' && <span aria-hidden="true"> {openUnsub ? '▴' : '▾'}</span>}
               </span>
               <span className={styles.statNum}>
                 {c.value === null ? '–' : <span className="num">{formatCount(c.value)}</span>}
@@ -299,56 +304,7 @@ function StatusStrip({ user }: { user: User }) {
           </li>
         ))}
       </ul>
-      {openUnsub && crewId && <UnsubmittedPanel crewId={crewId} now={now} onClose={() => setOpenUnsub(false)} />}
     </>
-  );
-}
-
-/** 크루장 '미제출' 펼침: 마감 지남(이미 늦음) / 마감 임박(24시간 안, 재촉 알림 대상) */
-function UnsubmittedPanel({ crewId, now, onClose }: { crewId: string; now: string; onClose: () => void }) {
-  const { data, navigate } = useStore();
-  const { late, soon } = urgentUnsubmitted(data, crewId, now);
-  const name = (id: string) => getUser(data, id)?.name ?? '';
-  const group = (kind: 'late' | 'soon', rows: typeof late) =>
-    rows.length > 0 && (
-      <>
-        <li className={styles.unsubGroup}>
-          <DueBadge state={kind} /> <span className="num">{rows.length}</span>명 · {kind === 'late' ? '이미 늦었어요' : '24시간 안, 아직 기간 안'}
-        </li>
-        {rows.map((r) => (
-          <li key={`${r.mission.id}-${r.memberId}`} className={styles.unsubRow}>
-            <div className={styles.unsubMain}>
-              <b>
-                {name(r.memberId)} · {r.mission.title}
-              </b>
-              <span>
-                {kind === 'late' ? '지난 마감' : '마감'} <time dateTime={r.mission.dueAt}>{formatList(r.mission.dueAt)}</time>
-              </span>
-            </div>
-            <Button size="sm" onClick={() => void navigate({ screen: 'mission', missionId: r.mission.id })} aria-label={kind === 'late' ? `${name(r.memberId)} ${r.mission.title} 미션 보기` : `${r.mission.title} 제출 재촉 알림 보내기`}>
-              {kind === 'late' ? '미션 보기' : '제출 재촉 알림 보내기'}
-            </Button>
-          </li>
-        ))}
-      </>
-    );
-  return (
-    <div className={styles.unsubPanel} id="home-unsubmitted">
-      <div className={styles.unsubHead}>
-        <h3>미제출 {late.length + soon.length}명</h3>
-        <Button size="sm" variant="quiet" onClick={onClose}>
-          접기
-        </Button>
-      </div>
-      {late.length + soon.length === 0 ? (
-        <p className={styles.muted}>마감이 지났거나 24시간 안으로 남은 미제출이 없어요.</p>
-      ) : (
-        <ul className={styles.unsubList} aria-label="급한 미제출 목록">
-          {group('late', late)}
-          {group('soon', soon)}
-        </ul>
-      )}
-    </div>
   );
 }
 

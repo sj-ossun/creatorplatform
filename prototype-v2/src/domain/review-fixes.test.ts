@@ -27,7 +27,8 @@ describe('디자인 검토 1번: 마감 지남 / 마감 임박', () => {
     expect(dueState(m, 'completed', at(11 * HOUR))).toBe(null);
   });
 
-  it('크루장 홈 미제출 카드는 지남+임박만 세고, 펼치면 둘로 나뉜다', () => {
+  // 2026-12-18 견본 20: 홈 '미제출' 카드는 없어졌다(미제출은 크루방에서). 지남/임박 나누기 계산은 그대로 확인한다
+  it('미제출 지남+임박 나누기', () => {
     let d = createSeed(T0);
     // 마감 임박 미션 (12시간 뒤) 하나를 더한다
     d = must(createMission(d, 'user-jihun', { title: '임박 미션', criteria: '기준', format: 'link', dueLocal: toKstLocal(at(12 * HOUR)), targetIds: ['user-minji', 'user-junho'] }, at(1))).data;
@@ -36,8 +37,6 @@ describe('디자인 검토 1번: 마감 지남 / 마감 임박', () => {
     const urgent = urgentUnsubmitted(d, 'crew-food', now);
     expect(urgent.soon.map((r) => r.memberId)).toEqual(['user-minji']);
     expect(urgent.late.every((r) => r.mission.dueAt <= now)).toBe(true);
-    const card = homeStatus(d, u(d, 'user-jihun'), now).find((c) => c.key === 'unsubmitted')!;
-    expect(card.value).toBe(urgent.late.length + urgent.soon.length);
-    expect(card.hint).toBe(`마감 지남 ${urgent.late.length} · 임박 ${urgent.soon.length}`);
+    expect(homeStatus(d, u(d, 'user-jihun'), now).some((c) => c.label === '미제출')).toBe(false);
   });
 });
