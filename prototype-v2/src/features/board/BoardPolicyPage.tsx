@@ -4,7 +4,7 @@ import { PageHeader, pageStyles as ps } from '../common/Page';
 import styles from './Board.module.css';
 
 /**
- * 전체 크루 게시판 운영 정책 (사용자가 작성한 원문, [커뮤니티명]만 'CREW(가칭)'으로 채움).
+ * 전체 크루 게시판 운영 정책 (사용자가 작성한 원문, [커뮤니티명]만 '넥크크'로 채움).
  * 원문과 프로토타입 동작이 다른 곳은 고치지 않고 아래 '이 프로토타입에서 동작하는 범위'에 따로 적는다.
  */
 export function BoardPolicyPage() {
@@ -12,7 +12,7 @@ export function BoardPolicyPage() {
   return (
     <div className={`${ps.screen} ${ps.reading}`}>
       <Breadcrumbs items={[{ label: '전체 크루 게시판', onClick: () => void navigate({ screen: 'board' }) }, { label: '운영 정책' }]} />
-      <PageHeader title="CREW(가칭) 전체 이용 게시판 운영 정책" />
+      <PageHeader title="넥크크 전체 이용 게시판 운영 정책" />
       <section className={styles.scope} aria-labelledby="scope-title">
         <h2 id="scope-title" className={ps.sectionTitle}>
           이 프로토타입에서 동작하는 범위
@@ -27,7 +27,7 @@ export function BoardPolicyPage() {
         </ul>
       </section>
       <article className={styles.policy}>
-        <p>CREW(가칭)은 모든 회원이 안전하고 즐겁게 소통할 수 있는 공간을 지향합니다. 건전한 게시판 문화 조성을 위해 아래의 이용 정책을 준수해 주시기 바랍니다.</p>
+        <p>넥크크는 모든 회원이 안전하고 즐겁게 소통할 수 있는 공간을 지향합니다. 건전한 게시판 문화 조성을 위해 아래의 이용 정책을 준수해 주시기 바랍니다.</p>
         <h2>1. 기본 원칙</h2>
         <ul>
           <li>상호 존중: 모든 회원은 서로의 의견과 다양성을 존중하며 예의를 갖추어 소통해야 합니다.</li>

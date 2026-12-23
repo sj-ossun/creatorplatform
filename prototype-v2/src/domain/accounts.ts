@@ -314,5 +314,5 @@ export function accountRows(data: AppData, admin: User, crewId?: ID): AccountRow
 /** 크루 관리 '안내 문구 복사' 내용 */
 export function inviteText(data: AppData, row: AccountRow): string {
   const crew = getCrew(data, row.crewId);
-  return `CREW ${crew?.name ?? ''} 크루에 등록됐어요. CREW에 접속해 이 구글 계정(${row.email})으로 로그인하세요.`;
+  return `넥크크 ${crew?.name ?? ''} 크루에 등록됐어요. 넥크크에 접속해 이 구글 계정(${row.email})으로 로그인하세요.`;
 }

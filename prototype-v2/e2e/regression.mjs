@@ -538,7 +538,7 @@ try {
   await page.getByRole('heading', { level: 1 }).first().waitFor();
   at390.push(['크루원 광고 제안', await overflow()]);
   await page.getByRole('button', { name: '크루방으로' }).click().catch(() => {});
-  await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+  await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
   await page.getByRole('button', { name: '크루방으로' }).click();
   await crewNav(page).getByRole('button', { name: '커뮤니티' }).click();
   at390.push(['크루원 커뮤니티 목록', await overflow()]);
@@ -706,7 +706,7 @@ try {
   await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '미션' }).click();
   await page.getByRole('button', { name: '미션 등록' }).first().click();
   check('견본14 미션 등록: 텍스트 형식 설명', (await page.getByText(/링크 외에 다른 형태로 제출하는 미션/).count()) === 1);
-  await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+  await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
   const dlg14 = page.getByRole('alertdialog'); if (await dlg14.count()) await dlg14.getByRole('button').last().click();
   await page.waitForTimeout(300);
   await logout(page);
@@ -715,7 +715,7 @@ try {
   await page.getByRole('banner').getByRole('button', { name: '로그인', exact: true }).click();
   check('견본15 로그인: Google 버튼 + 빠른 로그인은 접혀 있음', (await page.getByRole('button', { name: 'Google로 계속하기' }).count()) === 1 && !(await page.locator('details', { has: page.getByText('시연용 빠른 로그인') }).evaluate((el) => el.open)));
   await page.getByRole('button', { name: 'Google로 계속하기' }).click();
-  const pop = page.getByRole('dialog', { name: 'google.com(으)로 CREW 계속하기' });
+  const pop = page.getByRole('dialog', { name: 'google.com(으)로 넥크크 계속하기' });
   await pop.waitFor();
   check('견본19 작은 창: 최근 계정 1개(처음이면 민지) + 다른 계정 사용 · 취소', (await pop.getByRole('button', { name: /minji\.creator/ }).count()) === 1 && (await pop.getByRole('button', { name: '다른 계정 사용' }).count()) === 1 && (await pop.getByRole('button', { name: '취소' }).count()) === 1);
   await pop.getByRole('button', { name: '취소' }).click();
@@ -765,7 +765,7 @@ try {
   await page.getByText(/새봄님을 .* 크루원으로 승인했어요/).waitFor();
   const hayun = pendingList.getByRole('listitem').filter({ hasText: '하윤' });
   await hayun.getByRole('button', { name: '거절', exact: true }).click();
-  check('견본16 거절 확인 문구', (await page.getByRole('alertdialog').getByText('거절하면 하윤님은 CREW에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.').count()) === 1);
+  check('견본16 거절 확인 문구', (await page.getByRole('alertdialog').getByText('거절하면 하윤님은 넥크크에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.').count()) === 1);
   await confirmDialog(page, '거절하기');
   await page.waitForTimeout(400);
   check('견본15 승인·거절 뒤 대기 없음', (await page.getByText('승인을 기다리는 가입이 없어요').count()) === 1);
@@ -886,7 +886,8 @@ try {
   const caseCard = page.getByRole('article', { name: /우수 사례/ }).first();
   check('견본17 우수 사례: 제출한 영상·게시물 보기 링크 + 조회수 없음', (await caseCard.getByRole('link', { name: /제출한 영상 ↗/ }).count()) === 1 && (await caseCard.getByRole('link', { name: /게시물 보기 ↗/ }).count()) === 1 && (await caseCard.getByText('조회수', { exact: true }).count()) === 0);
   await logout(page);
-  check('견본17 공개 홈 우수 사례 카드에 조회수 없음', (await page.locator('#landing-cases').getByText(/조회수 .*직접 입력|조회수 확인 전/).count()) === 0 && (await page.locator('#landing-cases').getByRole('article').count()) >= 1);
+  // 2026-12-23 견본 23: 공개 홈에서 우수 사례 칸을 뺐다 (우수 사례 페이지 검사는 위에서 그대로)
+  check('견본23 공개 홈에 우수 사례 칸 없음', (await page.locator('#landing-cases').count()) === 0 && (await page.getByRole('heading', { name: '크루가 만든 콘텐츠' }).count()) === 0);
 
   // 390px 가로 넘침: 로그인·구글 창·가입 마무리·크루 관리
   await page.setViewportSize({ width: 390, height: 844 });

@@ -60,7 +60,7 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
       <div className={styles.loginCard} aria-labelledby="login-title" role="region">
         <div className={styles.loginHead}>
           <h1 className={styles.pageTitle} id="login-title">
-            CREW 로그인
+            넥크크 로그인
           </h1>
           <p className={styles.lead2}>구글 계정으로 시작해요.</p>
         </div>
@@ -78,7 +78,7 @@ export function LoginPage({ route }: { route: Extract<Route, { screen: 'login' }
           <p className={styles.small}>처음이면 가입한 뒤 운영팀 승인을 거쳐요.</p>
         </div>
         <QuickLogin route={route} />
-        <p className={`${styles.small} ${styles.terms}`}>계속하면 CREW 이용약관과 개인정보 처리방침을 확인한 것으로 봐요.</p>
+        <p className={`${styles.small} ${styles.terms}`}>계속하면 넥크크 이용약관과 개인정보 처리방침을 확인한 것으로 봐요.</p>
       </div>
       {chooser && <GoogleChooser onClose={() => setChooser(false)} onFinish={(email, crewName) => setStep({ kind: 'finish', email, crewName })} onRejected={() => setStep({ kind: 'rejected' })} />}
     </div>
@@ -172,7 +172,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
             <span className={styles.gIconBig} />
           </div>
           <h2 className={styles.gPopTitle} id={titleId}>
-            google.com(으)로 CREW 계속하기
+            google.com(으)로 넥크크 계속하기
           </h2>
           <p className={styles.gPopQ}>계속하려면 계정을 선택하세요</p>
           {recent && (
@@ -223,7 +223,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
               <h2 className={styles.gTitle} id={titleId}>
                 계정을 선택하세요.
               </h2>
-              <p className={styles.gTo}>CREW(으)로 이동</p>
+              <p className={styles.gTo}>넥크크(으)로 이동</p>
               <ul className={styles.gList} aria-label="시연용 구글 계정">
                 {accounts.map((a) => (
                   <li key={a.email}>
@@ -269,7 +269,7 @@ function GoogleChooser({ onClose, onFinish, onRejected }: { onClose: () => void;
               <h2 className={styles.gTitle} id={titleId}>
                 로그인
               </h2>
-              <p className={styles.gTo}>CREW(으)로 이동</p>
+              <p className={styles.gTo}>넥크크(으)로 이동</p>
               <label className={styles.gLabel} htmlFor="g-email">
                 이메일
               </label>

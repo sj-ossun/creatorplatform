@@ -146,7 +146,7 @@ function PendingRow({ target, crews }: { target: User; crews: CrewOption[] }) {
             // 2026-12-08 사용자 확정 문구
             const go = await confirm({
               title: `${target.name}님의 가입을 거절할까요?`,
-              body: `거절하면 ${target.name}님은 CREW에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.`,
+              body: `거절하면 ${target.name}님은 넥크크에 합류가 불가능해요. 로그인 시 이용할 수 없는 계정이라고 안내됩니다.`,
               stayLabel: '다시 볼게요',
               goLabel: '거절하기',
             });

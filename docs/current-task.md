@@ -1,9 +1,16 @@
 # 현재 작업
 
-최종 갱신: 2026-12-18
+최종 갱신: 2026-12-23
 
 ## 지금 단계
 개발 계획 1주 차(11/26~12/2)예요. 베타 전 피드백(12/1 회의)을 반영해 프로토타입을 고치는 중이에요. 1기는 플랫폼 없이 운영하는 것이 기본이고, 이번 주 배포·DB 연결을 시도해요.
+
+## 견본 23 공개 홈 정리 · 이름 넥크크 (2026-12-23, 사용자 '견본 23 승인')
+- 견본: https://claude.ai/artifact/LXHQKqWaEmKJvdkJR1G2my (4차까지 고침)
+- 공개 홈: 특징 3칸·크루원 후기·이번 주 미션·우수 사례·[이번 주 미션 보기] 뺌. 첫 화면·마무리 문구 바꿈. 카페 → 패션(티셔츠 그림), 카테고리 '활동 중/준비 중' 글자 없앰, 이름 아래 가운데·크게
+- 이름 CREW(가칭) → 넥크크: 로고(넥크크 + Next Creator Crew), 공개 홈, 로그인·구글 창, 게시판 운영 정책, 가입 거절·등록 안내, 알림 미리보기, 맨 아래, 브라우저 탭. `CLAUDE.md` 용어 줄도 바꿈
+- 그대로: 우수 사례 페이지·상단 메뉴 '우수 사례', 크루원 홈 우수 사례 카드, 이용 방법, 로그인 뒤 화면들. 코드 안 이름(CREW_… 같은 변수, 저장 키 `crew-prototype-v2/…`)은 바꾸지 않음
+- 바뀐 곳: `features/home/Landing.tsx`·`Landing.module.css`·`landingArt.ts`, `components/TopNav`·`SiteFooter`·`SimFrame`, `features/public/LoginPage.tsx`, `features/board/BoardPolicyPage.tsx`, `features/overview/AccountsPanel.tsx`, `domain/accounts.ts`, `index.html`, e2e `smoke.mjs`(공개 홈 검사 교체)·`regression.mjs`(이름·우수 사례 칸 검사)
 
 ## 크루장 화면 개선 (2026-12-18, 3차 회의 피드백)
 - 견본 20 크루장 홈: **승인 → 적용함**(아래). 견본 21 크루방(크루장)·견본 22 크루장 광고 제안 흐름: 사용자가 '다음 단계에서 승인하면 진행'이라 **코드 변경 없음, 승인 대기**

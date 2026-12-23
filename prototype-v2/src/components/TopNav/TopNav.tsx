@@ -112,11 +112,11 @@ export function TopNav() {
   return (
     <header className={styles.bar} data-public={!session || undefined}>
       <div className={styles.inner}>
-        <button type="button" className={styles.logo} onClick={() => void go({ screen: 'home' })} aria-label="CREW 홈">
+        <button type="button" className={styles.logo} onClick={() => void go({ screen: 'home' })} aria-label="넥크크 홈">
           <img src={emblem} alt="" className={styles.emblem} width={40} height={45} />
           <span className={styles.wordmark}>
-            <span className={styles.crew}>CREW</span>
-            <span className={styles.by}>by Treasure Hunter</span>
+            <span className={styles.crew}>넥크크</span>
+            <span className={styles.by}>Next Creator Crew</span>
           </span>
         </button>
 

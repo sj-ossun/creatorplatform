@@ -1,7 +1,7 @@
 /**
  * v2 브라우저 점검 (디자인 시스템 v0.7 + 확정 견본 v3).
  * 실행: npm run build:v2 && npx vite preview --config prototype-v2/vite.config.ts --port 4174 --strictPort 를 띄운 뒤 `npm run e2e:v2`
- * 확인: 공개 홈 순서·예시 표시, 역할별 상단 메뉴, 로그인 홈 뼈대, 크루 메뉴 카드, 제출 → 피드백 보내기 → 같은 링크로 다시 제출('지난 링크와 같음'),
+ * 확인: 공개 홈 순서·카테고리·이름, 역할별 상단 메뉴, 로그인 홈 뼈대, 크루 메뉴 카드, 제출 → 피드백 보내기 → 같은 링크로 다시 제출('지난 링크와 같음'),
  *       광고 제안 이름, 화면마다 주황 버튼 하나 이하, 390px 가로 넘침 없음, 페이지 오류 없음.
  */
 import { createRequire } from 'node:module';
@@ -57,11 +57,11 @@ for (const width of [1280, 390]) {
 
   // 공개 홈
   const order = await page.locator('main h2').allInnerTexts();
-  const want = ['먼저 해본 크루원들 이야기', '미션 하나가 기록으로 남기까지', '이번 주에 만들어볼 미션', '크루가 만든 콘텐츠'];
-  check(`${w} 공개 홈 순서: 후기 → 이용 방법 → 이번 주 미션 → 우수 사례`, want.every((t, i) => order.indexOf(t) === order.indexOf(want[0]) + i), order.join(' / '));
-  // 2026-12-08 사용자 결정(안 A): 예시 수치 대신 숫자 없는 특징 3개
-  check(`${w} 공개 홈 특징 3개(예시 수치 없음) + 후기 '예시' 표시`, (await page.getByRole('list', { name: 'CREW 특징' }).getByRole('listitem').count()) === 3 && (await page.getByText('예시 수치', { exact: true }).count()) === 0 && (await page.getByText('크루원 후기 (예시)').count()) === 1);
-  check(`${w} 후기 별점 5·4·5`, (await page.getByRole('img', { name: /만족도 5점 만점에/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').match(/(\d)점$/)[1]).join(''))) === '545');
+  // 2026-12-23 견본 23(사용자 승인): 특징 3칸·크루원 후기·이번 주 미션·우수 사례를 뺌. 카페 → 패션, 카테고리는 이름만
+  check(`${w} 공개 홈 순서: 이용 방법 → 마무리 (후기·이번 주 미션·우수 사례 없음)`, order.length === 2 && order[0] === '미션 하나가 기록으로 남기까지' && /혼자보다 크루와 함께/.test(order[1]), order.join(' / '));
+  check(`${w} 공개 홈 특징 3칸·[이번 주 미션 보기] 없음`, (await page.getByText('1:1 피드백').count()) === 0 && (await page.getByRole('button', { name: '이번 주 미션 보기' }).count()) === 0);
+  check(`${w} 카테고리 5개(카페 → 패션), 활동 중·준비 중 글자 없음`, (await page.getByRole('list', { name: '크루 카테고리' }).getByRole('listitem').allInnerTexts()).map((t) => t.trim()).join('|') === '푸드|여행|패션|뷰티|리빙' && (await page.getByText(/크루 \d+개 활동 중|크루 준비 중/).count()) === 0);
+  check(`${w} 이름 넥크크: 로고·제목 위 표·마무리 문구`, (await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).count()) === 1 && (await page.getByText('크리에이터 크루 플랫폼 넥크크 (Next Creator Crew)').count()) === 1 && (await page.getByText('가입이 승인된 후 정식으로 크루에 합류하게 됩니다.').count()) === 1 && (await page.getByText(/CREW/).count()) === 0);
   check(`${w} 공개 홈 주황 버튼 1개`, (await orangeButtons(page)) === 1);
   check(`${w} 공개 홈 가로 넘침 없음`, (await overflow(page)) <= 0);
   if (width === 1280) check(`${w} 공개 메뉴: 이용 방법·우수 사례`, (await topMenu(page)).join('|') === '이용 방법|우수 사례');
@@ -77,7 +77,7 @@ for (const width of [1280, 390]) {
   check(`${w} 홈 우수 사례 작은 카드(새 소식 아래)`, (await page.getByRole('heading', { name: '우수 사례', exact: true }).count()) === 1 && (await page.getByRole('list', { name: '우수 사례' }).getByRole('button').count()) >= 1);
   await page.getByRole('list', { name: '우수 사례' }).getByRole('button').first().click();
   check(`${w} 우수 사례 카드 → 우수 사례 페이지의 그 사례`, (await page.getByRole('heading', { level: 1, name: '우수 사례' }).count()) === 1 && (await page.locator('article[data-focus]').count()) === 1);
-  await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+  await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
   await page.screenshot({ path: `${SHOTS}/member-home-${width}.png`, fullPage: true });
 
   // 크루방 + 크루 메뉴 카드 + 커뮤니티 게시판
@@ -156,7 +156,7 @@ for (const width of [1280, 390]) {
     check(`${w} 최근 제출물 제목 → 그 사람 퀵 리뷰`, (await page.getByRole('heading', { name: '하늘' }).count()) >= 1);
     check(`${w} 퀵 리뷰 큰 커버`, (await page.getByRole('link', { name: '하늘 1차 제출 영상 유튜브에서 열기 (새 창)' }).count()) === 1);
     check(`${w} 퀵 리뷰: (수정됨) + 고치기 전 내용`, (await page.getByText(/^\(수정됨 · /).count()) === 1 && (await page.getByText(/고치기 전 내용 보기 \(1번 고침\)/).count()) === 1);
-    await page.getByRole('banner').getByRole('button', { name: 'CREW 홈' }).click();
+    await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
     await page.getByRole('button', { name: /검토하기$/ }).first().click();
     await page.locator('label[data-result="revision_requested"]').first().click();
     await page.getByRole('textbox').last().fill('첫 장면에 메뉴를 먼저 보여 주세요.');
