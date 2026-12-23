@@ -700,14 +700,72 @@ try {
   await login(page, '크루장', 'user-jihun');
   await page.getByRole('button', { name: '크루방으로' }).click();
   check('견본14 크루장 크루 메뉴·크루방에 성과 없음', (await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '성과' }).count()) === 0 && (await page.getByRole('heading', { name: '크루 성과' }).count()) === 0);
-  const todo14 = page.locator('section[aria-labelledby="leader-todo-title"]');
-  await todo14.getByRole('button', { name: /^완료/ }).click();
-  check('견본14 처리할 일: 완료는 숫자만(사람 목록 없음)', (await todo14.getByRole('list', { name: '완료 목록' }).count()) === 0 && (await todo14.getByText(/할 일이 없어 숫자만/).count()) === 1);
+  // 2026-12-23 견본 21: 처리할 일은 오른쪽 칸에 검토 대기 · 답변 대기만 (완료 목록 없음)
+  const todo14 = page.locator('aside section[aria-labelledby="todo-title"]');
+  check('견본21 처리할 일: 오른쪽 칸 · 검토 대기와 답변 대기만', (await todo14.count()) === 1 && (await todo14.getByText(/^검토 대기 \d+/).count()) === 1 && (await todo14.getByText(/^답변 대기 \d+/).count()) === 1 && (await todo14.getByText(/^완료/).count()) === 0);
   await page.getByRole('navigation', { name: '크루 메뉴' }).getByRole('button', { name: '미션' }).click();
   await page.getByRole('button', { name: '미션 등록' }).first().click();
   check('견본14 미션 등록: 텍스트 형식 설명', (await page.getByText(/링크 외에 다른 형태로 제출하는 미션/).count()) === 1);
   await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
   const dlg14 = page.getByRole('alertdialog'); if (await dlg14.count()) await dlg14.getByRole('button').last().click();
+  await page.waitForTimeout(300);
+  await logout(page);
+
+  // ── 2026-12-23 견본 21: 크루장 크루방 ──
+  await login(page, '크루장', 'user-jihun');
+  await page.getByRole('button', { name: '크루방으로' }).click();
+  const title21 = page.getByRole('heading', { level: 1, name: /크루방$/ });
+  await title21.waitFor();
+  const banner21 = page.locator('header', { has: title21 });
+  const badge21 = banner21.locator('b').filter({ hasText: /^\d주차$/ });
+  check('견본21 배너 맨 위 주차 칩(시그니처 주황 + 흰 글자) + 8칸 막대', (await badge21.count()) === 1 && (await badge21.evaluate((e) => { const c = getComputedStyle(e); return c.backgroundColor === 'rgb(255, 110, 0)' && c.color === 'rgb(255, 255, 255)'; })) && (await banner21.getByRole('list', { name: /8주 중 \d주차/ }).getByRole('listitem').count()) === 8);
+  const main21 = await page.locator('main h2, main section h2').allTextContents();
+  const idx = (t) => main21.findIndex((x) => x.trim() === t);
+  check('견본21 가운데 순서: 주차별 안내 → 크루원 → 출석', idx('주차별 안내') >= 0 && idx('주차별 안내') < idx('크루원') && idx('크루원') < idx('출석'));
+  const side21 = (await page.locator('aside h2').allTextContents()).map((x) => x.trim());
+  const firstSide = await page.locator('aside > section').first().locator('#me-title').count();
+  check('견본21 오른쪽 순서: 내 프로필 → 이번 주 크루 진행 상황 → 처리할 일 → 크루 일정', firstSide === 1 && side21.join('|') === '이번 주 크루 진행 상황|처리할 일|크루 일정', side21.join('|'));
+  const cards21 = await page.getByRole('list', { name: '크루원 카드' }).getByRole('listitem').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  check('견본21 크루원 카드 3개 높이 같음', cards21.length === 3 && new Set(cards21).size === 1, cards21.join(','));
+  // 출석: 모두 고르지 않으면 막고, 다 고르면 저장
+  const att21 = page.locator('section', { has: page.getByRole('heading', { name: '출석' }) });
+  await att21.getByRole('button', { name: '출석 저장' }).click();
+  check('견본21 출석: 빠진 크루원이 있으면 안내', await att21.getByText('모든 크루원의 참석·불참을 골라 주세요.').waitFor({ timeout: 5000 }).then(() => true, () => false));
+  for (const row of await att21.getByRole('button', { name: '참석' }).all()) await row.click();
+  await att21.getByRole('button', { name: '출석 저장' }).click();
+  await page.getByText(/출석을 저장했어요/).first().waitFor();
+  await att21.getByRole('tab', { name: '모아 보기' }).click();
+  check('견본21 출석 모아 보기 표', (await att21.getByRole('table').count()) === 1);
+  // 프로필 설정: 이름 옆 톱니바퀴
+  await page.locator('aside').getByRole('button', { name: '프로필 설정' }).click();
+  const pf21 = page.getByRole('dialog', { name: '프로필 설정' });
+  await pf21.getByLabel(/닉네임/).fill('맛집지훈');
+  await pf21.getByRole('button', { name: '프로필 저장' }).click();
+  await pf21.waitFor({ state: 'detached' });
+  check('견본21 톱니바퀴 → 프로필 설정 → 닉네임이 내 프로필에', (await page.locator('#me-title').textContent()) === '맛집지훈');
+  // 작은 달력 날짜 → 그 날짜로 큰 달력 → 내가 쓴 일정 누르면 바로 편집
+  const sch21 = page.locator('section', { has: page.locator('#sch-title') });
+  const meet = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.includes('data')); const raw = JSON.parse(localStorage.getItem(k)); const d = raw.data ?? raw; return d.calendarEvents.find((e) => e.id === 'calendar-demo-meet').day; });
+  const [, mm, dd] = meet.split('-').map(Number);
+  const miniDay = sch21.getByRole('button', { name: new RegExp(`^${mm}월 ${dd}일`) });
+  if (await miniDay.count()) {
+    await miniDay.click();
+    const big21 = page.getByRole('dialog', { name: '달력 확대 · 일정 등록' });
+    check('견본21 작은 달력 날짜 → 그 날짜가 골라진 큰 달력', (await big21.getByRole('heading', { level: 3 }).textContent()).startsWith(`${mm}월 ${dd}일`));
+    await big21.getByRole('button', { name: '크루 정기 모임 (예시) 편집' }).click();
+    const ed21 = page.getByRole('dialog', { name: '일정 편집' });
+    await ed21.getByLabel(/시간/).fill('20:30');
+    await ed21.getByRole('button', { name: '수정 저장' }).click();
+    await ed21.waitFor({ state: 'detached' });
+    check('견본21 일정 누르면 바로 편집 → 저장 반영', (await big21.getByText('20:30').count()) >= 1);
+    await page.keyboard.press('Escape');
+  } else {
+    check('견본21 작은 달력 날짜 → 큰 달력 (예시 모임이 다음 달이라 이번 달력에 없음, 건너뜀)', true);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  check('견본21 크루장 크루방 390px 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(300);
   await logout(page);
 

@@ -1,3 +1,4 @@
+import { demoAttendance } from '../domain/attendance';
 /**
  * 재현 가능한 예시 데이터 (명세 7.1).
  * 최초 실행 또는 명시적 초기화에서만 호출한다. 렌더링·새로고침에서 다시 만들지 않는다.
@@ -12,6 +13,12 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
 export function createSeed(now: Instant = new Date().toISOString()): AppData {
+  const base = createBaseSeed(now);
+  // 견본 21: 예시 출석·채널
+  return { ...base, attendance: demoAttendance(base, now), users: base.users.map((u) => (DEMO_CHANNEL[u.id] ? { ...u, channel: DEMO_CHANNEL[u.id] } : u)) };
+}
+
+function createBaseSeed(now: Instant): AppData {
   const t = new Date(now).getTime();
   const at = (offsetMs: number) => new Date(t + offsetMs).toISOString();
 
@@ -380,10 +387,22 @@ const JUNHO_SHOWCASE = {
  * 예시 데이터는 처음 열 때만 만들어 저장하므로, 예시 문구를 바꿔도 예전에 연 브라우저에는 반영되지 않는다.
  * 예시 id 의 기록이 예전 예시 그대로일 때만 바꾸고, 사용자가 만든 기록은 건드리지 않는다. 바뀐 것이 없으면 같은 객체를 돌려준다.
  */
+const DEMO_CHANNEL: Record<string, string> = {
+  'user-minji': '유튜브 · 민지의 동네한끼 (예시)',
+  'user-junho': '인스타그램 · 준호네 맛집지도 (예시)',
+  'user-haneul': '틱톡 · 하늘먹방 (예시)',
+  'user-jihun': '유튜브 · 지훈의 맛집탐방 (예시)',
+  'user-sora': '유튜브 · 소라뷰티 (예시)',
+  'user-yuna': '인스타그램 · 유나메이크업 (예시)',
+};
+
 export function refreshDemoExamples(d: AppData, now: Instant = d.seededAt): AppData {
   let next = d;
   // 2026-12-18 견본 20: 크루 일정 칸이 없던 예전 데이터에는 예시 일정을 넣는다 (칸이 있으면 비어 있어도 그대로)
   if (!d.calendarEvents) next = { ...next, calendarEvents: demoCalendarEvents(now) };
+  // 견본 21: 예시 출석·채널
+  // 견본 21: 출석 칸이 없던 예전 데이터에만 예시 출석·채널을 넣는다 (이후 사용자가 지운 채널은 다시 넣지 않는다)
+  if (!d.attendance) next = { ...next, attendance: demoAttendance(next, now), users: next.users.map((u) => (DEMO_CHANNEL[u.id] && !u.channel ? { ...u, channel: DEMO_CHANNEL[u.id] } : u)) };
   const sc = d.showcases.find((x) => x.id === 'showcase-junho-1');
   if (sc && sc.demoCover !== 'galbi') {
     next = { ...next, showcases: next.showcases.map((x) => (x.id === sc.id ? { ...x, ...JUNHO_SHOWCASE } : x)) };

@@ -17,6 +17,8 @@ export const CALENDAR_ERR = {
   day: '날짜를 골라 주세요.',
   time: '시간은 00:00 ~ 23:59 사이로 골라 주세요.',
   visibility: '고를 수 없는 공개 범위예요.',
+  notFound: '일정을 찾을 수 없어요.',
+  notAuthor: '내가 쓴 일정만 고칠 수 있어요.',
 } as const;
 
 export const VISIBILITY_LABEL: Record<CalendarVisibility, string> = { crew: '전체 공개', admin: '관리자만', private: '나만 보기' };
@@ -46,6 +48,37 @@ export interface CalendarEventInput {
   day: string;
   time?: string;
   visibility: CalendarVisibility;
+}
+
+/** 일정 이름·날짜·시간·공개 범위 확인 (추가·편집 공통) */
+function checkEventInput(input: CalendarEventInput, allowed: CalendarVisibility[]): { errors: Record<string, string>; title: string; time?: string } {
+  const errors: Record<string, string> = {};
+  const title = input.title.trim();
+  if (!title) errors.title = CALENDAR_ERR.title;
+  else if (title.length > 40) errors.title = CALENDAR_ERR.titleLong;
+  if (!isValidDay(input.day)) errors.day = CALENDAR_ERR.day;
+  const time = input.time?.trim() || undefined;
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.time = CALENDAR_ERR.time;
+  if (!allowed.includes(input.visibility)) errors.visibility = CALENDAR_ERR.visibility;
+  return { errors, title, time };
+}
+
+/** 이 사람이 이 일정을 고칠 수 있나: 쓴 사람이고, 지금도 그 크루에 일정을 쓸 수 있을 때 */
+export function canEditCalendarEvent(user: User, e: CalendarEvent): boolean {
+  return e.authorId === user.id && calendarVisibilitiesFor(user, e.crewId).length > 0;
+}
+
+/** 견본 21 8차: 일정 편집. 쓴 사람만 고칠 수 있다. 미션 마감은 미션에서 고친다 */
+export function updateCalendarEvent(data: AppData, actorId: ID, input: Omit<CalendarEventInput, 'crewId'> & { id: ID }, now: Instant): CommandResult<CalendarEvent> {
+  const actor = getUser(data, actorId);
+  const before = (data.calendarEvents ?? []).find((e) => e.id === input.id);
+  if (!before) return { ok: false, errors: { [FORM_ERROR]: CALENDAR_ERR.notFound } };
+  if (!actor || !canEditCalendarEvent(actor, before)) return { ok: false, errors: { [FORM_ERROR]: CALENDAR_ERR.notAuthor } };
+  const { errors, title, time } = checkEventInput({ ...input, crewId: before.crewId }, calendarVisibilitiesFor(actor, before.crewId));
+  if (Object.keys(errors).length) return { ok: false, errors };
+  const { time: _old, ...rest } = before;
+  const updated: CalendarEvent = { ...rest, title, day: input.day, ...(time ? { time } : {}), visibility: input.visibility, updatedAt: now };
+  return { ok: true, data: { ...data, calendarEvents: (data.calendarEvents ?? []).map((e) => (e.id === before.id ? updated : e)) }, value: updated };
 }
 
 export function addCalendarEvent(data: AppData, actorId: ID, input: CalendarEventInput, now: Instant): CommandResult<CalendarEvent> {
@@ -84,6 +117,8 @@ export interface CalendarItem {
   time?: string;
   missionId?: ID;
   demo?: boolean;
+  /** 이 사람이 고칠 수 있는 일정 (내가 쓴 일정) */
+  editable?: boolean;
 }
 
 /** 그 사람이 볼 수 있는 크루 일정 + 미션 마감. 날짜·시간 순 */
@@ -91,7 +126,7 @@ export function calendarItems(data: AppData, user: User, crewId: ID, now: Instan
   if (!inCrew(user, crewId)) return [];
   const events: CalendarItem[] = (data.calendarEvents ?? [])
     .filter((e) => e.crewId === crewId && canSeeCalendarEvent(user, e))
-    .map((e) => ({ id: e.id, kind: e.visibility, title: e.title, day: e.day, ...(e.time ? { time: e.time } : {}), ...(e.demo ? { demo: true } : {}) }));
+    .map((e) => ({ id: e.id, kind: e.visibility, title: e.title, day: e.day, ...(e.time ? { time: e.time } : {}), ...(e.demo ? { demo: true } : {}), ...(canEditCalendarEvent(user, e) ? { editable: true } : {}) }));
   // 크루원은 자기에게 배정되고 시작된 미션만, 크루장·관리자는 크루 미션 전체
   const dues: CalendarItem[] = data.missions
     .filter((m) => m.crewId === crewId && (user.role !== 'member' || (m.targetIds.includes(user.id) && (!m.startsAt || m.startsAt <= now))))

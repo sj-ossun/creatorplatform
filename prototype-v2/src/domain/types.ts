@@ -16,6 +16,12 @@ export interface User {
   id: ID;
   name: string;
   role: Role;
+  /** 견본 21: 활동 채널 (예: '유튜브 · 채널 이름'). 선택 칸 */
+  channel?: string;
+  /** 견본 21 9차: 화면에 보일 닉네임. 없으면 name (선택 칸) */
+  nickname?: string;
+  /** 견본 21 9차: 프로필 사진 (작게 줄인 JPEG data URL, 선택 칸). 서버가 생기면 파일 저장소 주소로 바꾼다 */
+  avatar?: string;
   /** 크루원·크루장의 소속 크루 */
   crewId: ID | null;
   /** 관리자의 담당 크루 */
@@ -198,6 +204,8 @@ export interface CalendarEvent {
   visibility: CalendarVisibility;
   authorId: ID;
   createdAt: Instant;
+  /** 마지막으로 고친 시각 (견본 21 8차, 선택 칸) */
+  updatedAt?: Instant;
   /** 시연용 예시 일정 */
   demo?: boolean;
 }
@@ -608,6 +616,21 @@ export interface AppData {
   registrations?: Registration[];
   /** 크루 일정 (2026-12-18 견본 20, 선택 칸) */
   calendarEvents?: CalendarEvent[];
+  /** 견본 21: 주차별 출석 (선택 칸) */
+  attendance?: AttendanceRecord[];
   /** ID 생성용 증가 번호 */
   seq: number;
+}
+
+/** 견본 21: 크루장이 남기는 주차별 출석. 크루원마다 참석·불참 */
+export interface AttendanceRecord {
+  id: ID;
+  crewId: ID;
+  week: number;
+  /** 모임 날짜 (한국 시간 YYYY-MM-DD, 선택) */
+  meetingOn?: string;
+  marks: Record<ID, 'present' | 'absent'>;
+  updatedBy: ID;
+  updatedAt: Instant;
+  demo?: boolean;
 }

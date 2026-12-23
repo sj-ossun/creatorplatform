@@ -5,6 +5,17 @@
 ## 지금 단계
 개발 계획 1주 차(11/26~12/2)예요. 베타 전 피드백(12/1 회의)을 반영해 프로토타입을 고치는 중이에요. 1기는 플랫폼 없이 운영하는 것이 기본이고, 이번 주 배포·DB 연결을 시도해요.
 
+## 견본 21 크루장 크루방 (2026-12-23, 사용자 '견본 21 승인')
+- 견본: https://claude.ai/artifact/49XaNmpBWx65C7xJcztXa5 (실제 앱 복사본으로 만든 체험판 포함, 21은 10차까지 고침)
+- 가운데: 배너(맨 위 'N주차' 칩 = 시그니처 색 로고 주황 + 흰 글자, 8칸 막대) → 공지 → 주차별 안내 → 크루원 카드(3열·같은 높이·채널 한 줄) → 출석(주차별 체크·모아 보기)
+- 오른쪽: 내 프로필(이름 옆 톱니바퀴 → 프로필 설정: 사진·닉네임·채널) → 이번 주 크루 진행 상황(재촉 알림) → 처리할 일(검토 대기·답변 대기) → 크루 일정(작은 달력 날짜·확대 버튼 → 큰 달력, 내가 쓴 일정 누르면 바로 편집)
+- 뺀 것: 크루장 크루방의 미션 현황·처리할 일(상태 숫자 5개), 최근 제출물, 최근 게시물
+- 새 데이터(모두 선택 칸, 저장 형식 v9 그대로): `User.channel`·`nickname`·`avatar`, `AppData.attendance`, `CalendarEvent.updatedAt`. 예전 데이터에는 예시 출석·채널을 한 번만 넣음
+- 바뀐 곳: `domain/attendance.ts`(새)·`profile.ts`(새)·`calendar.ts`(updateCalendarEvent)·`types.ts`, `data/seed.ts`, `features/crew/LeaderRoom.tsx`(새)·`CrewHomePage.tsx`(크루장 배치, 예전 LeaderTodoSection 삭제)·`CrewHome.module.css`, `features/home/CrewCalendar.tsx`(editable·initialDay, 홈에서는 그대로), `features/profile/`(새), 단위 `leaderRoom21.test.ts`(새 14개), e2e `smoke.mjs`(최근 제출물 → 크루원 카드 경로), `regression.mjs`(견본14 처리할 일 검사 교체, 견본21 검사 추가)
+- 문서: `decisions.md`·`product-rules.md`(B-30~B-33)·`permissions.md`·`v2/DESIGN_DECISIONS_v2.md`
+- 남은 결정: 닉네임을 앱 전체(상단 메뉴·배너·알림 등)에 보일지, 크루원 프로필 설정 화면, 일정 삭제, 일정 편집을 홈 달력에도 넣을지, 채널 정보를 가입 때 받을지
+- **견본 22(크루장 광고 제안 흐름)는 아직 승인 전**: 코드에 넣지 않음. 견본은 같은 링크에 있음
+
 ## 견본 23 공개 홈 정리 · 이름 넥크크 (2026-12-23, 사용자 '견본 23 승인')
 - 견본: https://claude.ai/artifact/LXHQKqWaEmKJvdkJR1G2my (4차까지 고침)
 - 공개 홈: 특징 3칸·크루원 후기·이번 주 미션·우수 사례·[이번 주 미션 보기] 뺌. 첫 화면·마무리 문구 바꿈. 카페 → 패션(티셔츠 그림), 카테고리 '활동 중/준비 중' 글자 없앰, 이름 아래 가운데·크게
@@ -13,7 +24,7 @@
 - 바뀐 곳: `features/home/Landing.tsx`·`Landing.module.css`·`landingArt.ts`, `components/TopNav`·`SiteFooter`·`SimFrame`, `features/public/LoginPage.tsx`, `features/board/BoardPolicyPage.tsx`, `features/overview/AccountsPanel.tsx`, `domain/accounts.ts`, `index.html`, e2e `smoke.mjs`(공개 홈 검사 교체)·`regression.mjs`(이름·우수 사례 칸 검사)
 
 ## 크루장 화면 개선 (2026-12-18, 3차 회의 피드백)
-- 견본 20 크루장 홈: **승인 → 적용함**(아래). 견본 21 크루방(크루장)·견본 22 크루장 광고 제안 흐름: 사용자가 '다음 단계에서 승인하면 진행'이라 **코드 변경 없음, 승인 대기**
+- 견본 20 크루장 홈: **승인 → 적용함**(아래). 견본 21 크루방(크루장): **2026-12-23 승인 → 적용함**(위). 견본 22 크루장 광고 제안 흐름: **코드 변경 없음, 승인 대기**
   - 견본 링크: 20 https://claude.ai/artifact/2sKvHkZSqn7Cr8YZdaqLCd · 21 https://claude.ai/artifact/91PzGJFogmvW99XALztbja · 22 https://claude.ai/artifact/3L4vEv9qmDzzg7mJdvL5Za
   - 견본 22 확인할 것: 크루장이 단가를 봐도 되는지, 거절도 관리자에게 알릴지, '대신 응답' 뺀 모양 확정
 - 견본 20 적용

@@ -66,3 +66,9 @@
   .num { min-width: 24px; height: 24px; font-size: 13px; }
   .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/* 견본 21 10차: 내가 쓴 일정은 눌러서 바로 편집 */
+.evPick { flex: 1; min-width: 0; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin: -4px -8px; border: 0; border-radius: 8px; background: none; color: var(--text-strong); font: inherit; font-weight: 650; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.evPick:hover { background: var(--fill-50, #F5F2EE); }
+.evEdit { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 2px 8px; border: 1px solid var(--line-strong, #D6D0C8); border-radius: 999px; }
+.evEdit::before { content: '✎'; }

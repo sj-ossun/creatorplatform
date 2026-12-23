@@ -151,9 +151,11 @@ for (const width of [1280, 390]) {
     check(`${w} 크루장 상단 메뉴`, (await topMenu(page)).map((t) => t.trim()).join('|') === '크루 활동|광고 제안|우수 사례|이용 가이드');
     check(`${w} 크루장 홈: 검토를 기다리는 미션`, (await page.getByRole('heading', { name: '검토를 기다리는 미션' }).count()) === 1);
     await page.getByRole('button', { name: '크루방으로' }).click();
-    check(`${w} 크루장 크루방 '최근 제출물' + 새 제출`, (await page.getByRole('heading', { name: '최근 제출물' }).count()) === 1 && (await page.getByText('새 제출', { exact: true }).count()) >= 1);
-    await page.getByRole('button', { name: '하늘 · 동네 맛집 첫 장면 숏폼' }).click();
-    check(`${w} 최근 제출물 제목 → 그 사람 퀵 리뷰`, (await page.getByRole('heading', { name: '하늘' }).count()) >= 1);
+    // 2026-12-23 견본 21: 크루장 크루방에서 '최근 제출물'·'최근 게시물'을 빼고, 크루원 카드 [제출물 보기] → [퀵 리뷰로]
+    check(`${w} 크루장 크루방: 최근 제출물·최근 게시물 없음 + 크루원 카드`, (await page.getByRole('heading', { name: '최근 제출물' }).count()) === 0 && (await page.getByRole('heading', { name: '최근 게시물' }).count()) === 0 && (await page.getByRole('list', { name: '크루원 카드' }).getByRole('listitem').count()) === 3);
+    await page.getByRole('button', { name: '하늘 제출물 보기' }).click();
+    await page.getByRole('dialog', { name: '하늘 제출물' }).getByRole('button', { name: '퀵 리뷰로' }).first().click();
+    check(`${w} 크루원 카드 [제출물 보기] → 그 사람 퀵 리뷰`, (await page.getByRole('heading', { name: '하늘' }).count()) >= 1);
     check(`${w} 퀵 리뷰 큰 커버`, (await page.getByRole('link', { name: '하늘 1차 제출 영상 유튜브에서 열기 (새 창)' }).count()) === 1);
     check(`${w} 퀵 리뷰: (수정됨) + 고치기 전 내용`, (await page.getByText(/^\(수정됨 · /).count()) === 1 && (await page.getByText(/고치기 전 내용 보기 \(1번 고침\)/).count()) === 1);
     await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();

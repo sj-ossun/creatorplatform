@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { ErrorBand, Field } from '../../components/Field/Field';
-import { addCalendarEvent, calendarItems, calendarVisibilitiesFor, VISIBILITY_LABEL, type CalendarItem } from '../../domain/calendar';
+import { addCalendarEvent, calendarItems, updateCalendarEvent, calendarVisibilitiesFor, VISIBILITY_LABEL, type CalendarItem } from '../../domain/calendar';
 import { FORM_ERROR } from '../../domain/commands';
 import { SAVE_FAILED } from '../../components/FeedbackComposer/FeedbackComposer';
 import { todayKst } from '../../domain/time';
@@ -21,15 +21,20 @@ const dowOf = (day: string) => {
 /**
  * 크루장 홈 '크루 일정' (견본 20, 2026-12-18 승인). 월요일부터 시작하는 한 달 달력.
  * 날짜를 누르면 그날 일정이 아래에 나온다. 미션 마감은 미션에서 자동으로 들어온다.
+ * 견본 21(2026-12-23 승인): editable이면 내가 쓴 일정을 눌러 바로 고친다(크루방 큰 달력 창에서만).
+ * initialDay를 주면 그 날짜를 골라 연다.
  */
-export function CrewCalendar({ user, crewId }: { user: User; crewId: ID }) {
+export function CrewCalendar({ user, crewId, editable, initialDay }: { user: User; crewId: ID; editable?: boolean; initialDay?: string }) {
   const { data, execute, navigate } = useStore();
   const [now] = useState(() => new Date().toISOString());
   const today = todayKst(now);
   const [ty, tm] = today.split('-').map(Number);
-  const [view, setView] = useState({ y: ty, m: tm });
-  const [selected, setSelected] = useState(today);
+  const start = initialDay ?? today;
+  const [sy, sm0] = start.split('-').map(Number);
+  const [view, setView] = useState({ y: sy || ty, m: sm0 || tm });
+  const [selected, setSelected] = useState(start);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const items = calendarItems(data, user, crewId, now);
   const canAdd = calendarVisibilitiesFor(user, crewId).length > 0;
 
@@ -137,6 +142,14 @@ export function CrewCalendar({ user, crewId }: { user: User; crewId: ID }) {
                   <button type="button" className={styles.evLink} onClick={() => void navigate({ screen: 'mission', missionId: it.missionId! })}>
                     미션 마감 · {it.title}
                   </button>
+                ) : editable && it.editable ? (
+                  /* 견본 21 10차: 내가 쓴 일정을 누르면 바로 편집 창 */
+                  <button type="button" className={styles.evPick} aria-label={`${it.title} 편집`} onClick={() => setEditing(it.id)}>
+                    {it.title}
+                    <span className={styles.evEdit} aria-hidden="true">
+                      편집
+                    </span>
+                  </button>
                 ) : (
                   <b className={styles.evTitle}>{it.title}</b>
                 )}
@@ -146,6 +159,31 @@ export function CrewCalendar({ user, crewId }: { user: User; crewId: ID }) {
           </ul>
         )}
       </div>
+      {editing && (() => {
+        const ev = (data.calendarEvents ?? []).find((e) => e.id === editing);
+        if (!ev) return null;
+        return (
+          <AddEventDialog
+            user={user}
+            crewId={crewId}
+            defaultDay={ev.day}
+            initial={{ title: ev.title, day: ev.day, time: ev.time ?? '', visibility: ev.visibility }}
+            onClose={() => setEditing(null)}
+            onSave={async (input) => {
+              const out = await execute((d) => updateCalendarEvent(d, user.id, { id: ev.id, ...input }, new Date().toISOString()), (e) => `'${e.title}' 일정을 고쳤어요.`);
+              if (out.status === 'saved') {
+                setEditing(null);
+                setSelected(input.day);
+                const [y, m] = input.day.split('-').map(Number);
+                setView({ y, m });
+                return {};
+              }
+              if (out.status === 'invalid') return out.errors;
+              return out.status === 'save_failed' ? { [FORM_ERROR]: SAVE_FAILED } : {};
+            }}
+          />
+        );
+      })()}
       {adding && (
         <AddEventDialog
           user={user}
@@ -172,10 +210,10 @@ export function CrewCalendar({ user, crewId }: { user: User; crewId: ID }) {
 
 type Input = { title: string; day: string; time: string; visibility: CalendarVisibility };
 
-function AddEventDialog({ user, crewId, defaultDay, onClose, onSave }: { user: User; crewId: ID; defaultDay: string; onClose: () => void; onSave: (input: Input) => Promise<Record<string, string>> }) {
+function AddEventDialog({ user, crewId, defaultDay, onClose, onSave, initial }: { user: User; crewId: ID; defaultDay: string; initial?: Input; onClose: () => void; onSave: (input: Input) => Promise<Record<string, string>> }) {
   const { busy } = useStore();
   const options = calendarVisibilitiesFor(user, crewId);
-  const [input, setInput] = useState<Input>({ title: '', day: defaultDay, time: '', visibility: 'crew' });
+  const [input, setInput] = useState<Input>(initial ?? { title: '', day: defaultDay, time: '', visibility: 'crew' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const boxRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<Element | null>(null);
@@ -201,7 +239,7 @@ function AddEventDialog({ user, crewId, defaultDay, onClose, onSave }: { user: U
         }}
       >
         <h2 id="cal-add-title" className={styles.dlgTitle}>
-          일정 추가
+          {initial ? '일정 편집' : '일정 추가'}
         </h2>
         <form
           onSubmit={async (e) => {
@@ -240,7 +278,7 @@ function AddEventDialog({ user, crewId, defaultDay, onClose, onSave }: { user: U
               취소
             </Button>
             <Button type="submit" variant="strong" busy={busy}>
-              일정 저장
+              {initial ? '수정 저장' : '일정 저장'}
             </Button>
           </div>
         </form>

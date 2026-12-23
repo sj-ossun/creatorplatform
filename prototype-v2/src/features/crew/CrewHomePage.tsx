@@ -10,15 +10,17 @@ import { parseYouTube } from '../../domain/linkCover';
 import { NoticeTag } from '../../components/NoticeTag/NoticeTag';
 import { commentsOf } from '../../domain/community';
 import { crewProfile } from '../../domain/crewProfile';
-import { DUE_GROUP_LABEL, leaderTodo, memberProgress, thisWeekTodo, recentPosts, recentSubmissions, roomNotices, roomQuestions, roomSummary, type DueGroup } from '../../domain/crewRoom';
+import { memberProgress, thisWeekTodo, recentPosts, recentSubmissions, roomNotices, roomQuestions, roomSummary } from '../../domain/crewRoom';
 import { dueState } from '../../domain/due';
 import { getCrew, getUser, missionsOfCrew, statusOf, nameOf } from '../../domain/queries';
 import type { SubmissionStatus } from '../../domain/status';
-import { formatDateOnly, formatDueColumn, formatList, kstMonthGrid, kstYmd } from '../../domain/time';
+import { formatDateOnly, formatDueColumn, formatList, kstMonthGrid, kstYmd, todayKst } from '../../domain/time';
 import type { Mission } from '../../domain/types';
 import { memberTodo, visibleMissions } from '../../domain/views';
 import { useStore } from '../../state/AppStore';
 import styles from './CrewHome.module.css';
+import { AttendanceSection, LeaderProfilePanel, LeaderTodoPanel, MemberCardsSection, WeeklyMissionsPanel, WeekProgressPanel, WeekSchedulePanel } from './LeaderRoom';
+import { leaderWeekCard } from '../../domain/calendar';
 
 /**
  * 크루방 (v0.7 6.3, 사용자 확정 견본 v3).
@@ -32,7 +34,6 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
   const [now] = useState(() => new Date().toISOString());
   const crew = getCrew(data, crewId);
   if (!crew) return null;
-  const summary = roomSummary(data, crew.id, now);
   const isLeader = user.role === 'leader';
   const toMissions = (filter: 'all' | 'todo') => {
     setListFilter(filter);
@@ -45,16 +46,34 @@ export function CrewHomePage({ crewId }: { crewId: string }) {
         <Banner crewId={crew.id} now={now} />
         <NoticeStrip crewId={crew.id} />
         {isLeader ? (
-          <LeaderTodoSection crewId={crew.id} now={now} activeMissions={summary.activeMissions} assigned={summary.counts.total} onAll={() => toMissions('all')} />
+          <>
+            {/* 견본 21 (2026-12-23 승인): 주차별 안내 → 크루원 카드 → 출석 */}
+            <WeeklyMissionsPanel crewId={crew.id} now={now} />
+            <MemberCardsSection crewId={crew.id} now={now} />
+            <AttendanceSection crewId={crew.id} now={now} />
+          </>
         ) : (
-          <MemberTasks now={now} onAll={() => toMissions('all')} />
+          <>
+            <MemberTasks now={now} onAll={() => toMissions('all')} />
+            <SubmissionCards crewId={crew.id} category={crewProfile(crew).category} />
+          </>
         )}
-        <SubmissionCards crewId={crew.id} category={crewProfile(crew).category} />
-        <PostCards crewId={crew.id} />
+        {/* 견본 21: 크루장 크루방에는 최근 게시물·최근 제출물을 두지 않는다 */}
+        {!isLeader && <PostCards crewId={crew.id} />}
       </div>
-      <aside className={styles.side} aria-label={isLeader ? '크루 진행 상황' : '내 진행 상황'}>
+      <aside className={styles.side} aria-label={isLeader ? '이번 주 진행 상황과 할 일' : '내 진행 상황'}>
         {!isLeader && <ProfileCard />}
-        <ProgressCard crewId={crew.id} now={now} />
+        {isLeader ? (
+          <>
+            {/* 견본 21: 내 프로필 → 이번 주 진행 상황 → 처리할 일 → 크루 일정 */}
+            <LeaderProfilePanel crewId={crew.id} />
+            <WeekProgressPanel crewId={crew.id} now={now} />
+            <LeaderTodoPanel crewId={crew.id} now={now} />
+            <WeekSchedulePanel crewId={crew.id} now={now} />
+          </>
+        ) : (
+          <ProgressCard crewId={crew.id} now={now} />
+        )}
         {isLeader ? SHOW_PERFORMANCE && <CrewPerformanceLink crewId={crew.id} /> : <MyQuestions crewId={crew.id} />}
       </aside>
     </div>
@@ -67,8 +86,11 @@ function Banner({ crewId, now }: { crewId: string; now: string }) {
   const crew = getCrew(data, crewId)!;
   const { category, intro } = crewProfile(crew);
   const summary = roomSummary(data, crewId, now);
+  const { user } = useStore();
+  const wk = user.role === 'leader' ? leaderWeekCard(data, crewId, now) : null;
   return (
     <BannerView
+      week={wk ? { n: wk.week, total: wk.total, start: todayKst(wk.start), end: todayKst(wk.end) } : undefined}
       date={formatDateOnly(now, now)}
       category={category}
       leaderName={getUser(data, crew.leaderId)?.name ?? ''}
@@ -77,6 +99,13 @@ function Banner({ crewId, now }: { crewId: string; now: string }) {
       summary={summary}
     />
   );
+}
+
+/** '2026-12-21' → '12/21(월)' */
+function mdLabel(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const dow = '일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${m}/${d}(${dow})`;
 }
 
 /** 배너 모양만 그린다. 크루방과 운영 관리 '크루 정보' 미리보기가 함께 쓴다 */
@@ -88,7 +117,9 @@ export function BannerView({
   intro,
   summary,
   preview,
+  week,
 }: {
+  week?: { n: number; total: number; start: string; end: string };
   date: string;
   category: string | null;
   leaderName: string;
@@ -101,7 +132,31 @@ export function BannerView({
   return (
     <header className={styles.banner} data-preview={preview || undefined}>
       <div className={styles.bannerText}>
-        <p className={styles.bannerDate}>{date}</p>
+        {week ? (
+          /* 견본 21 6차: 지금 몇 주차인지 배너 맨 위에 크게 */
+          <div className={styles.weekNow}>
+            <p className={styles.weekNowTop}>
+              <b className={`${styles.weekNowBadge} num`}>{week.n}주차</b>
+              <span className={styles.weekNowText}>
+                <span>
+                  {mdLabel(week.start)} ~ {mdLabel(week.end)}
+                </span>
+                <span className={styles.weekNowToday}>
+                  {week.total}주 과정 · 오늘 {date}
+                </span>
+              </span>
+            </p>
+            <ol className={styles.weekBar} aria-label={`${week.total}주 중 ${week.n}주차`}>
+              {Array.from({ length: week.total }, (_, i) => i + 1).map((n) => (
+                <li key={n} data-s={n < week.n ? 'done' : n === week.n ? 'now' : 'next'}>
+                  <span className="sr-only">{n}주차{n === week.n ? ' (이번 주)' : ''}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : (
+          <p className={styles.bannerDate}>{date}</p>
+        )}
         <p className={styles.bannerTags}>
           {category && (
             <span className={styles.category}>
@@ -128,9 +183,11 @@ export function BannerView({
           <li>
             진행 중 미션 <b className="num">{summary.activeMissions}</b>개
           </li>
-          <li>
-            이번 주 마감 <b className="num">{summary.dueThisWeek}</b>개
-          </li>
+          {!week && (
+            <li>
+              이번 주 마감 <b className="num">{summary.dueThisWeek}</b>개
+            </li>
+          )}
         </ul>
       </div>
       <Character size="banner" />
@@ -545,210 +602,6 @@ function CrewPerformanceLink({ crewId }: { crewId: string }) {
         </button>
       </div>
       <p className={styles.meta}>크루원별 게시·조회수 기록과 대시보드는 성과에서 볼 수 있어요.</p>
-    </section>
-  );
-}
-
-type TodoKind = 'review' | 'unsubmitted' | 'revision' | 'questions' | 'completed';
-
-/**
- * 크루장 '미션 현황 · 처리할 일' (UI 개선 B → 사용자 확정 견본으로 '미션 현황'과 합침): 상태 숫자 5개
- * (검토 대기 · 미제출 · 보완 요청 · 답변 대기 · 완료). 숫자를 누르면 아래 목록이 그 상태로 좁혀진다.
- * 목록 한 줄 = 이름 · 미션(또는 질문) · 제출 차수나 마감. 줄의 버튼으로 바로 처리하러 간다.
- */
-function LeaderTodoSection({ crewId, now, activeMissions, assigned, onAll }: { crewId: string; now: string; activeMissions: number; assigned: number; onAll: () => void }) {
-  const { data, navigate } = useStore();
-  const todo = leaderTodo(data, crewId, now);
-  const counts: Record<TodoKind, number> = {
-    review: todo.reviews.length,
-    unsubmitted: todo.unsubmitted.length,
-    revision: todo.revisions.length,
-    questions: todo.questions.length,
-    completed: todo.completed.length,
-  };
-  // 처음 고르는 칸: 크루장이 할 일이 있는 칸부터
-  const [kind, setKind] = useState<TodoKind>(() => (['review', 'unsubmitted', 'questions', 'revision'] as TodoKind[]).find((k) => counts[k] > 0) ?? 'review');
-  const urgent = todo.unsubmitted.filter((u) => u.group !== 'later');
-  // 2026-12-07 견본 14: 목록은 5명까지만, 나머지는 [N명 더 보기]. 완료는 숫자만
-  const LIMIT = 5;
-  const [more, setMore] = useState(false);
-  const pick = (k: TodoKind) => {
-    setKind(k);
-    setMore(false);
-  };
-  const cut = <T,>(rows: T[]) => (more ? rows : rows.slice(0, LIMIT));
-  const moreBtn = (total: number) =>
-    !more && total > LIMIT ? (
-      <button type="button" className={styles.moreRows} onClick={() => setMore(true)}>
-        나머지 {total - LIMIT}명 더 보기
-      </button>
-    ) : null;
-  const name = (id: string) => getUser(data, id)?.name ?? '';
-  const chips: { key: TodoKind; label: string; sub?: string }[] = [
-    { key: 'review', label: '검토 대기' },
-    {
-      key: 'unsubmitted',
-      label: '미제출',
-      sub: urgent.length ? `마감 지남 ${todo.unsubmitted.filter((u) => u.group === 'overdue').length} · 24시간 안 ${todo.unsubmitted.filter((u) => u.group === 'soon').length}` : undefined,
-    },
-    { key: 'revision', label: '피드백' },
-    { key: 'questions', label: '답변 대기' },
-    { key: 'completed', label: '완료' },
-  ];
-  const laterCount = todo.unsubmitted.filter((u) => u.group === 'later').length;
-  const groups = (['overdue', 'soon'] as DueGroup[]).map((g) => [g, todo.unsubmitted.filter((u) => u.group === g)] as const).filter(([, rows]) => rows.length);
-  return (
-    <section className={styles.todo} aria-labelledby="leader-todo-title">
-      <div className={styles.todoHead}>
-        <h2 className={styles.todoTitle} id="leader-todo-title">
-          미션 현황 · 처리할 일
-        </h2>
-        <Button size="sm" variant="quiet" onClick={onAll}>
-          미션 전체 보기
-        </Button>
-      </div>
-      <p className={styles.todoMeta}>
-        진행 중 미션 <span className="num">{activeMissions}</span>개 · 미션 배정 <span className="num">{assigned}</span>건 (크루원 1명 × 미션 1개 = 1건)
-      </p>
-      <div className={styles.chips} role="group" aria-label="상태로 목록 좁히기">
-        {chips.map((c) => (
-          <button
-            key={c.key}
-            type="button"
-            className={styles.chip}
-            aria-pressed={kind === c.key}
-            aria-label={`${c.label} ${counts[c.key]}${c.sub ? `, ${c.sub}` : ''}`}
-            onClick={() => pick(c.key)}
-          >
-            <span className={styles.chipLabel}>{c.label}</span>
-            <span className={styles.chipNum}>{counts[c.key]}</span>
-            {c.sub && <span className={styles.chipSub}>{c.sub}</span>}
-          </button>
-        ))}
-      </div>
-      {kind === 'review' &&
-        (todo.reviews.length === 0 ? (
-          <p className={styles.empty}>지금 검토할 제출물이 없어요.</p>
-        ) : (
-          <>
-          <ul className={styles.todoList} aria-label="검토 대기 목록">
-            {cut(todo.reviews).map((r) => (
-              <li key={`${r.mission.id}-${r.memberId}`} className={styles.todoRow}>
-                <div className={styles.todoMain}>
-                  <b>
-                    {name(r.memberId)} · {r.mission.title}
-                  </b>
-                  <span>
-                    {r.versionNumber}차 제출 · <time dateTime={r.submittedAt}>{formatList(r.submittedAt)}</time>
-                    {r.waitingLong && <span className={styles.longWait}> · 2일 넘게 기다림</span>}
-                  </span>
-                </div>
-                <Button size="sm" onClick={() => void navigate({ screen: 'review', missionId: r.mission.id, memberId: r.memberId })} aria-label={`${name(r.memberId)} ${r.mission.title} 검토하기`}>
-                  검토하기
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {moreBtn(todo.reviews.length)}
-          </>
-        ))}
-      {kind === 'unsubmitted' &&
-        (todo.unsubmitted.length === 0 ? (
-          <p className={styles.empty}>모두 제출했어요.</p>
-        ) : (
-          <>
-          {groups.length === 0 && <p className={styles.empty}>마감이 지났거나 24시간 안에 마감되는 미제출은 없어요.</p>}
-          <ul className={styles.todoList} aria-label="미제출 목록">
-            {groups.map(([g, rows]) => (
-              <li key={g} className={styles.todoGroup}>
-                <p className={styles.groupHead}>
-                  {DUE_GROUP_LABEL[g]} <span>{rows.length}명</span>
-                </p>
-                <ul className={styles.todoSub}>
-                  {cut(rows).map((u) => (
-                    <li key={`${u.mission.id}-${u.memberId}`} className={styles.todoRow}>
-                      <div className={styles.todoMain}>
-                        <b>
-                          {name(u.memberId)} · {u.mission.title}
-                        </b>
-                        <span>
-                          마감 <time dateTime={u.mission.dueAt}>{formatList(u.mission.dueAt)}</time>
-                        </span>
-                      </div>
-                      {g !== 'later' && (
-                        <Button size="sm" onClick={() => void navigate({ screen: 'mission', missionId: u.mission.id })} aria-label={`${u.mission.title} 미션 보기`}>
-                          미션 보기
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {moreBtn(rows.length)}
-              </li>
-            ))}
-          </ul>
-          {laterCount > 0 && <p className={styles.todoNote}>마감까지 여유 있는 미제출 {laterCount}명은 미션 목록에서 볼 수 있어요.</p>}
-          </>
-        ))}
-      {kind === 'completed' && (
-        <div className={styles.todoNoteBox}>
-          <p className={styles.todoNote}>
-            완료 <b className="num">{todo.completed.length}</b>건 · 할 일이 없어 숫자만 보여 드려요. 누가 완료했는지는 미션별 상세에서 볼 수 있어요.
-          </p>
-          <Button size="sm" variant="quiet" onClick={onAll}>
-            미션 전체 보기
-          </Button>
-        </div>
-      )}
-      {kind === 'revision' &&
-        (todo.revisions.length === 0 ? (
-          <p className={styles.empty}>{kind === 'revision' ? '피드백이 도착한 사람이 없어요.' : '아직 완료한 사람이 없어요.'}</p>
-        ) : (
-          <>
-          <ul className={styles.todoList} aria-label="피드백 목록">
-            {cut(todo.revisions).map((r) => (
-              <li key={`${r.mission.id}-${r.memberId}`} className={styles.todoRow}>
-                <div className={styles.todoMain}>
-                  <b>
-                    {name(r.memberId)} · {r.mission.title}
-                  </b>
-                  <span>{kind === 'revision' ? '크루원이 고쳐서 다시 낼 차례예요' : '검토 완료 · 미션 상세에서 우수 사례로 소개할 수 있어요'}</span>
-                </div>
-                <Button size="sm" onClick={() => void navigate({ screen: 'mission', missionId: r.mission.id })} aria-label={`${name(r.memberId)} ${r.mission.title} 미션 보기`}>
-                  미션 보기
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {moreBtn(todo.revisions.length)}
-          </>
-        ))}
-      {kind === 'questions' &&
-        (todo.questions.length === 0 ? (
-          <p className={styles.empty}>답변을 기다리는 질문이 없어요.</p>
-        ) : (
-          <>
-          <ul className={styles.todoList} aria-label="답변 대기 목록">
-            {cut(todo.questions).map((q) => (
-              <li key={q.id} className={styles.todoRow}>
-                <div className={styles.todoMain}>
-                  <b>
-                    {name(q.authorId)} · {q.title}
-                  </b>
-                  <span>
-                    Q&amp;A · <time dateTime={q.createdAt}>{formatList(q.createdAt)}</time>
-                    {q.private && ' · 비공개'}
-                  </span>
-                </div>
-                <Button size="sm" onClick={() => void navigate({ screen: 'qna', crewId, postId: q.id })} aria-label={`${q.title} 답변하기`}>
-                  답변하기
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {moreBtn(todo.questions.length)}
-          </>
-        ))}
     </section>
   );
 }

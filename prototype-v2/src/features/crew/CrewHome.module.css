@@ -218,3 +218,20 @@
 .todoNote { margin: var(--space-2) 0 0; font-size: 14px; color: var(--text-muted); }
 .todoNoteBox { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) 0 0; }
 .todoNoteBox .todoNote { margin: 0; }
+
+/* 견본 21 6차: 배너 맨 위 '지금 N주차'. 9차: 칩은 시그니처 색(운영 공지 칩과 같은 로고 주황 + 흰 글자) */
+.weekNow { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.weekNowTop { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14px; color: #6B4A36; font-weight: 600; }
+.weekNowBadge { flex: none; white-space: nowrap; display: inline-flex; align-items: center; padding: 4px 14px; border-radius: 999px; background: var(--logo-orange); color: var(--white); font-size: 22px; font-weight: 850; letter-spacing: -0.02em; line-height: 1.25; }
+.weekNowText { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
+.weekNowText > span { white-space: nowrap; }
+.weekNowToday { font-weight: 500; }
+.weekBar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; max-width: 320px; }
+.weekBar li { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px rgba(107, 74, 54, 0.18); }
+.weekBar li[data-s='done'] { background: #B78A6E; box-shadow: none; }
+.weekBar li[data-s='now'] { background: var(--ink-900, #20232B); box-shadow: none; }
+@media (max-width: 767px) {
+  .weekNowBadge { font-size: 19px; padding: 4px 12px; }
+  .weekNowTop { font-size: 13px; gap: 10px; }
+  .weekNowText { line-height: 1.35; }
+}
