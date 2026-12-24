@@ -40,22 +40,27 @@
 .memFoot button { width: 100%; }
 
 .seg { display: inline-flex; border: 1px solid var(--line-warm); border-radius: 12px; overflow: hidden; }
-.seg button { border: 0; background: var(--white); padding: 8px 12px; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 40px; }
+.seg button { border: 0; background: var(--white); padding: 6px 10px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 34px; }
 .seg button[aria-selected='true'] { background: var(--ink-900); color: var(--white); }
-.attTop { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.fld { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
-.fld select, .fld input { min-height: 44px; border: 1px solid var(--line-strong, #D6D0C8); border-radius: 10px; padding: 8px 12px; background: var(--white); font: inherit; font-weight: 500; }
-.attList { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.attList li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-warm); border-radius: 12px; padding: 8px 12px; flex-wrap: wrap; }
-.nm { flex: 1; font-weight: 700; min-width: 80px; }
-.tog { display: inline-flex; border: 1px solid var(--line-warm); border-radius: 10px; overflow: hidden; }
-.tog button { border: 0; background: var(--white); padding: 8px 14px; font-weight: 700; font-size: 14px; cursor: pointer; min-height: 40px; }
+/* 출석 (2026-12-24 승인 견본: 칸 줄이기) — 주차·날짜 한 줄, 크루원은 작은 칸을 한 줄에 여러 개 */
+.attTop { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.fld { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.fld small { font-weight: 500; color: var(--text-muted); margin-left: 2px; }
+.fld select, .fld input { min-height: 34px; border: 1px solid var(--line-strong, #D6D0C8); border-radius: 8px; padding: 4px 8px; background: var(--white); font: inherit; font-size: 13px; font-weight: 500; }
+.attList { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.attList li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line-warm); border-radius: 10px; padding: 3px 4px 3px 10px; }
+.nm { flex: 1; font-weight: 700; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tog { flex: none; display: inline-flex; border: 1px solid var(--line-warm); border-radius: 8px; overflow: hidden; }
+.tog button { border: 0; background: var(--white); padding: 4px 10px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 30px; }
+.tog button + button { border-left: 1px solid var(--line-warm); }
 .tog button[data-v='y'][aria-pressed='true'] { background: #E8F5EC; color: #1E7A45; }
 .tog button[data-v='n'][aria-pressed='true'] { background: #FDECEC; color: #B3261E; }
 .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tblWrap { overflow-x: auto; }
-.att { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
-.att th, .att td { border-bottom: 1px solid var(--line-warm); padding: 8px 6px; text-align: center; }
+.attFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.attSaved { margin: 0; font-size: 12px; }
+.att { border-collapse: collapse; width: 100%; min-width: 440px; font-size: 13px; }
+.att th, .att td { border-bottom: 1px solid var(--line-warm); padding: 5px 4px; text-align: center; }
 .att th[scope='row'] { text-align: left; }
 .att th[data-cur] { background: #FFF1E6; }
 .att td[data-v='present'] { color: #1E7A45; font-weight: 800; }
@@ -93,6 +98,8 @@
 }
 @media (max-width: 480px) {
   .mems { grid-template-columns: minmax(0, 1fr); }
+  .attFoot { flex-direction: column-reverse; align-items: stretch; }
+  .attFoot button { width: 100%; }
 }
 /* 크루방 휴대폰 순서(CrewHome.module.css): 배너 1 · 공지 2 · 본문 3 · 오른쪽 열 4 */
 @media (max-width: 767px) {
@@ -136,3 +143,4 @@
 .meNameRow { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .gear { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; }
 .gear:hover { background: var(--fill-50, #F5F2EE); color: var(--text-strong); }
+

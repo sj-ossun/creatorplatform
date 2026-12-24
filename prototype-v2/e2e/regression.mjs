@@ -729,6 +729,10 @@ try {
   check('견본21 크루원 카드 3개 높이 같음', cards21.length === 3 && new Set(cards21).size === 1, cards21.join(','));
   // 출석: 모두 고르지 않으면 막고, 다 고르면 저장
   const att21 = page.locator('section', { has: page.getByRole('heading', { name: '출석' }) });
+  // 출석 칸 줄이기(2026-12-24 승인): 넓은 화면에서 크루원 3명이 한 줄, 참석·불참 버튼은 작게
+  const attRows = await att21.getByRole('group', { name: /출석$/ }).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const togH = Math.round((await att21.getByRole('button', { name: '참석' }).first().boundingBox()).height);
+  check('출석 칸 줄이기: 크루원 3명 한 줄 · 버튼 높이 34px 이하', attRows.length === 3 && new Set(attRows).size === 1 && togH <= 34, `${attRows.join(',')} / ${togH}px`);
   await att21.getByRole('button', { name: '출석 저장' }).click();
   check('견본21 출석: 빠진 크루원이 있으면 안내', await att21.getByText('모든 크루원의 참석·불참을 골라 주세요.').waitFor({ timeout: 5000 }).then(() => true, () => false));
   for (const row of await att21.getByRole('button', { name: '참석' }).all()) await row.click();

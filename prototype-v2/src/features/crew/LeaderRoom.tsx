@@ -293,7 +293,7 @@ export function AttendanceSection({ crewId, now }: { crewId: string; now: string
               </select>
             </label>
             <label className={styles.fld}>
-              모임 날짜 (선택)
+              모임 날짜<small>(선택)</small>
               <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             </label>
           </div>
@@ -313,11 +313,12 @@ export function AttendanceSection({ crewId, now }: { crewId: string; now: string
             ))}
           </ul>
           {(errors.marks || errors.week || errors.meetingOn) && <p className={styles.err}>{errors.marks ?? errors.week ?? errors.meetingOn}</p>}
-          <div className={styles.actions}>
-            <Button type="submit" variant="strong" busy={busy}>
+          {/* 출석 칸 줄이기: 저장 줄도 작게, 저장 시각은 왼쪽 · 버튼은 오른쪽 */}
+          <div className={styles.attFoot}>
+            {rec ? <span className={`${styles.meta} ${styles.attSaved}`}>{formatList(rec.updatedAt)} 저장됨 · 다시 저장하면 고쳐져요</span> : <span />}
+            <Button type="submit" size="sm" variant="strong" busy={busy}>
               출석 저장
             </Button>
-            {rec && <span className={styles.meta}>{formatList(rec.updatedAt)} 저장됨 · 다시 저장하면 고쳐져요</span>}
           </div>
         </form>
       ) : (
