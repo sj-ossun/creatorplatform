@@ -771,6 +771,30 @@ try {
   check('견본21 크루장 크루방 390px 가로 넘침 없음', (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(300);
+  // 2026-12-24 승인: [제출물 보기] → [퀵 리뷰로]는 그 제출물의 상태 탭에서 그 크루원을 골라 연다 (완료·피드백도 빈 화면 아님)
+  const qr = [];
+  for (const who of ['민지', '준호', '하늘']) {
+    await page.getByRole('button', { name: `${who} 제출물 보기` }).click();
+    const dlg = page.getByRole('dialog', { name: `${who} 제출물` });
+    const n = await dlg.getByRole('button', { name: '퀵 리뷰로' }).count();
+    for (let i = 0; i < n; i++) {
+      if (i > 0) {
+        await page.getByRole('button', { name: `${who} 제출물 보기` }).click();
+      }
+      const btn = dlg.getByRole('button', { name: '퀵 리뷰로' }).nth(i);
+      const chip = (await btn.locator('xpath=..').innerText()).trim().split(/\s+/)[0];
+      await btn.click();
+      await page.getByRole('heading', { level: 1, name: /퀵 리뷰$/ }).waitFor();
+      const tab = (await page.getByRole('tab', { selected: true }).first().innerText()).trim();
+      const ok = tab.startsWith(chip) && (await page.getByRole('heading', { name: who, exact: true }).count()) >= 1;
+      qr.push(`${who}:${chip}→${tab.split(/\s+/)[0]}${ok ? '' : '✗'}`);
+      await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).click();
+      await page.getByRole('button', { name: '크루방으로' }).click();
+      await page.getByRole('heading', { level: 1, name: /크루방$/ }).waitFor();
+    }
+    if (n === 0) await dlg.getByRole('button', { name: '닫기' }).click();
+  }
+  check('[퀵 리뷰로] → 그 제출물 상태 탭 + 그 크루원 제출물', qr.length >= 1 && qr.every((x) => !x.endsWith('✗')), qr.join(' '));
   await logout(page);
 
   // ── 2026-12-08 견본 15: 구글 로그인 · 가입 마무리 · 승인 대기 · 크루 관리 ──

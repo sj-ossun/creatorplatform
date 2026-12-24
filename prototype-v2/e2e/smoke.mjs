@@ -64,7 +64,7 @@ for (const width of [1280, 390]) {
   check(`${w} 이름 넥크크: 로고·제목 위 표·마무리 문구`, (await page.getByRole('banner').getByRole('button', { name: '넥크크 홈' }).count()) === 1 && (await page.getByText('크리에이터 크루 플랫폼 넥크크 (Next Creator Crew)').count()) === 1 && (await page.getByText('가입이 승인된 후 정식으로 크루에 합류하게 됩니다.').count()) === 1 && (await page.getByText(/CREW/).count()) === 0);
   check(`${w} 공개 홈 주황 버튼 1개`, (await orangeButtons(page)) === 1);
   check(`${w} 공개 홈 가로 넘침 없음`, (await overflow(page)) <= 0);
-  if (width === 1280) check(`${w} 공개 메뉴: 이용 방법·우수 사례`, (await topMenu(page)).join('|') === '이용 방법|우수 사례');
+  if (width === 1280) check(`${w} 공개 메뉴: 이용 방법만(2026-12-24 우수 사례 뺌)`, (await topMenu(page)).join('|') === '이용 방법');
   await page.screenshot({ path: `${SHOTS}/landing-${width}.png`, fullPage: true });
 
   // 크루원 홈

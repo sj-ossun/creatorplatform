@@ -219,7 +219,7 @@ function SubmissionsDialog({ crewId, member, now, onClose }: { crewId: string; m
                       <div key={m.id} className={styles.subRow}>
                         <StatusChip status={st} /> {m.title}
                         {st !== 'not_submitted' && (
-                          <Button size="sm" onClick={() => void navigate({ screen: 'review', missionId: m.id, memberId: member.id })}>
+                          <Button size="sm" onClick={() => void navigate({ screen: 'review', missionId: m.id, memberId: member.id, filter: st })}>
                             퀵 리뷰로
                           </Button>
                         )}
